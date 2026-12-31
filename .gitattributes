@@ -1,0 +1,7 @@
+docs/catalog.js linguist-generated=true
+docs/assets/*.svg linguist-generated=true
+docs/assets/fonts/* linguist-vendored=true
+research/*.md linguist-generated=true
+*.csv text eol=lf
+*.py text eol=lf
+*.sh text eol=lf

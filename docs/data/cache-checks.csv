@@ -1,0 +1,16 @@
+shape,mode,n,hkv,hq,width,bytes,finite,baseline_bytes_divided_by_bytes,test
+Phi-4-reasoning,FP16,512,10,40,128,2621440,True,1.0,Synthetic GPU cache only • 512 input positions • one layer • finite output and shape check
+Phi-4-reasoning,MLX affine 8,512,10,40,128,1392640,True,1.882,Synthetic GPU cache only • 512 input positions • one layer • finite output and shape check
+Phi-4-reasoning,MLX affine 4,512,10,40,128,737280,True,3.556,Synthetic GPU cache only • 512 input positions • one layer • finite output and shape check
+Phi-4-reasoning,TurboQuant 4,512,10,40,128,675840,True,3.879,Synthetic GPU cache only • 512 input positions • one layer • finite output and shape check
+Phi-4-reasoning,Rotating 256,512,10,40,128,1310720,True,2.0,Synthetic GPU cache only • 512 input positions • one layer • finite output and shape check
+Llama 3.1 8B / Qwen3-4B,FP16,512,8,32,128,2097152,True,1.0,Synthetic GPU cache only • 512 input positions • one layer • finite output and shape check
+Llama 3.1 8B / Qwen3-4B,MLX affine 8,512,8,32,128,1114112,True,1.882,Synthetic GPU cache only • 512 input positions • one layer • finite output and shape check
+Llama 3.1 8B / Qwen3-4B,MLX affine 4,512,8,32,128,589824,True,3.556,Synthetic GPU cache only • 512 input positions • one layer • finite output and shape check
+Llama 3.1 8B / Qwen3-4B,TurboQuant 4,512,8,32,128,540672,True,3.879,Synthetic GPU cache only • 512 input positions • one layer • finite output and shape check
+Llama 3.1 8B / Qwen3-4B,Rotating 256,512,8,32,128,1048576,True,2.0,Synthetic GPU cache only • 512 input positions • one layer • finite output and shape check
+Qwen4 global,FP16,512,2,16,256,1048576,True,1.0,Synthetic GPU cache only • 512 input positions • one layer • finite output and shape check
+Qwen4 global,MLX affine 8,512,2,16,256,557056,True,1.882,Synthetic GPU cache only • 512 input positions • one layer • finite output and shape check
+Qwen4 global,MLX affine 4,512,2,16,256,294912,True,3.556,Synthetic GPU cache only • 512 input positions • one layer • finite output and shape check
+Qwen4 global,TurboQuant 4,512,2,16,256,266240,True,3.938,Synthetic GPU cache only • 512 input positions • one layer • finite output and shape check
+Qwen4 global,Rotating 256,512,2,16,256,524288,True,2.0,Synthetic GPU cache only • 512 input positions • one layer • finite output and shape check

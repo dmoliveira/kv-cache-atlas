@@ -1,0 +1,17 @@
+# Credits and third-party notices
+
+The atlas links to work by its original researchers, publishers and software maintainers. Research papers, external code, model weights and associated trademarks remain subject to their respective terms. The atlas contains metadata, links, original summaries and test observations. It does not distribute model weights.
+
+## Data sources
+
+- Paper records link to arXiv, OpenReview and PMLR. See the [paper index](docs/data/papers.csv) and [chronology](docs/data/timeline.csv) for individual references.
+- The [GitHub reference table](docs/data/github.csv) includes code, pull requests and engineering documentation.
+- Model records draw on [Mac AI Model Atlas](https://github.com/dmoliveira/local-ai-model-catalog) and publicly visible Hugging Face metadata. The [model table](docs/data/models.csv) identifies repository revisions, and [test configuration metadata](checks/configs.json) records the model dimensions used for the five synthetic layer checks.
+- The GitHub mark links to the project on GitHub. Listing a project or organization does not imply endorsement.
+
+## Fonts
+
+The fonts are served locally under the SIL Open Font License 1.1.
+
+- [Manrope](https://github.com/google/fonts/tree/main/ofl/manrope) · [License and attribution](docs/assets/fonts/OFL-Manrope.txt)
+- [IBM Plex Mono](https://github.com/google/fonts/tree/main/ofl/ibmplexmono) · [License and attribution](docs/assets/fonts/OFL-IBMPlexMono.txt)
