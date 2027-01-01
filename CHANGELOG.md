@@ -1,5 +1,31 @@
 # Release notes
 
+## v1.2.0 · 1 January 2027 UTC
+
+[🧩 Inference matrix](https://dmoliveira.github.io/kv-cache-atlas/#engines) · [⚖️ Compare techniques](https://dmoliveira.github.io/kv-cache-atlas/#compare) · [🍎 Mac options](https://dmoliveira.github.io/kv-cache-atlas/#engines?view=Mac&mac=1) · [🔎 Missing references](https://dmoliveira.github.io/kv-cache-atlas/#gaps)
+
+### 🧩 Find an implementation
+
+- Explore **188 techniques across 42 projects**. Select a cell for the code or documentation, the reviewed date and any limitations. Filter by project, evidence, family or Mac feasibility.
+- Inspect **287 reviewed pairings**. Labels distinguish built-in features, architecture support, libraries, external integrations, adaptations and research code. The matrix also marks 14 port ideas, nine related features and two unmerged proposals. A dash means the pairing is unverified.
+- See which [75 techniques lack a mapped implementation](https://dmoliveira.github.io/kv-cache-atlas/#gaps?gap=project) and which [23 have paper-only evidence](https://dmoliveira.github.io/kv-cache-atlas/#gaps?gap=paper). The [reference index](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.2.0/docs/data/github.csv) now contains 465 GitHub links. The [full directory](https://dmoliveira.github.io/kv-cache-atlas/#directory) includes 52 projects with milestones.
+
+### ⚖️ Plan a comparison
+
+- Compare any two or three techniques. Change context and budget to recalculate estimated memory. [Try TurboQuant, KIVI and KVQuant](https://dmoliveira.github.io/kv-cache-atlas/#compare?a=tq&b=kivi&c=kvquant).
+- Follow pinned checkpoint links for all 188 techniques, with second options for 176. Inspect 39 additional links between techniques and reference models, codecs or trained weights, including [three KVBits model and codec pairs](https://dmoliveira.github.io/kv-cache-atlas/#test/bits?engine=Transformers).
+- Review [external MLX-LM integrations](https://dmoliveira.github.io/kv-cache-atlas/#engines?engine=MLX-LM&evidence=External+integration) separately from [potential ports](https://dmoliveira.github.io/kv-cache-atlas/#engines?engine=MLX-LM&evidence=Port+candidate). The standalone CommVQ quantizer still needs cache integration.
+
+### 🧪 Scope and verification
+
+The timeline ends on 31 December 2026 UTC. The project review was completed on 1 January 2027 UTC. Checkpoints include controls and adaptation candidates. The default 40 GiB budget on a 64 GiB Mac covers weights and one 16-bit cache. Runtime allocations and prefill can raise peak memory. This update adds no new pretrained-model benchmarks.
+
+Tests cover the data joins, matrix export, all 188 plans, evidence links, comparison controls, 29 benchmark settings and layouts at 320, 390, 900 and 1,350 pixels.
+
+### 📥 Offline edition
+
+Extract the ZIP and open **docs/index.html**. It includes all 12 CSV files, diagrams, research chapters and reproduction scripts. The SHA-256 file verifies the download. [Download just the matrix](https://raw.githubusercontent.com/dmoliveira/kv-cache-atlas/v1.2.0/docs/data/matrix.csv) to work in a spreadsheet.
+
 ## v1.1.0 · 1 January 2027 UTC
 
 [📊 Explore benchmark results](https://dmoliveira.github.io/kv-cache-atlas/#results) · [🍎 Inspect the Mac checks](https://dmoliveira.github.io/kv-cache-atlas/#measurements) · [📖 Search all findings](https://dmoliveira.github.io/kv-cache-atlas/#findings)

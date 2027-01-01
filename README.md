@@ -6,14 +6,17 @@
 
 <p align="center">
   <a href="https://dmoliveira.github.io/kv-cache-atlas/"><img alt="Explore the atlas on GitHub Pages" src="docs/assets/badge-pages.svg"></a>
-  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.1.0"><img alt="Release v1.1.0" src="docs/assets/badge-release.svg"></a>
+  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.2.0"><img alt="Release v1.2.0" src="docs/assets/badge-release.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#timeline?kind=Technique"><img alt="188 techniques" src="docs/assets/badge-techniques.svg"></a>
+  <a href="https://dmoliveira.github.io/kv-cache-atlas/#engines"><img alt="287 reviewed technique and project pairs" src="docs/assets/badge-matrix.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#papers"><img alt="1,184 indexed papers" src="docs/assets/badge-papers.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#checks"><img alt="20 synthetic checks passed" src="docs/assets/badge-checks.svg"></a>
 </p>
 
 <p align="center">
   <strong><a href="https://dmoliveira.github.io/kv-cache-atlas/">🌐 Open the atlas</a></strong>
+  &nbsp; · &nbsp; <a href="https://dmoliveira.github.io/kv-cache-atlas/#engines">🧩 Inference matrix</a>
+  &nbsp; · &nbsp; <a href="https://dmoliveira.github.io/kv-cache-atlas/#compare">⚖️ Compare</a>
   &nbsp; · &nbsp; <a href="https://dmoliveira.github.io/kv-cache-atlas/#results">📊 Results</a>
   &nbsp; · &nbsp; <a href="https://dmoliveira.github.io/kv-cache-atlas/#lab">🧪 Memory lab</a>
   &nbsp; · &nbsp; <a href="research/README.md">📚 Read on GitHub</a>
@@ -32,10 +35,26 @@ A language model saves keys and values from earlier tokens so it can continue a 
 | --- | --- |
 | What do the numbers show? | [11 interactive comparisons](https://dmoliveira.github.io/kv-cache-atlas/#results) · [20 Mac checks](https://dmoliveira.github.io/kv-cache-atlas/#measurements) · [All 256 findings](https://dmoliveira.github.io/kv-cache-atlas/#findings) |
 | What changed between 2017 and 2026? | [256 chronological entries](https://dmoliveira.github.io/kv-cache-atlas/#timeline) · [24 essential reads](https://dmoliveira.github.io/kv-cache-atlas/#timeline?essential=1) |
-| Which engines actually include a method? | [44 engines and libraries](https://dmoliveira.github.io/kv-cache-atlas/#engines) · [Upstream vLLM examples](https://dmoliveira.github.io/kv-cache-atlas/#timeline?engine=vLLM&status=Upstream) |
+| Which engines actually include a method? | [42 matrix columns](https://dmoliveira.github.io/kv-cache-atlas/#engines) · [Native vLLM paths](https://dmoliveira.github.io/kv-cache-atlas/#engines?engine=vLLM&evidence=Upstream) · [52 projects including milestones](https://dmoliveira.github.io/kv-cache-atlas/#directory) |
+| How do two or three techniques differ? | [Low-bit caches](https://dmoliveira.github.io/kv-cache-atlas/#compare?a=tq&b=kivi&c=kvquant) · [Token eviction](https://dmoliveira.github.io/kv-cache-atlas/#compare?a=h2o&b=snap&c=stream) · [Serving](https://dmoliveira.github.io/kv-cache-atlas/#compare?a=paged&b=radix&c=blend) |
 | What did researchers evaluate? | [90 source model groups](https://dmoliveira.github.io/kv-cache-atlas/#sources) · [1,184 paper records](https://dmoliveira.github.io/kv-cache-atlas/#papers) |
 | What could fit on a 64 GiB Mac? | [85 checkpoint records](https://dmoliveira.github.io/kv-cache-atlas/#models?ctx=16&budget=40) · [MLX adaptations](https://dmoliveira.github.io/kv-cache-atlas/#timeline?kind=Technique&route=MLX+adaptation) |
-| What should I measure next? | [Experiment matrix](docs/data/experiments.csv) · [Synthetic checks](checks/README.md) |
+| What should I measure next? | [Per-technique test plans](https://dmoliveira.github.io/kv-cache-atlas/#test) · [Missing evidence](https://dmoliveira.github.io/kv-cache-atlas/#gaps) · [Synthetic checks](checks/README.md) |
+
+## 🧩 Where can I test a technique?
+
+The [inference matrix](https://dmoliveira.github.io/kv-cache-atlas/#engines) covers **188 techniques and 42 projects**. Select any cell to see the evidence for that exact pairing, the test requirements and links to checkpoint files. Choose a column heading to focus on one project. [Download the matrix as CSV](https://dmoliveira.github.io/kv-cache-atlas/data/matrix.csv) for all 42 columns together.
+
+[![Inference matrix showing how support for TurboQuant, LastKV, KVBits and five other techniques varies by runtime](research/inference-matrix.png)](https://dmoliveira.github.io/kv-cache-atlas/#engines)
+
+| Try this | What to look for |
+| --- | --- |
+| [Compare TurboQuant, LastKV and KVBits](https://dmoliveira.github.io/kv-cache-atlas/#compare) | Switch techniques and adjust the context and memory budget. Compare mechanisms, study models, results and limitations. Each result keeps its original baseline. |
+| [Find Apple Silicon experiments](https://dmoliveira.github.io/kv-cache-atlas/#engines?view=Mac&mac=1) | Inspect seven documented Mac paths, 30 adaptations and one experimental CPU option. [SnapKV with MLX-LM](https://dmoliveira.github.io/kv-cache-atlas/#test/snap?engine=MLX-LM) uses an external library. |
+| [Match a KVBits codec to a model](https://dmoliveira.github.io/kv-cache-atlas/#test/bits?engine=Transformers) | Check three base models and their corresponding codecs, then read the CUDA and Triton requirements. |
+| [Explore potential MLX-LM ports](https://dmoliveira.github.io/kv-cache-atlas/#engines?engine=MLX-LM&evidence=Port+candidate) | See the relevant code and the work still needed. A port idea is a hypothesis. A dash means the pairing is unverified. |
+
+Of **287 reviewed pairings**, some describe proposals or partial features. **113 techniques** have at least one named implementation including research code. The [remaining 75](https://dmoliveira.github.io/kv-cache-atlas/#gaps?gap=project) need more evidence for a specific project. The [source review](https://dmoliveira.github.io/kv-cache-atlas/#gaps) also flags missing code links and second checkpoints.
 
 ## 📊 Benchmark results
 
@@ -88,10 +107,11 @@ Each estimate uses the selected MLX conversion plus one 16-bit KV cache. The [Ma
 
 ## 🗂️ Data and methodology
 
-The **31 December 2026 UTC** snapshot includes 188 techniques and 68 related records. The timeline is curated. The paper index is broader and includes title matches for further reading. A model mentioned in an experiment may be a control, a derivative or a simulated layout.
+The **31 December 2026 UTC** snapshot includes 188 techniques and 68 related records. The timeline is curated. The project evidence review covers links checked on 1 January 2027 UTC. The paper index is broader and includes title matches for further reading. A model mentioned in an experiment may be a control, a derivative or a simulated layout.
 
 - [Research timeline](docs/data/timeline.csv) · [Paper index](docs/data/papers.csv) · [GitHub references](docs/data/github.csv)
-- [Implementation evidence](docs/data/engines.csv) · [Per-technique test choices](docs/data/experiments.csv)
+- [Inference matrix](docs/data/matrix.csv) · [Project evidence](docs/data/engines.csv) · [Per-technique test choices](docs/data/experiments.csv)
+- [Additional models, trained weights and codecs](docs/data/targets.csv) · [Source gaps](https://dmoliveira.github.io/kv-cache-atlas/#gaps)
 - [Model sizes and revisions](docs/data/models.csv) · [Models by study](docs/data/source-models.csv)
 - [Cache buffers](docs/data/cache-checks.csv) · [Attention layouts](docs/data/layer-checks.csv) · [Methodology](https://dmoliveira.github.io/kv-cache-atlas/#about)
 
@@ -113,6 +133,6 @@ python3 tests/verify.py
 
 ## 📦 Releases and credits
 
-[Release notes](CHANGELOG.md) · [Download v1.1.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.1.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
+[Release notes](CHANGELOG.md) · [Download v1.2.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.2.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
 
 Thanks to the researchers and maintainers whose work is linked throughout the atlas. [Third-party notices](NOTICES.md) document the bundled fonts and external research materials.

@@ -28,11 +28,64 @@ def check_data():
     assert sum(e["essential"] for e in entries) == 24
     assert sum(bool(p[6]) for p in data["papers"]) == 221
     assert len(data["papers"]) == 1184 and len(data["models"]) == 85
-    assert len({r[2] for r in load("github")}) == 314
-    assert len(load("engines")) == 210
-    assert len({e[0] for item in entries for e in item["engines"]}) == 44
+    assert len({r[2] for r in load("github")}) == 465
+    assert len(load("engines")) == 347
+    assert len({e[0] for item in entries for e in item["engines"]}) == 52
     assert len(load("source-models")) == 564
     assert len({k for g in data["groups"].values() for k in g}) == 241
+    assert all(e["primary"] and data["models"][e["pick"]]["files"] for e in techniques)
+    assert sum(e["status"] == "Paper only" for e in techniques) == 23
+    assert sum(not e["github"] for e in techniques) == 21
+    assert len(data["paths"]) == 119
+    matrix = load("matrix")
+    assert len(matrix) == 188
+    assert sum(cell != "Unknown" for r in matrix for cell in r[10:52]) == 287
+    assert sum(bool(r[8]) for r in matrix) == 176
+    assert all(
+        r[6].startswith("https://huggingface.co/") and "/tree/" in r[6] for r in matrix
+    )
+    assert (
+        sum(
+            r[6].endswith(data["models"][e["pick"]]["rev"])
+            for r, e in zip(matrix, techniques, strict=True)
+        )
+        == 188
+    )
+    mapped = [
+        (name, r) for paths in data["paths"].values() for name, r in paths.items()
+    ]
+    assert len(mapped) == 287 and len({p for p, r in mapped}) == 42
+    assert len(data["targets"]) == 29 and sum(map(len, data["targets"].values())) == 39
+    assert len(data["targets"]["bits"]) == 6
+    assert all(
+        t["repo"].startswith("lucianbicsi/")
+        for t in data["targets"]["bits"]
+        if t["role"] == "Codec"
+    )
+    assert data["paths"]["tq"]["vLLM"]["status"] == "Upstream"
+    assert data["paths"]["tq"]["SGLang"]["status"] == "Unmerged proposal"
+    assert data["paths"]["tq"]["MLX-LM"]["status"] == "External integration"
+    assert data["paths"]["tq"]["MLX-VLM"]["status"] == "Upstream"
+    assert data["paths"]["commvq"]["VeloxQuant-MLX"]["status"] == "Related feature"
+    for project in ("Transformers", "SGLang", "vLLM"):
+        assert data["paths"]["paged"][project]["status"] == "Upstream"
+    assert data["paths"]["snap"]["MLX-LM"]["status"] == "External integration"
+    assert data["paths"]["snap"]["VeloxQuant-MLX"]["status"] == "Adaptation"
+    assert "MLX-LM" not in data["paths"]["commvq"]
+    assert "vLLM" not in data["paths"]["bits"]
+    missing = {"Port candidate", "Unmerged proposal", "Related feature"}
+    assert (
+        sum(
+            any(r["status"] not in missing for r in paths.values())
+            for paths in data["paths"].values()
+        )
+        == 113
+    )
+    github_links = {r[2] for r in load("github")}
+    for _, r in mapped:
+        for link in (r["source"], r["extra"]):
+            if link.startswith("https://github.com/"):
+                assert link in github_links, link
     studies = {study["id"]: study for study in data["benchmarks"]}
     settings = [setting for study in studies.values() for setting in study["sets"]]
     assert len(studies) == 11 and len(settings) == 29
@@ -64,7 +117,8 @@ def check_data():
     assert all(row[7] == "True" for row in data["cache"]) and all(
         row[8] == "True" for row in data["layers"]
     )
-    assert Counter(entry["route"] for entry in techniques)["MLX adaptation"] == 31
+    assert Counter(entry["route"] for entry in techniques)["MLX adaptation"] == 30
+    assert next(e["route"] for e in techniques if e["id"] == "commvq") == "Port needed"
     print(
         "Research counts, paired benchmarks, configuration limits and synthetic results passed."
     )

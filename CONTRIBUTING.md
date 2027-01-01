@@ -12,7 +12,15 @@ Corrections and new entries are welcome. Start with a [GitHub issue](https://git
 
 ## Data structure
 
-The ten CSV files in [docs/data](docs/data/) are the editable sources. Preserve the column order or update the corresponding parser. The permanent entry ID joins the timeline, experiments and source-model records. Timeline numbers are sequential and also connect the engine map and related entries. Model keys join the experiment rows to the model inventory. Store dates as YYYY-MM-DD.
+Eleven CSV files in [docs/data](docs/data/) are editable sources. The build generates [matrix.csv](docs/data/matrix.csv) and [catalog.js](docs/catalog.js). Preserve the column order or update the corresponding parser. The permanent entry ID joins the timeline, experiments and source-model records. Timeline numbers are sequential and also connect the engine map and related entries. Model keys join the experiment rows to the model inventory. Store dates as YYYY-MM-DD.
+
+### Engine and model evidence
+
+- Add one row per project and timeline ID to [engines.csv](docs/data/engines.csv). Keep the timeline number, name and evidence summary in sync. For techniques, include a direct implementation or interface URL, review date and concrete test instructions or missing steps. Prefer a commit permalink. Add cited GitHub URLs to [github.csv](docs/data/github.csv).
+- Use **Upstream** for the project's own implementation, **Model support** for a model class or operator and **Library** for an exposed library method. Mark forks and plugins as **External integration**, modified methods as **Adaptation** and reference experiments as **Research code**. Explain any difference from the original paper.
+- Use **Related feature** for a component, **Unmerged proposal** for an unmerged request and **Port candidate** for a possible port with a documented interface and a specific missing step. Leave unreviewed pairs absent. The export fills these cells with **Unknown**. Evidence for one project cannot establish support in another.
+- Keep study models separate from proposed Mac choices. Link each choice in [experiments.csv](docs/data/experiments.csv) to a pinned [model](docs/data/models.csv). Identify controls explicitly. Add matching base models, codecs, trained weights and study checkpoints to [targets.csv](docs/data/targets.csv) with the exact revision, access conditions and evidence for the pairing.
+- Recheck the source gaps, filters, summary counts and screenshot previews after changing coverage. A single integration can appear under both the host runtime and the external library. Count unique techniques when reporting coverage.
 
 ### Benchmark comparisons
 
@@ -40,7 +48,7 @@ npx playwright install chromium
 node tests/browser.cjs
 ~~~
 
-To update the diagrams, edit and run the art generator. Recreate the PNG banner and previews for the memory lab and benchmark results after a design change.
+To update the diagrams, edit and run the art generator. Recreate the PNG banner and previews for the inference matrix, memory lab and benchmark results after a design change.
 
 ~~~bash
 python3 scripts/art.py

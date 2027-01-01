@@ -1,4 +1,4 @@
-// Render the project banner, memory lab and results preview using only bundled assets.
+// Render the project banner, memory lab, matrix and results preview using only bundled assets.
 const { chromium } = require('playwright')
 const { pathToFileURL } = require('node:url')
 const path = require('node:path')
@@ -40,6 +40,15 @@ async function main(){
     await page.waitForSelector('#deltas')
     await page.evaluate(()=>document.fonts.ready)
     await page.locator('.studyLayout').screenshot({path:path.resolve(__dirname,'../research/results.png')})
+    await page.goto(local+'#engines')
+    await page.waitForSelector('.engineMatrix')
+    await page.evaluate(()=>document.fonts.ready)
+    const clip=await page.evaluate(()=>{
+      const area=document.querySelector('.explore').getBoundingClientRect()
+      const last=document.querySelector('.engineMatrix tbody tr:nth-child(8)').getBoundingClientRect()
+      return {x:area.left-10,y:area.top+20,width:area.width+20,height:last.bottom-area.top-20}
+    })
+    await page.screenshot({path:path.resolve(__dirname,'../research/inference-matrix.png'),clip})
   } finally {await browser.close()}
 }
 main().catch(error=>{console.error(error);process.exitCode=1})

@@ -167,7 +167,7 @@ function resultsView(q) {
       <div class="plotNotes">
         <p class="findingNote"><strong>What to notice</strong> ${safe(s.note)}</p>
         <p><strong>Test setup</strong> ${safe(s.conditions)}</p>
-        <div class="links">${out(study.source[1],study.source[0])} ${link('entry/'+doc.id,'Timeline entry →')} ${link('findings?search='+encodeURIComponent(doc.name.split(' · ')[0].split(' in ')[0]),'Related findings →')}<button type="button" class="copyResult">Copy link</button></div>
+        <div class="links">${out(study.source[1],study.source[0])} ${link('entry/'+doc.id,'Timeline entry →')} ${link(kitURL(byId[({tqv:'tq',lastq:'last',peaktest:'tq'})[doc.id]||doc.id]),'Test plan →')} ${link('findings?search='+encodeURIComponent(doc.name.split(' · ')[0].split(' in ')[0]),'Related findings →')}<button type="button" class="copyResult">Copy link</button></div>
       </div>
     </section><div id="across"></div>`
     $('.copyResult').onclick=async event=>{

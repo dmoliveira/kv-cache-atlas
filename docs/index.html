@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#091d26">
-  <meta name="description" content="Explore the history of KV cache techniques, compare benchmark results and inference engines, find research models and estimate how much memory a long context needs.">
+  <meta name="description" content="Explore the history of KV cache techniques, compare benchmark results, techniques and inference engines, find research models and estimate how much memory a long context needs.">
   <meta property="og:title" content="KV Cache Atlas">
   <meta property="og:description" content="An open field guide to how language models store, compress and reuse context.">
   <meta property="og:image" content="https://dmoliveira.github.io/kv-cache-atlas/assets/banner.png">
@@ -15,8 +15,10 @@
   <link rel="preload" as="font" href="assets/fonts/manrope.ttf" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="results.css">
+  <link rel="stylesheet" href="explore.css">
   <script defer src="catalog.js"></script>
   <script defer src="results.js"></script>
+  <script defer src="explore.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -47,12 +49,12 @@
   <div class="wrap counters">
     <a href="#techniques"><strong>188</strong> techniques</a>
     <a href="#papers"><strong>1,184</strong> indexed papers</a>
-    <a href="#engines"><strong>44</strong> engines &amp; libraries</a>
+    <a href="#engines"><strong>42</strong> engines &amp; libraries</a>
     <a href="#models"><strong>85</strong> model records</a>
   </div>
 </section>
 <div class="wrap feature">
-  <div class="heading"><div><div class="eyebrow">Featured research</div><h2>Three ways to shrink a cache</h2></div><div class="links"><a class="more" href="#compare">Compare methods</a><a class="more" href="#results">Benchmark results <span>→</span></a></div></div>
+  <div class="heading"><div><div class="eyebrow">Featured research</div><h2>Three ways to shrink a cache</h2></div><div class="links"><a class="more" href="#compare">Compare techniques</a><a class="more" href="#results">Benchmark results <span>→</span></a></div></div>
   <div class="features">
     <a href="#entry/tq" class="card">
       <div class="pic green"><img alt="" src="assets/turboquant.svg" width="340" height="104"></div>
@@ -69,10 +71,10 @@
   </div>
 </div>
 </main>
-<noscript><p class="wrap">The interactive guide needs JavaScript. Browse the <a href="data/benchmarks.csv">results CSV</a>, <a href="data/timeline.csv">timeline CSV</a>, <a href="data/experiments.csv">model matrix</a> or <a href="data/papers.csv">paper index</a>.</p></noscript>
+<noscript><p class="wrap">The interactive guide needs JavaScript. Browse the <a href="data/benchmarks.csv">results CSV</a>, <a href="data/timeline.csv">timeline CSV</a>, <a href="data/matrix.csv">inference matrix</a>, <a href="data/experiments.csv">test plans</a> or <a href="data/papers.csv">paper index</a>.</p></noscript>
 <footer><div class="wrap foot">
-<div><a href="#home" class="brand"><img alt="" width="27" height="26" src="assets/mark.svg">KV Cache Atlas</a><p>Research reviewed 31 December 2026 · UTC</p></div>
-<div class="footlinks"><a href="#about">Methodology</a><a href="#downloads">Downloads</a><a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.1.0">v1.1.0 ↗</a><a href="https://github.com/dmoliveira/kv-cache-atlas/issues">Suggest a correction ↗</a></div>
+<div><a href="#home" class="brand"><img alt="" width="27" height="26" src="assets/mark.svg">KV Cache Atlas</a><p>Research through 31 Dec 2026 · Links reviewed 1 Jan 2027 UTC</p></div>
+<div class="footlinks"><a href="#about">Methodology</a><a href="#downloads">Downloads</a><a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.2.0">v1.2.0 ↗</a><a href="https://github.com/dmoliveira/kv-cache-atlas/issues">Suggest a correction ↗</a></div>
 </div></footer>
 </body>
 </html>

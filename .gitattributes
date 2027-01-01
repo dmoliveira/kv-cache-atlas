@@ -1,4 +1,5 @@
 docs/catalog.js linguist-generated=true
+docs/data/matrix.csv linguist-generated=true
 docs/assets/*.svg linguist-generated=true
 docs/assets/fonts/* linguist-vendored=true
 research/*.md linguist-generated=true

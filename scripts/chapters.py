@@ -1,8 +1,8 @@
 """Publish repository-native pages from the same data as the interactive site."""
 
-from collections import defaultdict
 import argparse
 import re
+from collections import defaultdict
 
 from build import ROOT, build
 
@@ -23,7 +23,7 @@ def pages():
     index = [
         "# 📚 Research archive",
         f"Browse {len(entries)} entries in chronological order. The dates refer to the named event. Results can come from a later revision. Follow a source to check the experiment, hardware and baseline.",
-        f"[Interactive timeline]({SITE}#timeline) · [Engine index]({SITE}#engines) · [Study models]({SITE}#sources) · [Download the data](../docs/data/)",
+        f"[Interactive timeline]({SITE}#timeline) · [Inference matrix]({SITE}#engines) · [Compare]({SITE}#compare) · [Study models]({SITE}#sources) · [Download the data](../docs/data/)",
         "| Year | Entries | Techniques | Other milestones |",
         "| --- | ---: | ---: | ---: |",
     ]
@@ -56,6 +56,10 @@ def pages():
                 ("seen", "Models in the sources"),
             ]:
                 page.extend([f"**{title}**", escape(e[field])])
+            if e["kind"] == "Technique":
+                page.append(
+                    f"[Test plan and models]({SITE}#test/{e['id']}) · [Compare techniques]({SITE}#compare?a={e['id']})"
+                )
             if e["engines"]:
                 page.append(" · ".join(f"{a} ({b})" for a, b in e["engines"]))
             if e["pick"] in data["models"]:
@@ -67,6 +71,11 @@ def pages():
                         escape(e["test"]),
                     ]
                 )
+                if e["kind"] == "Technique" and e["alt"]:
+                    other = data["models"][e["alt"]]
+                    page.append(
+                        f"Follow-up or contrast · [{escape(other['name'])}]({other['files']})"
+                    )
             page.extend(
                 [
                     f"[Full entry and links]({SITE}#entry/{e['id']}) · "

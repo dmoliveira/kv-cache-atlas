@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import io
 import json
 import re
 from collections import defaultdict
@@ -133,8 +134,52 @@ def build():
     assert len(ids) == len(set(ids.values())) == len(timeline)
     assert set(ids.values()) == set(experiments)
     routes = defaultdict(list)
+    paths = defaultdict(dict)
     for row in load("engines"):
-        routes[ids[int(row[6])]].append([row[0], row[2]])
+        key = ids[int(row[6])]
+        assert row[15] == key
+        assert row[1] == experiments[key][2] and row[8] == experiments[key][3]
+        assert row[0] not in [r[0] for r in routes[key]]
+        routes[key].append([row[0], row[2]])
+        if row[8] == "Technique":
+            assert row[2] in {
+                "Upstream",
+                "Model support",
+                "External integration",
+                "Library",
+                "Adaptation",
+                "Research code",
+                "Related feature",
+                "Unmerged proposal",
+                "Port candidate",
+            }, (key, row[0], row[2])
+            assert row[12] and row[13]
+            paths[key][row[0]] = {
+                "status": row[2],
+                "source": safe_url(row[12]),
+                "note": row[13],
+                "extra": safe_url(row[14]),
+                "reviewed": date.fromisoformat(row[11]).isoformat(),
+            }
+    targets = defaultdict(list)
+    for row in load("targets"):
+        key, role, repo, revision, files, access, note, evidence, reviewed = row
+        assert experiments[key][3] == "Technique"
+        assert re.fullmatch(r"[0-9a-f]{40}", revision)
+        assert files == f"https://huggingface.co/{repo}/tree/{revision}"
+        assert access in ("Gated", "Public") and role and note and evidence
+        assert all(t["repo"] != repo for t in targets[key])
+        targets[key].append(
+            {
+                "role": role,
+                "repo": repo,
+                "files": safe_url(files),
+                "access": access,
+                "note": note,
+                "source": safe_url(evidence),
+                "reviewed": date.fromisoformat(reviewed).isoformat(),
+            }
+        )
     entries = []
     for t in timeline:
         key = t[24]
@@ -145,6 +190,11 @@ def build():
         assert x[11] in models or not x[11]
         if x[8] in models:
             assert x[21] == models[x[8]]["files"]
+        if t[22] == "Technique":
+            assert x[21] and (not x[11] or x[22] == models[x[11]]["files"]), key
+            assert not routes[key] or sorted(parse_pairs(t[23])) == sorted(
+                routes[key]
+            ), key
         links = [[label, safe_url(url)] for label, url in parse_pairs(t[18])]
         assert links
         entries.append(
@@ -178,6 +228,8 @@ def build():
                 "alt": x[11],
                 "test": x[16],
                 "requirement": safe_url(x[20]),
+                "primary": safe_url(t[16]),
+                "github": [safe_url(url) for url in t[17].split(" | ") if url],
             }
         )
     assert [e["date"] for e in entries] == sorted(e["date"] for e in entries)
@@ -205,6 +257,9 @@ def build():
     return {
         "updated": max(t[21] for t in timeline),
         "entries": entries,
+        "paths": paths,
+        "targets": targets,
+        "githubCount": len(load("github")),
         "models": models,
         "papers": papers,
         "groups": source_models,
@@ -212,6 +267,66 @@ def build():
         "cache": load("cache-checks"),
         "layers": load("layer-checks"),
     }
+
+
+def matrix(data):
+    """One exportable row per technique, preserving unknowns and provenance."""
+    stream = io.StringIO()
+    writer = csv.writer(stream, lineterminator="\n")
+    projects = sorted(
+        {name for paths in data["paths"].values() for name in paths}, key=str.casefold
+    )
+    writer.writerow(
+        [
+            "Timeline ID",
+            "Technique",
+            "Family",
+            "Mac route",
+            "First checkpoint role",
+            "First model",
+            "First model files",
+            "Second model",
+            "Second model files",
+            "Plan and sources",
+            *projects,
+            "Representative study models",
+            "Additional models and codecs",
+            "Additional pinned files",
+            "Primary source",
+            "GitHub citations",
+            "Test or blocker",
+        ]
+    )
+    for e in data["entries"]:
+        if e["kind"] != "Technique":
+            continue
+        key = e["id"]
+        first = data["models"][e["pick"]]
+        other = data["models"].get(e["alt"], {})
+        sources = data["targets"].get(key, [])
+        paths = data["paths"].get(key, {})
+        writer.writerow(
+            [
+                key,
+                e["name"],
+                e["family"],
+                e["route"],
+                e["role"],
+                first["name"],
+                first["files"],
+                other.get("name", ""),
+                other.get("files", ""),
+                "https://dmoliveira.github.io/kv-cache-atlas/#test/" + key,
+                *(paths[p]["status"] if p in paths else "Unknown" for p in projects),
+                e["seen"],
+                " | ".join(t["repo"] for t in sources),
+                " | ".join(t["files"] for t in sources),
+                e["primary"],
+                " | ".join(e["github"]),
+                e["test"],
+            ]
+        )
+    return stream.getvalue()
 
 
 if __name__ == "__main__":
@@ -228,11 +343,12 @@ if __name__ == "__main__":
         )
         + ";\n"
     )
-    if args.check:
-        if TARGET.read_text(encoding="utf-8") != content:
-            raise SystemExit("Stale catalog. Run python3 scripts/build.py")
-    else:
-        TARGET.write_text(content, encoding="utf-8")
+    for path, text in [(TARGET, content), (DATA / "matrix.csv", matrix(data))]:
+        if args.check:
+            if path.read_text(encoding="utf-8") != text:
+                raise SystemExit(f"Stale {path.name}. Run python3 scripts/build.py")
+        else:
+            path.write_text(text, encoding="utf-8")
     print(
         {
             key: len(value)
