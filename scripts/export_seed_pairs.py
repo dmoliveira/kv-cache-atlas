@@ -6,6 +6,7 @@ from pathlib import Path
 
 from build import build
 from depth_data import depth_pairs
+from live_data import live_pairs
 from move_data import move_pairs
 from seed_data import pair_runs
 
@@ -20,9 +21,26 @@ def main():
     group.add_argument(
         "--depth", action="store_true", help="export layer placement comparisons"
     )
+    group.add_argument(
+        "--live", action="store_true", help="export natural and live numeric stop pairs"
+    )
     args = p.parse_args()
-    data = build()["move" if args.move else "depth" if args.depth else "seeds"]
-    pairs = move_pairs if args.move else depth_pairs if args.depth else pair_runs
+    key = (
+        "live"
+        if args.live
+        else "move"
+        if args.move
+        else "depth"
+        if args.depth
+        else "seeds"
+    )
+    data = build()[key]
+    pairs = {
+        "live": live_pairs,
+        "move": move_pairs,
+        "depth": depth_pairs,
+        "seeds": pair_runs,
+    }[key]
     args.folder.mkdir(parents=True, exist_ok=False)
     index = {}
     for summary, runs in pairs(data):

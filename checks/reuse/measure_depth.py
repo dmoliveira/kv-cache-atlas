@@ -15,7 +15,9 @@ from panels import first_number, numeric_answer
 from measure_seeds import sign_digest
 
 
-def trial(model, tok, key, case, warm=False, *, prompts=None, policies=None):
+def trial(
+    model, tok, key, case, warm=False, *, prompts=None, policies=None, paired_shift=None
+):
     i = case["index"]
     prefix = tok.encode(case["prefix"], add_special_tokens=False).ids
     n = len(prefix)
@@ -51,47 +53,77 @@ def trial(model, tok, key, case, warm=False, *, prompts=None, policies=None):
         indices = questions(i, pos) if prompts is None else range(len(qs))
         for j in [0] if warm else indices:
             name, target, question = qs[j]
-            cache = [copy(c) for c in shared]
-            for c in cache:
-                if mode != "full":
-                    c.state = c.state
-                    assert c.keys.norms.shape[2] == n
-                else:
-                    assert c.keys.shape[2] == n
-            tokens, response, first, wall = v.answer(
-                model, tok, cache, question, n, 2 if warm else v.LIMIT
-            )
-            del cache
-            assert all(c.offset == n for c in shared + layers)
-            yield {
-                "model": key,
-                "index": i,
-                "asked": j,
-                "mode": mode,
-                "order": pos,
-                "key_bits": "".join(map(str, keys)) if mode != "full" else "BF16",
-                "value_bits": 16 if mode == "full" else 2,
-                "seed": None if mode == "full" else 0,
-                "sign_hashes": signs,
-                "prefix": n,
-                "question": len(question),
-                "prefix_sha256": digest(prefix),
-                "input_sha256": digest([prefix, question]),
-                "key": name,
-                "target": target,
-                "cache_bytes": sum(sizes),
-                "prefill_ms": prefill,
-                "prefill_peak": peak,
-                "setup_ms": setup,
-                "first_ms": first,
-                "wall_ms": wall,
-                "cap": v.LIMIT,
-                "stop": "cap" if len(tokens) == v.LIMIT else "eog",
-                "tokens": tokens,
-                "response": response,
-                "score": int(first_number(response) == target),
-                "numeric_score": int(numeric_answer(response) == target),
-            }
+            arms = [None]
+            if paired_shift is not None:
+                from field_stop import FIELD
+
+                arms = ["natural", "field"]
+                if (
+                    i + paired_shift + j + ("full", "tq42", "first-92").index(mode)
+                ) % 2:
+                    arms.reverse()
+            for seq, arm in enumerate(arms):
+                matched = False
+
+                def closed(ids):
+                    nonlocal matched
+                    matched = bool(
+                        FIELD.match(tok.decode(ids, skip_special_tokens=False))
+                    )
+                    return matched
+
+                cache = [copy(c) for c in shared]
+                for c in cache:
+                    if mode != "full":
+                        c.state = c.state
+                        assert c.keys.norms.shape[2] == n
+                    else:
+                        assert c.keys.shape[2] == n
+                tokens, response, first, wall = v.answer(
+                    model,
+                    tok,
+                    cache,
+                    question,
+                    n,
+                    2 if warm else v.LIMIT,
+                    stop_when=closed if arm == "field" else None,
+                )
+                del cache
+                assert all(c.offset == n for c in shared + layers)
+                yield {
+                    "model": key,
+                    "index": i,
+                    "asked": j,
+                    "mode": mode,
+                    "order": pos,
+                    "key_bits": "".join(map(str, keys)) if mode != "full" else "BF16",
+                    "value_bits": 16 if mode == "full" else 2,
+                    "seed": None if mode == "full" else 0,
+                    "sign_hashes": signs,
+                    "prefix": n,
+                    "question": len(question),
+                    "prefix_sha256": digest(prefix),
+                    "input_sha256": digest([prefix, question]),
+                    "key": name,
+                    "target": target,
+                    "cache_bytes": sum(sizes),
+                    "prefill_ms": prefill,
+                    "prefill_peak": peak,
+                    "setup_ms": setup,
+                    "first_ms": first,
+                    "wall_ms": wall,
+                    "cap": v.LIMIT,
+                    **({"arm": arm, "sequence": seq} if arm else {}),
+                    "stop": "field"
+                    if matched
+                    else "cap"
+                    if len(tokens) == v.LIMIT
+                    else "eog",
+                    "tokens": tokens,
+                    "response": response,
+                    "score": int(first_number(response) == target),
+                    "numeric_score": int(numeric_answer(response) == target),
+                }
         del shared
 
 

@@ -11,7 +11,7 @@ function moveResults(q){
   const row=(m,k,t,size=model)=>cells.get([size,m,k,t].join('/'))
   let fact=validIndex(facts,q.get('fact'),2)
   let mode=modes.includes(q.get('mode'))?q.get('mode'):'first-92'
-  const repo='https://github.com/dmoliveira/kv-cache-atlas/blob/v1.15.0/checks/reuse/'
+  const repo='https://github.com/dmoliveira/kv-cache-atlas/blob/v1.16.0/checks/reuse/'
   const mark=r=>r.finished_hit?['done','✓','Correct and finished']:r.numeric_score?['cut','…','Correct at limit']:['wrong','×','Miss']
   const symbol=r=>`<span class="mvMark ${mark(r)[0]}" title="${mark(r)[2]}" aria-label="${mark(r)[2]}">${mark(r)[1]}</span>`
   main.innerHTML=`<div class="wrap page resultsPage reusePage">
@@ -41,7 +41,7 @@ function moveResults(q){
     <section class="panel depthUniform mvReplay">
       <div class="eyebrow">Token replay · simulated stop</div>
       <h2>How soon could a caller read the number?</h2>
-      <p class="reuseHint">Replay stops at the closing bold marker around a seven-digit number at the start of the response. Unmatched answers keep their full cost. The dark bar shows the fraction of output tokens retained. We did not measure a live speedup.</p>
+      <p class="reuseHint">Replay stops at the closing bold marker around a seven-digit number at the start of the response. Unmatched answers keep their full cost. The dark bar shows the fraction of output tokens retained. ${link("live","Compare with live stops →")}</p>
       <div id="mvCost"></div>
       <h3>When a complete number is wrong</h3>
       <p class="reuseHint">The earlier layer study covers 16 cache layouts. Choose a group to check how often the first complete field matched the target.</p>

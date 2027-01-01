@@ -2,6 +2,8 @@
 
 [Interactive M5 Pro results](https://dmoliveira.github.io/kv-cache-atlas/#mac) · [All 30 comparisons](RESULTS.md) · [360 rows of CSV](../docs/data/mac.csv) · [Raw JSONL](runs/) · [File manifest](manifest.json)
 
+For **live stopping after a seven-digit answer**, see the [paired protocol](reuse/LIVE.md), [162 pairs](../docs/data/live.csv) and [interactive results](https://dmoliveira.github.io/kv-cache-atlas/#live).
+
 For **the same facts at different positions**, see the [rotation protocol](reuse/MOVE.md), [162 answers](../docs/data/move.csv) and [interactive results](https://dmoliveira.github.io/kv-cache-atlas/#move).
 
 For **mixed precision by layer**, compare [six placements and four controls](https://dmoliveira.github.io/kv-cache-atlas/#depth). See the [protocol](reuse/DEPTH.md) and [all results](reuse/DEPTH-RESULTS.md).

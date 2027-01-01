@@ -155,13 +155,15 @@ def compact(layers, order, size):
     return states, selected, elapsed(start)
 
 
-def answer(model, tok, cache, question, n, limit):
+def answer(model, tok, cache, question, n, limit, *, stop_when=None):
     start = perf_counter_ns()
     t = forward(model, cache, question, n)
     first = elapsed(start)
     output = []
     while t not in STOP:
         output.append(t)
+        if stop_when is not None and stop_when(output):
+            break
         if len(output) == limit:
             break
         t = forward(model, cache, [t], n + len(question) + len(output) - 1)

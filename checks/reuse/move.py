@@ -33,13 +33,22 @@ def variants(case, tok):
         yield shift, dict(case, prefix=changed), qs, offsets, MODES[r:] + MODES[:r]
 
 
-def measure(model, tok, key, case, warm=False):
+def measure(model, tok, key, case, warm=False, *, paired=False):
     from measure_depth import trial
 
     if not warm and case["index"] < 3:
         return
     for shift, c, qs, offsets, modes in variants(case, tok):
-        for row in trial(model, tok, key, c, warm, prompts=qs, policies=modes):
+        for row in trial(
+            model,
+            tok,
+            key,
+            c,
+            warm,
+            prompts=qs,
+            policies=modes,
+            paired_shift=shift if paired else None,
+        ):
             yield dict(row, shift=shift, target_token=offsets[row["asked"]])
         if warm:
             return
@@ -57,4 +66,12 @@ if __name__ == "__main__":
     p.add_argument("prompts", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("--key", choices=("vl4", "vl8"), default="vl8")
-    run(p.parse_args(), measure, input_hash=INPUT, documents=6)
+    p.add_argument(
+        "--paired",
+        action="store_true",
+        help="alternate natural decoding and live numeric stops",
+    )
+    args = p.parse_args()
+    from functools import partial
+
+    run(args, partial(measure, paired=args.paired), input_hash=INPUT, documents=6)

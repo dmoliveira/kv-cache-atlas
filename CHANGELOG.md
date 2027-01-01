@@ -1,5 +1,26 @@
 # Release notes
 
+## v1.16.0 · 1 January 2027 UTC
+
+[🔬 Inspect live stops](https://dmoliveira.github.io/kv-cache-atlas/#live) · [📥 Download 162 pairs](https://dmoliveira.github.io/kv-cache-atlas/data/live.csv) · [Protocol and engine notes](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.16.0/checks/reuse/LIVE.md)
+
+### Did the replay predict live generation?
+
+**All 162 live stops matched the predicted tokens exactly.** On a 64 GiB M5 Pro, we ran each prompt twice from the same prepared cache. Stopping at the first complete bold number reduced output from 2,504 to 1,534 tokens. Both decoders got 160 of 162 first numbers right. They made [the same two mistakes](https://dmoliveira.github.io/kv-cache-atlas/#live?model=vl4&mode=tq42&case=6).
+
+| Qwen3-VL | Cache | Normal → live tokens | Faster pairs | Median time change |
+| --- | --- | ---: | ---: | ---: |
+| 4B | BF16 | 297 → 270 | 18/27 | −27 ms |
+| 4B | Uniform | 378 → 264 | 20/27 | −52 ms |
+| 4B | Split | 399 → 265 | 24/27 | −68 ms |
+| 8B | BF16 | 274 → 247 | 24/27 | −95 ms |
+| 8B | Uniform | 512 → 245 | 19/27 | −421 ms |
+| 8B | Split | 644 → 243 | 23/27 | −1,019 ms |
+
+**Most savings came from the 37 normal responses that hit the 32-token limit.** They accounted for 846 of the 970 saved tokens. All 37 were faster with the live stop. Across the other 125 pairs, 34 took longer. [Inspect a slower answer](https://dmoliveira.github.io/kv-cache-atlas/#live?model=vl8&mode=tq42&case=21).
+
+The table reports median within-pair changes for cached questions. Timing excludes loading, prefill and cache setup. Both compressed caches use two-bit values and TurboQuant seed 0. Uniform uses four-bit keys. Split uses four-bit keys in the first half and three-bit keys in the rest. Each cache saw nine questions at three positions on one synthetic task. Each pair ran once on a shared machine.
+
 ## v1.15.0 · 1 January 2027 UTC
 
 [Compare 4B and 8B](https://dmoliveira.github.io/kv-cache-atlas/#move?mode=tq42&fact=2&model=vl4) · [Protocol and answers](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.15.0/checks/reuse/MOVE.md) · [CSV](https://dmoliveira.github.io/kv-cache-atlas/data/move.csv)

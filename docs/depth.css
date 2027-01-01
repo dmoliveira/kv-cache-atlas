@@ -158,3 +158,34 @@ button.mvSummary:hover,button.mvSummary[aria-pressed=true]{background:#effaf7;bo
 .mvBar{height:9px;border-radius:6px;background:linear-gradient(to right,#087765 var(--pct),#d5e1e6 var(--pct));margin:9px 0}
 #mvStress a{display:inline-block;margin-top:8px}
 @media(max-width:670px){#mvCost,#mvStress{grid-template-columns:minmax(0,1fr)}}
+.liveBoard .taskHero{flex-wrap:wrap}
+.liveBoard h3{font-size:19px;margin:0 0 10px;letter-spacing:-.03em}
+.liveBoard .reuseHint{margin:10px 0 20px}
+.liveRow{display:grid;width:100%;align-items:center;grid-template-columns:1.35fr 1.25fr .85fr .85fr;gap:5px;text-align:center;font-size:14px;line-height:1.4;padding:10px 8px;font-variant-numeric:tabular-nums}
+.liveHead{font-size:12px;color:var(--soft);font-weight:700}
+.liveRow>:first-child{text-align:left}
+.liveRow .mvBar{display:block;height:5px;margin:4px 0 0}
+button.liveRow{border:1px solid var(--edge);border-radius:9px;margin-bottom:5px;background:white;color:var(--ink)}
+button.liveRow:hover,button.liveRow[aria-pressed=true]{background:#effaf7;border-color:#087765}
+#liveChart{display:flex;height:165px;gap:2px;position:relative;background:linear-gradient(transparent 49.5%,#9aacb5 49.5% 50.5%,transparent 50.5%)}
+#liveChart div{display:flex;flex-direction:column;justify-content:space-around;padding-right:4px;font-size:12px;color:var(--soft)}
+#liveChart button{flex:1;min-width:0;position:relative;padding:0;background:none;border:none;border-radius:4px}
+#liveChart i{position:absolute;left:9%;right:9%;background:#087765;bottom:50%;border-radius:3px}
+#liveChart .slower i{background:#ae4727;top:50%;bottom:auto}
+#liveChart button:hover,#liveChart button[aria-pressed=true]{outline:2px solid #6742a4;background:#7d65bb14}
+#liveDetail{overflow-wrap:anywhere;font-size:15px}
+#liveDetail article{margin:14px 0;border-radius:10px;padding:16px;background:white;border:1px solid var(--edge)}
+#liveDetail code{display:block;margin:12px 0;font:14px/1.5 var(--mono);white-space:pre-wrap}
+#liveDetail small{color:var(--soft)}
+#liveDetail p{margin:6px 0}
+@media(max-width:580px){
+.liveBoard .taskHero{padding:16px}
+.liveBoard .taskSwitch button{padding:7px;font-size:12px}
+.liveRow{font-size:12px;gap:4px;padding:8px 3px}
+.liveHead{font-size:11px}
+#liveChart{gap:1px}
+#liveChart div{font-size:10px}
+.liveBoard .depthLayouts{padding:16px 10px}
+}
+.livePorts{margin:16px 0;padding:14px;background:#f3f8f8;border-radius:10px}
+.livePorts summary{cursor:pointer;font-weight:750;color:#076756}

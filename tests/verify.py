@@ -262,6 +262,7 @@ def check_data():
     check_seeds(data)
     check_depth(data["depth"])
     check_move(data["move"])
+    check_live(data)
     check_replay(data)
     mac = data["mac"]
     assert len(mac) == len(load("mac")) == 360
@@ -326,6 +327,55 @@ def check_replay(data):
     assert sum(not r["tokens"] for r in depth) == 82
     assert sum(r["field_value"] is not None for r in depth) == 1019
     assert sum(r["field_correct"] for r in depth) == 810
+
+
+def check_live(data):
+    import csv
+    import json
+
+    from live_data import live_pairs
+    from panels import numeric_answer
+
+    rows = data["live"]
+    with (ROOT / "docs/data/live.csv").open() as f:
+        records = list(csv.DictReader(f))
+    assert len(rows) == len(records) == 162
+    assert len({(r["model"], r["mode"], r["input_sha256"]) for r in rows}) == 162
+    for record, r in zip(records, rows, strict=True):
+        assert r["natural_repeat"] == r["replay_match"] == r["same_prefix"] == 1
+        assert r["field_tokens"] == r["replay_tokens"]
+        assert r["saved_tokens"] == r["natural_tokens"] - r["field_tokens"]
+        assert r["saved_ms"] == round(r["natural_wall_ms"] - r["field_wall_ms"], 5)
+        for arm in ("field", "natural"):
+            response = json.loads(record[arm + "_response"])
+            assert response == r[arm + "_response"]
+            assert int(record[arm + "_numeric_score"]) == (
+                numeric_answer(response) == r["target"]
+            )
+            assert int(record[arm + "_calls"]) == r[arm + "_tokens"] + (
+                r[arm + "_stop"] == "eog"
+            )
+    for key, total in (
+        ("natural_tokens", 2504),
+        ("field_tokens", 1534),
+        ("natural_numeric_score", 160),
+        ("field_numeric_score", 160),
+    ):
+        assert sum(r[key] for r in rows) == total
+    assert sum(r["saved_ms"] > 0 for r in rows) == 128
+    capped = [r for r in rows if r["natural_stop"] == "cap"]
+    assert len(capped) == 37 and sum(r["saved_tokens"] for r in capped) == 846
+    assert all(r["saved_ms"] > 0 for r in capped)
+    groups = list(live_pairs(rows))
+    assert len(groups) == 18
+    for summary, pair in groups:
+        b, c = pair["baseline"], pair["candidate"]
+        assert len(b) == len(c)
+        assert len(b) == 27 if summary["panel"].endswith("-all") else len(b) in (13, 14)
+        for x, y in zip(b, c, strict=True):
+            assert x["task_id"] == y["task_id"] and x["turns"] == y["turns"] == 1
+            assert x["passed"] == y["passed"]
+            assert x["completion_tokens"] >= y["completion_tokens"]
 
 
 def check_move(rows):
@@ -1110,6 +1160,8 @@ def check_files():
         "checks/reuse/RESULTS.md",
         "checks/reuse/GUIDES.md",
         "checks/reuse/DEPTH.md",
+        "checks/reuse/MOVE.md",
+        "checks/reuse/LIVE.md",
         "checks/reuse/DEPTH-RESULTS.md",
         "checks/reuse/BUDGET.md",
         "checks/reuse/ALLOCATION.md",

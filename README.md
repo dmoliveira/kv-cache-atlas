@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://dmoliveira.github.io/kv-cache-atlas/"><img alt="Explore the atlas on GitHub Pages" src="docs/assets/badge-pages.svg"></a>
-  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.15.0"><img alt="Release v1.15.0" src="docs/assets/badge-release.svg"></a>
+  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.16.0"><img alt="Release v1.16.0" src="docs/assets/badge-release.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#timeline?kind=Technique"><img alt="235 techniques" src="docs/assets/badge-techniques.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#engines"><img alt="429 reviewed technique and project pairs" src="docs/assets/badge-matrix.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#papers"><img alt="1,192 indexed papers" src="docs/assets/badge-papers.svg"></a>
@@ -40,6 +40,7 @@ A language model saves keys and values from earlier tokens so it can continue a 
 
 | Question | Explore |
 | --- | --- |
+| Does stopping after the first number save time? | [324 fresh generations and 162 paired timings](https://dmoliveira.github.io/kv-cache-atlas/#live) |
 | Can I move bits across layers at the same size? | [Six layouts and four controls](https://dmoliveira.github.io/kv-cache-atlas/#depth) · [Require the model to finish](https://dmoliveira.github.io/kv-cache-atlas/#depth?grade=finished) · [Audit the results](checks/reuse/DEPTH-RESULTS.md) |
 | Does mixed precision help at a fixed budget? | [Compare MultiAlloc with PM-KVQ](https://dmoliveira.github.io/kv-cache-atlas/#results?study=multialloc&base=2) · [Compare KVmix with random placement](https://dmoliveira.github.io/kv-cache-atlas/#results?study=kvmix&base=2) |
 | Which AsymKV paper do I need? | [2024 layer precision and 2025 local merging side by side](https://dmoliveira.github.io/kv-cache-atlas/#compare?a=asymbits&b=asymmerge&c=none) |
@@ -61,6 +62,27 @@ A language model saves keys and values from earlier tokens so it can continue a 
 | What did researchers evaluate? | [94 source model groups](https://dmoliveira.github.io/kv-cache-atlas/#sources) · [1,192 paper records](https://dmoliveira.github.io/kv-cache-atlas/#papers) |
 | What could fit on a 64 GiB Mac? | [86 checkpoint records](https://dmoliveira.github.io/kv-cache-atlas/#models?ctx=16&budget=40) · [MLX adaptations](https://dmoliveira.github.io/kv-cache-atlas/#timeline?kind=Technique&route=MLX+adaptation) |
 | What should I measure next? | [Per-technique test plans](https://dmoliveira.github.io/kv-cache-atlas/#test) · [Missing evidence](https://dmoliveira.github.io/kv-cache-atlas/#gaps) · [Synthetic checks](checks/README.md) |
+
+## ⏱️ What happens if we stop after the number?
+
+[Compare live stops](https://dmoliveira.github.io/kv-cache-atlas/#live) · [Protocol and engine notes](checks/reuse/LIVE.md) · [Download paired observations](docs/data/live.csv)
+
+**All 162 live stops matched the predicted tokens exactly.** On a 64 GiB M5 Pro, we ran each prompt twice from the same prepared cache. Stopping at the first complete bold number reduced output from 2,504 to 1,534 tokens. Both decoders got 160 of 162 first numbers right. They made [the same two mistakes](https://dmoliveira.github.io/kv-cache-atlas/#live?model=vl4&mode=tq42&case=6).
+
+| Qwen3-VL | Cache | Normal → live tokens | Faster pairs | Median time change |
+| --- | --- | ---: | ---: | ---: |
+| 4B | BF16 | 297 → 270 | 18/27 | −27 ms |
+| 4B | Uniform | 378 → 264 | 20/27 | −52 ms |
+| 4B | Split | 399 → 265 | 24/27 | −68 ms |
+| 8B | BF16 | 274 → 247 | 24/27 | −95 ms |
+| 8B | Uniform | 512 → 245 | 19/27 | −421 ms |
+| 8B | Split | 644 → 243 | 23/27 | −1,019 ms |
+
+**Most savings came from the 37 normal responses that hit the 32-token limit.** They accounted for 846 of the 970 saved tokens. All 37 were faster with the live stop. Across the other 125 pairs, 34 took longer. [Inspect a slower answer](https://dmoliveira.github.io/kv-cache-atlas/#live?model=vl8&mode=tq42&case=21).
+
+The table reports median within-pair changes for cached questions. Timing excludes loading, prefill and cache setup. Both compressed caches use two-bit values and TurboQuant seed 0. Uniform uses four-bit keys. Split uses four-bit keys in the first half and three-bit keys in the rest. Each cache saw nine questions at three positions on one synthetic task. Each pair ran once on a shared machine.
+
+[![Live stopping times by model and cache with one pair of answers](research/live.png)](https://dmoliveira.github.io/kv-cache-atlas/#live)
 
 ## 🔬 Does moving a fact change the answer?
 
@@ -450,6 +472,6 @@ python3 tests/verify.py
 
 ## 📦 Releases and credits
 
-[Release notes](CHANGELOG.md) · [Download v1.15.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.15.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
+[Release notes](CHANGELOG.md) · [Download v1.16.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.16.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
 
 Thanks to the researchers and maintainers whose work is linked throughout the atlas. [Third-party notices](NOTICES.md) document the bundled fonts and external research materials.

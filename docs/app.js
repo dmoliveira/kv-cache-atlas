@@ -302,6 +302,7 @@ function compare(){
 
 const datasets=[
   ['benchmarks','Published comparisons',String(benchmarks.flatMap(b=>b.sets).reduce((n,s)=>n+s.rows.length,0)),'Matched baselines, metric pairs, model settings, caveats and primary sources.'],
+  ['live','Live numeric stops',String(window.ATLAS.live.length),'One row per pair of natural and early stops, with token counts, answers and timings.'],
   ['move','Move facts',String(window.ATLAS.move.length),'Same facts in three locations, with BF16 and two TurboQuant layouts on Qwen3-VL 4B and 8B.'],
   ['depth','Layer placement',String(window.ATLAS.depth.rows.length),'Uniform controls and six layer placements at two budgets on 48 lookups per checkpoint.'],
   ['depth-pairs','Matched layer comparisons','96','Compare uniform precision, complementary layers and the extra bit. Original and new documents stay separate.'],
@@ -357,7 +358,7 @@ function about(downloads=false) {
   main.innerHTML=`<div class="wrap page">${title('06 / Project',downloads?'Download the data':'About the atlas','Research through 31 December 2026 UTC. Project links reviewed on 1 January 2027 UTC. Read the primary sources for the authors’ exact conditions and trade-offs.')}
   <div class="pills">${downloads?link('about','Methodology'):link('downloads','Downloads')}${link('results','Benchmark results')}${link('gaps','Check missing references')}${link('checks','20 synthetic checks')}${out('https://github.com/dmoliveira/kv-cache-atlas/releases','Releases')}${out('https://github.com/dmoliveira/kv-cache-atlas/issues','Report a correction')}</div>
   ${downloads?'':detail}
-  <section class="downloads"><h2>Public datasets</h2><p>Download CSV files individually or get the ${out('https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.15.0','complete release')}. All fields use UTF-8.</p>
+  <section class="downloads"><h2>Public datasets</h2><p>Download CSV files individually or get the ${out('https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.16.0','complete release')}. All fields use UTF-8.</p>
   <div class="trio">${datasets.map(([fn,title,n,note])=>`<a class="tile" download href="data/${fn}.csv"><div class="row split"><span class="label">CSV · ${n} rows</span><span>↓</span></div><h3>${title}</h3><p>${note}</p></a>`).join('')}</div></section></div>`
 }
 function checks(){
@@ -382,7 +383,7 @@ function route(){
   const [routeName,query='']=location.hash.slice(1).split('?')
   const [view,key]=routeName.split('/')
   const q=new URLSearchParams(query)
-  const section=({entry:'timeline',techniques:'timeline',model:'models',sources:'models',checkpoints:'models',depth:'results',move:'results',seeds:'results',allocation:'results',guides:'results',reuse:'results',visibility:'results',tasks:'results',long:'results',mac:'results',findings:'results',measurements:'results',checks:'results',downloads:'about',compare:'engines',test:'engines',matrix:'engines',gaps:'engines',directory:'engines',featured:'engines'})[view]||view
+  const section=({entry:'timeline',techniques:'timeline',model:'models',sources:'models',checkpoints:'models',depth:'results',move:'results',live:'results',seeds:'results',allocation:'results',guides:'results',reuse:'results',visibility:'results',tasks:'results',long:'results',mac:'results',findings:'results',measurements:'results',checks:'results',downloads:'about',compare:'engines',test:'engines',matrix:'engines',gaps:'engines',directory:'engines',featured:'engines'})[view]||view
   for(const a of all('#nav a')){
     const active=a.hash==='#'+section
     a.classList.toggle('current',active)
@@ -395,6 +396,7 @@ function route(){
     case 'techniques':q.set('kind','Technique');timelineView(q);break
     case 'entry':detail(byId[key]);break
     case 'seeds':seedResults(q);break
+    case 'live':liveResults(q);break
     case 'move':moveResults(q);break
     case 'depth':depthResults(q);break
     case 'allocation':allocationResults(q);break

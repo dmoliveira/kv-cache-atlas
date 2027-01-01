@@ -4,7 +4,7 @@
 function resultHeader(active, description, download, downloadLabel) {
   const nav = [
     ['results','Published',benchmarks.length,'M4 20V10m8 10V4m8 16v-6'],
-    ['reuse','Reuse',window.ATLAS.reuse.rows.length+window.ATLAS.reuse.subsets.length+window.ATLAS.allocation.rows.length+window.ATLAS.depth.rows.length+window.ATLAS.move.length,'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
+    ['reuse','Reuse',window.ATLAS.reuse.rows.length+window.ATLAS.reuse.subsets.length+window.ATLAS.allocation.rows.length+window.ATLAS.depth.rows.length+window.ATLAS.move.length+2*window.ATLAS.live.length,'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
     ['visibility','Probes',window.ATLAS.visibility.rows.length,'M2 12q10-16 20 0-10 16-20 0ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0'],
     ['tasks','Tasks',window.ATLAS.transfer.rows.length+window.ATLAS.transfer.retest.length+window.ATLAS.seeds.rows.length+window.ATLAS.seeds.lookups.filter(r=>r.origin==='lookup').length,'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
     ['long','8K–64K',window.ATLAS.long.pairs.length,'M3 3v18h18M6 15l5-6 4 3 6-8'],

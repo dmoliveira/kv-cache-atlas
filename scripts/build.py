@@ -20,6 +20,7 @@ from allocation_data import (
 from bench_data import measurements, replay_csv, summary
 from depth_data import depth_csv, depth_data, depth_report, web_data
 from guide_data import guide_csv, guide_report
+from live_data import live_csv, live_data
 from long_data import markdown, sweep_data, tables
 from move_data import move_csv, move_data
 from reuse_data import reuse_csv, reuse_data, reuse_report
@@ -280,6 +281,7 @@ def build():
     allocation = allocation_data(reuse)
     seeds = seed_data(transfer, allocation)
     depth = depth_data(allocation, seeds)
+    move = move_data(depth)
     return {
         "updated": max(t[21] for t in timeline),
         "entries": entries,
@@ -298,7 +300,8 @@ def build():
         "allocation": allocation,
         "seeds": seeds,
         "depth": depth,
-        "move": move_data(depth),
+        "move": move,
+        "live": live_data(move),
         "cache": load("cache-checks"),
         "layers": load("layer-checks"),
     }
@@ -401,6 +404,7 @@ if __name__ == "__main__":
             ROOT / "checks/visibility/RESULTS.md",
             visibility_report(data["visibility"], data["transfer"]),
         ),
+        (DATA / "live.csv", live_csv(data["live"])),
         (DATA / "move.csv", move_csv(data["move"])),
         (DATA / "depth.csv", depth_csv(data["depth"])),
         (DATA / "depth-pairs.csv", depth_csv(data["depth"], pairs=True)),

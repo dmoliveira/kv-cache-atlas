@@ -41,6 +41,8 @@ We ran strict per-question efficiency checks on all 24 exported pairs. All 12 nu
 
 ## Replay a stop after the number
 
+The [live follow-up](LIVE.md) tests these predictions with two fresh decodes on each prompt.
+
 [Explore the output tokens](https://dmoliveira.github.io/kv-cache-atlas/#move?model=vl4&mode=tq42&fact=2) · [Rule](field_stop.py) · [Earlier responses](../../docs/data/depth.csv)
 
 **How much output would a number-only caller need?** This is a post hoc calculation on greedy generations. The replay reads the token stream from the start, allows an optional colon, then requires a space, an opening Markdown bold marker, seven digits and a closing marker. It accepts valid thousands separators. It stops at the first token that completes this pattern, including any trailing characters in that token. It never looks up the expected answer to decide when to stop. If no field closes, the replay charges every original token.

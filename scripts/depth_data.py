@@ -40,7 +40,7 @@ PROMPT = ("key", "target", "prefix", "question", "prefix_sha256", "input_sha256"
 NAMES = {"full": "BF16", "tq2": "K2 / V2", "tq32": "K3 / V2", "tq42": "K4 / V2"}
 
 
-def validate(r, signs):
+def validate(r, signs, *, field_stop=False):
     m = r["mode"]
     is_full = m == "full"
     layout = "BF16" if is_full else "".join(map(str, SCHEDULES[m]))
@@ -55,7 +55,9 @@ def validate(r, signs):
     assert r["first_ms"] <= r["wall_ms"]
     assert r["cap"] == LIMIT and len(r["tokens"]) <= LIMIT
     assert not STOP.intersection(r["tokens"])
-    assert r["stop"] == ("cap" if len(r["tokens"]) == LIMIT else "eog")
+    assert r["stop"] == (
+        "field" if field_stop else "cap" if len(r["tokens"]) == LIMIT else "eog"
+    )
     assert r["score"] == int(first_number(r["response"]) == r["target"])
     assert r["numeric_score"] == int(numeric_answer(r["response"]) == r["target"])
     for f in ("input_sha256", "prefix_sha256"):
