@@ -23,7 +23,7 @@ def pages():
     index = [
         "# 📚 Research archive",
         f"Browse {len(entries)} entries in chronological order. The dates refer to the named event. Results can come from a later revision. Follow a source to check the experiment, hardware and baseline.",
-        f"[Interactive timeline]({SITE}#timeline) · [Inference matrix]({SITE}#engines) · [Compare]({SITE}#compare) · [Study models]({SITE}#sources) · [Reference files]({SITE}#checkpoints) · [M5 Pro results]({SITE}#mac) · [Download the data](../docs/data/)",
+        f"[Interactive timeline]({SITE}#timeline) · [Inference matrix]({SITE}#engines) · [Compare]({SITE}#compare) · [Study models]({SITE}#sources) · [Reference files]({SITE}#checkpoints) · [M5 Pro tasks]({SITE}#tasks) · [Download the data](../docs/data/)",
         "| Year | Entries | Techniques | Other milestones |",
         "| --- | ---: | ---: | ---: |",
     ]
@@ -56,6 +56,22 @@ def pages():
                 ("seen", "Models in the sources"),
             ]:
                 page.extend([f"**{title}**", escape(e[field])])
+            for study in data["benchmarks"]:
+                if study["entry"] == e["id"]:
+                    page.append(
+                        f"[Compare published results]({SITE}#results?study={study['id']}) · [{study['source'][0]}]({study['source'][1]})"
+                    )
+            if e["id"] in {"tq", "ruler", "longbench", "stream", "knorm"}:
+                choice = {
+                    "tq": "mode=tq4",
+                    "stream": "mode=sink",
+                    "knorm": "mode=norm",
+                    "longbench": "task=passage_retrieval_en",
+                    "ruler": "task=niah_single_1",
+                }[e["id"]]
+                page.append(
+                    f"[Related M5 Pro task samples]({SITE}#tasks?{choice}) · [Protocol](../checks/transfer/README.md)"
+                )
             if e["kind"] == "Technique":
                 page.append(
                     f"[Test plan and models]({SITE}#test/{e['id']}) · [Compare techniques]({SITE}#compare?a={e['id']})"

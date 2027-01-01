@@ -1,0 +1,146 @@
+/* Keep the six result views and study picker usable on compact screens. */
+.studyPicker .search{margin-bottom:5px;background:white}
+.studyPicker .search input{font-size:14px}
+#studyCount{font-size:12px;display:block;margin:5px 2px 8px;color:var(--soft)}
+.studyList{max-height:min(73vh,760px);overflow:auto;scrollbar-width:thin}
+.studyList button:focus-visible{outline-offset:-3px}
+.taskPanel,.taskDetail,.taskMethod{overflow:hidden;margin:0 0 24px;padding:0}
+.taskHero,.taskBreakdown,.taskTop,.taskHint,.taskSwitch,.taskSummary,#taskKey{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.taskHero{padding:24px 30px;background:linear-gradient(112deg,#0b2430 32%,#134147 110%);color:white}
+.taskHero .eyebrow{color:var(--mint);margin-bottom:3px}
+.taskHero h2{font-size:clamp(24px,2.3vw,32px);letter-spacing:-.04em;line-height:1.25}
+.taskHero p{font-size:14px;color:#c0d6dc;margin-top:5px}
+.taskSwitch{flex:none;gap:2px;background:#e9efee;border:1px solid #d9e2e1;padding:3px;border-radius:10px}
+.taskSwitch button{background:none;color:#46616a;border:0;border-radius:7px;padding:7px 14px;font-size:14px;font-weight:750}
+.taskSwitch [aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 4px #15354c20}
+.taskHero .taskSwitch{background:#071c2590;border-color:#537279}
+.taskHero button{color:#e2f5f4}
+.taskHero button[aria-pressed=true]{color:#083830;background:var(--mint)}
+.taskSwitch button:hover{text-decoration:underline}
+.taskBody{padding:21px 28px 19px}
+.taskTop{margin-bottom:13px}
+#taskKey{gap:2px;font:12px var(--mono);color:var(--soft)}
+#taskKey span{margin-inline:5px}
+#taskKey i{height:12px;width:23px;border-radius:3px}
+.heat0{background:#edf0f2;color:#536671}
+.heat1{background:#ccefe3;color:#145646}
+.heat2{background:#82d7c0;color:#0c4135}
+.heat3{background:#258670;color:white}
+.heat4{background:#06604f;color:white}
+.capMode .heat1{background:#fbe7cf;color:#6b441e}
+.capMode .heat2{background:#ffbd78;color:#472c15}
+.capMode .heat3{background:#b95725;color:white}
+.capMode .heat4{background:#873b1b;color:white}
+.taskMatrix{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:5px 5px;margin:0}
+.taskMatrix :is(th,td){padding:0;vertical-align:middle;border:0;background:none;white-space:normal;text-align:center}
+.taskMatrix th{font:700 13px/1.35 Manrope,sans-serif;color:var(--soft);padding:4px}
+.taskMatrix thead tr:first-child th:first-child,.taskMatrix tbody th{width:17%;text-align:left}
+.taskMatrix tbody th{font-size:15px;color:var(--ink);letter-spacing:-.025em}
+.taskMatrix thead th[rowspan]:nth-child(2){width:11%}
+.taskMatrix th[colspan]{font:500 12px/1.35 var(--mono);color:#176b60;background:#e7f6f1;border-radius:5px}
+.taskMatrix th[colspan="2"]{color:#59458a;background:#f0ebfa}
+.taskMatrix .chosen th{color:var(--teal)}
+.taskMatrix tbody tr:hover{background:none}
+.taskBytes{display:grid;justify-items:center;gap:5px;font:13px var(--mono);color:var(--soft)}
+.taskBytes span{display:block;background:#e1e8ed;height:4px;width:min(80%,72px);border-radius:3px;overflow:hidden}
+.taskBytes i{display:block;background:#6875a4;height:100%}
+.cellScore{width:100%;font:500 15px/1 var(--mono);height:43px;border-radius:7px;border:none;display:block;padding:0}
+.cellScore:hover{box-shadow:inset 0 0 0 2px #129680}
+.cellScore[aria-pressed=true]{box-shadow:inset 0 0 0 2px white,0 0 0 2px #49379b}
+.cellScore:focus-visible{outline-offset:1px}
+.taskHint{font-size:13px;color:var(--soft);border-top:1px solid var(--edge);margin-top:12px;padding:14px 6px 0}
+#jumpAnswers{padding:0;color:var(--teal);border:none;text-decoration:underline;text-underline-offset:3px;background:none;font-weight:750;flex-shrink:0}
+.taskDetail,.taskMethod{padding:24px 30px;scroll-margin-top:15px}
+.taskDetail:focus{outline:0}
+.taskDetail h2,.taskMethod h2{font-size:23px;letter-spacing:-.03em;line-height:1.28}
+.taskDetail h2 span{color:var(--teal)}
+.taskBreakdown p,.taskTiming p,.taskMethod p{font-size:15px;color:var(--soft);margin-top:8px}
+.taskSummary{flex-shrink:0;gap:28px;text-align:center;font-size:13px;color:var(--soft)}
+.taskSummary b{display:block;font:500 23px var(--mono);color:var(--ink)}
+.taskNote{font-size:14px;background:#eef6f4;border-radius:8px;margin-top:16px;padding:11px 15px}
+.taskExample{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,1.4fr));align-items:start;gap:25px;padding:20px 0;border-bottom:1px solid var(--edge);font-size:14px}
+.taskExample small{font-size:12px;color:var(--soft)}
+.taskTarget b{display:block;margin:7px 0 4px}
+.taskTarget code,.taskTiming code{font:13px/1.6 var(--mono);overflow-wrap:anywhere}
+.taskAnswer>div{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.taskAnswer span{color:#00614e;font:14px var(--mono)}
+.taskAnswer em{color:#893b10;background:#ffefdc;padding:1px 6px;border-radius:5px;font-size:12px;font-weight:750;font-style:normal}
+.taskAnswer pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 var(--mono);margin:8px 0}
+.taskSolo{grid-template-columns:minmax(0,1fr) minmax(0,2.8fr)}
+.taskTiming{padding-top:16px;font-size:14px}
+.taskTiming summary{color:var(--teal);font-weight:750}
+.taskMethod p{max-width:98ch}
+.taskNarrow{display:none}
+@media(max-width:1100px){
+  .subnav{justify-content:space-between;gap:10px}
+  .subnav a{gap:5px;font-size:14px}
+  .subnav svg{display:none}
+  .taskHero,.taskBody,.taskDetail,.taskMethod{padding:18px}
+  .taskMatrix tbody th{font-size:13px}
+  .taskMatrix th{font-size:12px}
+  .cellScore{font-size:14px}
+  .taskSummary{gap:14px}
+}
+@media(max-width:820px){
+  .taskHero,.taskBreakdown{align-items:start;flex-direction:column;gap:13px}
+  .taskSummary{gap:22px;text-align:left}
+  .taskHint{flex-wrap:wrap;gap:6px}
+  .taskSwitch button{padding:7px 10px;font-size:13px}
+  .taskMatrix{border-spacing:4px}
+  .taskExample{grid-template-columns:1fr 1fr;gap:12px}
+  .taskTarget,.taskSolo .taskAnswer{grid-column:1/-1}
+  .taskTarget b{display:inline;margin:0 6px}
+  .taskTop{flex-wrap:wrap;gap:9px}
+  .taskNarrow{display:inline}
+  .taskWide{display:none}
+}
+@media(max-width:660px){
+  .subnav{display:grid;grid-template-columns:repeat(3,1fr);gap:0 6px}
+  .subnav a{font-size:13px;padding:9px 0}
+  .subnav a span{display:inline;font-size:10px}
+  .taskBody,.taskHero,.taskDetail,.taskMethod{padding:15px}
+  .taskHero p{font-size:12px}
+  .taskMatrix,.taskMatrix thead,.taskMatrix tbody{display:block}
+  .taskMatrix tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+  .taskMatrix [rowspan]{display:none}
+  .taskMatrix th[colspan="4"]{grid-column:span 4}
+  .taskMatrix th[colspan="2"]{grid-column:span 2}
+  .taskMatrix th{font-size:12px;padding:4px 0}
+  .taskMatrix tbody th,.taskMatrix tbody td:first-of-type{width:100%;grid-column:span 3}
+  .taskMatrix tbody th{font-size:14px}
+  .taskMatrix tbody tr{padding:4px 0}
+  .taskBytes{display:flex;justify-content:end;font-size:12px;gap:4px}
+  .taskBytes:before{content:'KV'}
+  .taskBytes span{width:min(28%,45px)}
+  .cellScore{font-size:12px;height:36px}
+  .taskSwitch{width:100%}
+  .taskSwitch button{padding:8px 4px;flex:1;line-height:1.25;letter-spacing:-.02em}
+  .taskSwitch [data-grading]{flex:auto}
+  #taskKey{margin-left:auto;font-size:10px}
+  #taskKey i{height:9px;width:16px}
+  .taskExample{display:block}
+  .taskTarget small{display:block}
+  .taskTarget b{margin:6px 5px 3px 0}
+  .taskAnswer{padding:12px 0 0}
+  .taskAnswer pre{margin:4px 0}
+  .taskSummary b{font-size:19px}
+}
+@media(max-width:400px){
+  .taskBody{padding:10px}
+  .taskMatrix tr{gap:3px}
+  .cellScore,.taskMatrix thead th{font-size:10.5px}
+  .taskSwitch button{font-size:12px}
+  .taskHero p{max-width:31ch}
+  .taskHero .eyebrow{font-size:10px}
+  .subnav a{font-size:12px;gap:4px}
+  .subnav a span{font-size:9px}
+}
+@media print{.taskTiming,.taskSwitch,#jumpAnswers{display:none}.taskPanel{print-color-adjust:exact}.taskExample{break-inside:avoid}}
+
+.capToggle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 4px 0;padding:12px 15px;background:#f4f3fa;border-radius:10px;font-size:14px}
+.capToggle b{color:#433779}
+.capToggle span{display:block;font-size:13px;color:var(--soft);margin-top:1px}
+.capToggle .taskSwitch{background:#e6e4f3;border-color:#d9d6e9}
+.capToggle button{color:#453b77}
+.capToggle button[aria-pressed=true]{background:#504499;color:white}
+@media(max-width:730px){.capToggle{align-items:stretch;flex-direction:column;gap:7px;padding:10px 12px;margin:10px 0 0}.capToggle .taskSwitch button{flex:1}}

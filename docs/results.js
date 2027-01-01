@@ -4,6 +4,7 @@
 function resultHeader(active, description, download, downloadLabel) {
   const nav = [
     ['results','Published',benchmarks.length,'M4 20V10m8 10V4m8 16v-6'],
+    ['tasks','Tasks',window.ATLAS.transfer.rows.length+window.ATLAS.transfer.retest.length,'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
     ['long','8K–64K',window.ATLAS.long.pairs.length,'M3 3v18h18M6 15l5-6 4 3 6-8'],
     ['mac','1K–4K',window.ATLAS.mac.length,'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3'],
     ['measurements','Layers',cache.length+layers.length,'M2 5h20v12H2zM8 21h8m-4-4v4'],
@@ -21,17 +22,27 @@ function resultHeader(active, description, download, downloadLabel) {
 }
 
 function relatedStudies(e) {
-  return benchmarks.filter(b=>b.entry===e.id || (e.id==='last' && b.entry==='lastq') || (e.id==='tq' && b.entry==='tqv'))
+  const linked={
+    ruler:['fastkv','laq','lookaheadkv','grkv','dropkv'],
+    longbench:['recalkv','compresskv','grkv'],
+    knorm:['faithfulness'],snap:['dropkv','compresskv'],kivi:['faithfulness','lexico']
+  }
+  return benchmarks.filter(b=>linked[e.id]?.includes(b.id)||b.entry===e.id || (e.id==='last' && b.entry==='lastq') || (e.id==='tq' && b.entry==='tqv'))
 }
-function benchmarkLinks(e) {
+function localTaskLink(id) {
+  const choice={longbench:'task=passage_retrieval_en',ruler:'task=niah_single_1',tq:'mode=tq4',knorm:'mode=norm',stream:'mode=sink',window:'mode=recent'}
+  return choice[id]?link('tasks?'+choice[id],'M5 Pro task samples →'):''
+}
+function benchmarkLinks(e,withSamples=true) {
+  const sample=withSamples?localTaskLink(e.id):''
   const related=relatedStudies(e)
-  return related.length ? `<div class="links benchmarkLinks">${e.id==='tq'?link('long?mode=tq4','64K on M5 Pro →')+link('mac','1K–4K lookups →'):''}${related.map(s=>link('results?study='+s.id,s.name+' →')).join('')}</div>` : ''
+  return (related.length||sample) ? `<div class="links benchmarkLinks">${sample}${e.id==='tq'?link('long?mode=tq4','64K on M5 Pro →')+link('mac','1K–4K lookups →'):''}${related.map(s=>link('results?study='+s.id,s.name+' →')).join('')}</div>` : ''
 }
 
 // Keep the precision used in the source, including trailing zeroes.
 function reading(raw, unit) {
   const value=String(raw).replace(/^\d+/,n=>count(+n))
-  return value+(['PPL','points','agents',''].includes(unit)?'':unit==='%'?'%':' '+unit)
+  return value+(['PPL','points','agents','reported','sequences',''].includes(unit)?'':unit==='%'?'%':' '+unit)
 }
 
 function differenceFrom(unit,reference,value){
@@ -53,7 +64,7 @@ function change([label,unit], reference, value) {
 }
 
 function headerUnit(unit){
-  return ['KB/token','KiB/token','tokens','tok/s','points','bits'].includes(unit)
+  return ['KB/token','KiB/token','tokens','tok/s','points','bits','sequences'].includes(unit)
 }
 function metricHead([label,unit,preferred]){
   return `<span>${safe(label)}<small>${preferred==='higher'?'↑ Higher':'↓ Lower'} is better${headerUnit(unit)?' · '+safe(unit):''}</small></span>`
@@ -99,6 +110,8 @@ function resultsView(q) {
     ${resultHeader('results','Explore '+scenarios.length+' published test settings. Each comparison uses its own baseline.','benchmarks','Download CSV · '+total+' rows')}
     <div class="studyLayout">
       <aside class="studyPicker" aria-label="Published comparisons">
+        ${search('Method, model or test','studySearch')}
+        <span id="studyCount" role="status"></span>
         ${select('study','Comparison',options)}
         <div class="studyList panel">${benchmarks.map((b,i)=>`<button type="button" data-study="${b.id}" aria-controls="studyView">
           <span class="ordinal">${String(i+1).padStart(2,'0')}</span><span>${safe(b.name)}<small>${safe(b.focus)}</small></span></button>`).join('')}</div>
@@ -106,6 +119,22 @@ function resultsView(q) {
       <div id="studyView"></div>
     </div></div>`
 
+  function filterStudies(){
+    const terms=val('studySearch').trim().split(/\s+/).map(norm)
+    const hits=benchmarks.filter((b,i)=>{
+      const text=norm([b.name,b.id,b.focus,b.left[0],b.right[0],byId[b.entry].name,
+        ...b.sets.flatMap(s=>[s.model,s.name,s.conditions,...s.rows.map(row=>row[0])])].join(' '))
+      const match=terms.every(term=>text.includes(term))
+      $('[data-study="'+b.id+'"]').hidden=!match
+      $('#study').options[i].hidden=!match
+      $('#study').options[i].disabled=!match
+      return match
+    })
+    $('#studyCount').textContent=hits.length?hits.length+' of '+benchmarks.length+' comparisons':'No matches. Try another model or task.'
+    $('#studyView').hidden=$('.studyList').hidden=$('#study').closest('label').hidden=!hits.length
+    if(hits.length&&!hits.includes(study))choose(hits[0].id)
+    $('.studyList').scrollTop=0
+  }
   function choose(id) {
     if(study.id===id)return
     study=benchmarks.find(b=>b.id===id)
@@ -140,7 +169,7 @@ function resultsView(q) {
     all('[data-study]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.study===study.id)))
     const s=study.sets[setting]
     const instrument=study.sets.length>1
-    const label=({peak:'Context',decode:'Hardware',speed:'Workload'})[study.id]||'Model'
+    const label=({peak:'Context',decode:'Hardware',speed:'Workload',fastkv:'Context',laq:'Budget',recalkv:'Compression',compresskv:'KV slots',foresightkv:'Length',grkv:'Selector'})[study.id]||'Model'
     const subtext=s.model===s.name && instrument ? study.focus : s.model
     const metrics=[study.left,study.right]
     const extent=metrics.map(([,unit],i)=>unit==='%'?100:Math.max(...s.rows.map(row=>+row[i+1])))
@@ -169,7 +198,7 @@ function resultsView(q) {
       <div class="plotNotes">
         <p class="findingNote"><strong>What to notice</strong> ${safe(s.note)}</p>
         <p><strong>Test setup</strong> ${safe(s.conditions)}</p>
-        <div class="links">${out(study.source[1],study.source[0])} ${link('entry/'+doc.id,'Timeline entry →')} ${link(kitURL(byId[({tqv:'tq',lastq:'last',peaktest:'tq'})[doc.id]||doc.id]),'Test plan →')} ${link('findings?search='+encodeURIComponent(doc.name.split(' · ')[0].split(' in ')[0]),'Related findings →')}<button type="button" class="copyResult">Copy link</button></div>
+        <div class="links">${out(study.source[1],study.source[0])} ${link('entry/'+doc.id,'Timeline entry →')} ${study.id==='grkv'?out(study.source[1].split('#')[0]+'#A6.T14','RULER table'):''} ${doc.id==='faith'?link('tasks','Mac task samples →'):link(kitURL(byId[({tqv:'tq',lastq:'last',peaktest:'tq'})[doc.id]||doc.id]),'Test plan →')} ${link('findings?search='+encodeURIComponent(doc.name.split(' · ')[0].split(' in ')[0]),'Related findings →')}<button type="button" class="copyResult">Copy link</button></div>
       </div>
     </section><div id="across"></div>`
     $('.copyResult').onclick=async event=>{
@@ -198,7 +227,11 @@ function resultsView(q) {
   }
   all('[data-study]').forEach(el=>el.onclick=()=>choose(el.dataset.study))
   $('#study').onchange=()=>choose(val('study'))
+  $('#studySearch').oninput=filterStudies
+  filterStudies()
   render()
+  const chosen=$('[data-study="'+study.id+'"]')
+  $('.studyList').scrollTop=Math.max(0,chosen.offsetTop-$('.studyList').offsetTop-60)
 }
 
 function measurements(q) {

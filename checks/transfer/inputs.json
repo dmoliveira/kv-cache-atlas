@@ -1,0 +1,32 @@
+{
+  "niah_multikey_2.parquet": {
+    "source": "https://huggingface.co/datasets/lighteval/RULER-8192-Qwen-3/resolve/20332844dad052074010dc43056402f179ee2be2/data/niah_multikey_2-00000-of-00001.parquet",
+    "bytes": 3928065,
+    "sha256": "a14543967ee7a128af61c00cfa545a323700a1d739a50831fc0ffd80c99121bc"
+  },
+  "niah_multivalue.parquet": {
+    "source": "https://huggingface.co/datasets/lighteval/RULER-8192-Qwen-3/resolve/20332844dad052074010dc43056402f179ee2be2/data/niah_multivalue-00000-of-00001.parquet",
+    "bytes": 6114364,
+    "sha256": "a590a122ef6895e7238185f1eab4061cab241b2ef7d904e8b3c3956bbbb230f6"
+  },
+  "niah_single_1.parquet": {
+    "source": "https://huggingface.co/datasets/lighteval/RULER-8192-Qwen-3/resolve/20332844dad052074010dc43056402f179ee2be2/data/niah_single_1-00000-of-00001.parquet",
+    "bytes": 784459,
+    "sha256": "3219cf44d4966a7949f99f98831a203f7660346955a1293e47631e8ce6a1cf9f"
+  },
+  "vt.parquet": {
+    "source": "https://huggingface.co/datasets/lighteval/RULER-8192-Qwen-3/resolve/20332844dad052074010dc43056402f179ee2be2/data/vt-00000-of-00001.parquet",
+    "bytes": 868176,
+    "sha256": "46377f43ca7ea071031e575c6321bdc8f52bc8dfb321bb9a094864e9d6a37843"
+  },
+  "data.zip": {
+    "source": "https://huggingface.co/datasets/zai-org/LongBench/resolve/5e628be450b7e67fb7ae6e201bd6d8f7056f7672/data.zip",
+    "bytes": 113932529,
+    "sha256": "cb45b11a4133c6bc1d6a44b0f8e701335ff1e543195db1103472e575857f7f64"
+  },
+  "dataset2prompt.json": {
+    "source": "https://raw.githubusercontent.com/THUDM/LongBench/2e00731f8d0bff23dc4325161044d0ed8af94c1e/LongBench/config/dataset2prompt.json",
+    "bytes": 5437,
+    "sha256": "56d22ad4f382169c2b8a11ff4c982a4a1bea096c8152b0f0b85b64686b157c30"
+  }
+}

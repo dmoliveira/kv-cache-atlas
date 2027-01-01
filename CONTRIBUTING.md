@@ -31,6 +31,8 @@ The [replay guide](checks/README.md) documents the procedure and limitations. Ke
 
 For [long-context runs](checks/long/README.md), retain the original JSONL, model manifest, reservation evidence and alignment report. Check both lengths for every pair and record changes in the task generator separately from new measurements. Keep raw responses, including formatting failures. The build verifies token digests across policies, grades each answer again and derives `docs/data/long-summary.csv`, `docs/data/long-cases.csv`, the web data and `checks/long/RESULTS.md`. The generated files should always match the raw observations.
 
+For the [sampled RULER and LongBench tasks](checks/transfer/README.md), preserve source revisions, file digests, indices and the original token sequences. Keep any changes to the answer limit in a separate cohort. The [validator](scripts/transfer_data.py) checks the shared prefix, retained bytes, policy order and generated tokens before combining results in [task-runs.csv](docs/data/task-runs.csv). The `output_limit` field distinguishes the repeat from the original observation.
+
 ### Benchmark comparisons
 
 Edit [benchmarks.csv](docs/data/benchmarks.csv) to add a comparison. Use one study ID per pair of metrics and a timeline ID for the underlying work. Include the exact paper table or project report. State whether values are measured, nominal or estimated and describe what the reported unit includes.

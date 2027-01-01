@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 
 from bench_data import measurements, replay_csv, summary
 from long_data import markdown, sweep_data, tables
+from transfer_data import observations, task_data, task_report
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "docs" / "data"
@@ -271,6 +272,7 @@ def build():
         "benchmarks": comparisons(experiments),
         "mac": measurements(ROOT, models),
         "long": sweep_data(),
+        "transfer": task_data(models),
         "cache": load("cache-checks"),
         "layers": load("layer-checks"),
     }
@@ -358,6 +360,8 @@ if __name__ == "__main__":
         (DATA / "matrix.csv", matrix(data)),
         (DATA / "mac.csv", replay_csv(data)),
         (ROOT / "checks/RESULTS.md", summary(data)),
+        (DATA / "task-runs.csv", observations(data["transfer"])),
+        (ROOT / "checks/transfer/RESULTS.md", task_report(data["transfer"])),
         (DATA / "long-summary.csv", long_table),
         (DATA / "long-cases.csv", long_answers),
         (ROOT / "checks/long/RESULTS.md", markdown(data["long"])),
@@ -369,7 +373,11 @@ if __name__ == "__main__":
             path.write_text(text, encoding="utf-8")
     print(
         {
-            key: len(value["pairs"]) if key == "long" else len(value)
+            key: len(value["pairs"])
+            if key == "long"
+            else len(value["rows"]) + len(value["retest"])
+            if key == "transfer"
+            else len(value)
             for key, value in data.items()
             if isinstance(value, (list, dict))
         }

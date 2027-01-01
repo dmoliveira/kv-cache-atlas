@@ -24,24 +24,24 @@ def check_data():
     entries = data["entries"]
     assert [e["n"] for e in entries] == list(range(1, len(entries) + 1))
     techniques = [e for e in entries if e["kind"] == "Technique"]
-    assert len(techniques) == 188 and len(entries) == 256
-    assert sum(bool(e["alt"]) for e in techniques) == 188
+    assert len(techniques) == 200 and len(entries) == 271
+    assert sum(bool(e["alt"]) for e in techniques) == 200
     assert sum(e["essential"] for e in entries) == 24
-    assert sum(bool(p[6]) for p in data["papers"]) == 221
-    assert len(data["papers"]) == 1184 and len(data["models"]) == 85
-    assert len({r[2] for r in load("github")}) == 569
-    assert len(load("engines")) == 416
-    assert len({e[0] for item in entries for e in item["engines"]}) == 57
-    assert len(load("source-models")) == 564
-    assert len({k for g in data["groups"].values() for k in g}) == 241
+    assert sum(bool(p[6]) for p in data["papers"]) == 236
+    assert len(data["papers"]) == 1186 and len(data["models"]) == 85
+    assert len({r[2] for r in load("github")}) == 623
+    assert len(load("engines")) == 441
+    assert len({e[0] for item in entries for e in item["engines"]}) == 59
+    assert len(load("source-models")) == 605
+    assert len({k for g in data["groups"].values() for k in g}) == 256
     assert all(e["primary"] and data["models"][e["pick"]]["files"] for e in techniques)
     assert sum(e["status"] == "Paper only" for e in techniques) == 24
     assert sum(not e["github"] for e in techniques) == 20
-    assert len(data["paths"]) == 179
+    assert len(data["paths"]) == 191
     matrix = load("matrix")
-    assert len(matrix) == 188
-    assert sum(cell != "Unknown" for r in matrix for cell in r[10:58]) == 356
-    assert sum(bool(r[8]) for r in matrix) == 188
+    assert len(matrix) == 200
+    assert sum(cell != "Unknown" for r in matrix for cell in r[10:58]) == 378
+    assert sum(bool(r[8]) for r in matrix) == 200
     assert all(
         r[6].startswith("https://huggingface.co/") and "/tree/" in r[6] for r in matrix
     )
@@ -50,19 +50,19 @@ def check_data():
             r[6].endswith(data["models"][e["pick"]]["rev"])
             for r, e in zip(matrix, techniques, strict=True)
         )
-        == 188
+        == 200
     )
     mapped = [
         (name, r) for paths in data["paths"].values() for name, r in paths.items()
     ]
-    assert len(mapped) == 356 and len({p for p, r in mapped}) == 48
+    assert len(mapped) == 378 and len({p for p, r in mapped}) == 48
     assert (
-        len(data["targets"]) == 187 and sum(map(len, data["targets"].values())) == 300
+        len(data["targets"]) == 199 and sum(map(len, data["targets"].values())) == 331
     )
     assert (
         len({t["files"] for ts in data["targets"].values() for t in ts})
         == len({t["repo"] for ts in data["targets"].values() for t in ts})
-        == 84
+        == 88
     )
     assert {e["id"] for e in techniques if e["id"] not in data["targets"]} == {
         "depthweave"
@@ -109,7 +109,7 @@ def check_data():
             any(r["status"] not in missing for r in paths.values())
             for paths in data["paths"].values()
         )
-        == 163
+        == 175
     )
     github_links = {r[2] for r in load("github")}
     for _, r in mapped:
@@ -118,8 +118,8 @@ def check_data():
                 assert link in github_links, link
     studies = {study["id"]: study for study in data["benchmarks"]}
     settings = [setting for study in studies.values() for setting in study["sets"]]
-    assert len(studies) == 12 and len(settings) == 31
-    assert sum(len(s["rows"]) for s in settings) == len(load("benchmarks")) == 109
+    assert len(studies) == 25 and len(settings) == 66
+    assert sum(len(s["rows"]) for s in settings) == len(load("benchmarks")) == 284
     assert studies["nvfp4mla"]["sets"][1]["rows"][-1] == ["NVFP4 MLA", "9072", "80.28"]
     assert studies["turboquant"]["sets"][0]["rows"][-1] == ["3-bit NC", "104", "72"]
     assert studies["lastkv"]["sets"][0]["rows"][-1] == ["LastKV", "2", "62.0"]
@@ -129,6 +129,21 @@ def check_data():
     assert studies["speed"]["sets"][1]["rows"][1] == ["K8 V4", "7113", "15.0"]
     assert studies["kvquant"]["right"][2] == "lower"
     assert studies["kivi"]["source"][1].endswith("#page=9")
+    assert studies["lookaheadkv"]["sets"][0]["rows"][-1] == [
+        "LookaheadKV",
+        "69.45",
+        "54.83",
+    ]
+    assert studies["faithfulness"]["sets"][0]["rows"][4] == ["HeadKV", "48.1", "61.1"]
+    assert studies["dropkv"]["sets"][1]["rows"][2] == ["PyramidKV", "78.6", "74.38"]
+    assert studies["fastkv"]["sets"][2]["rows"][-1] == ["FastKV", "10", "77.2"]
+    assert studies["grkv"]["sets"][2]["rows"][-1][-2:] == ["31.68", "22.43"]
+    assert data["paths"]["drop"]["KVpress"]["status"] == "Library"
+    assert data["paths"]["drop"]["MLX-LM"]["status"] == "Port candidate"
+    assert data["paths"]["lookkv"]["Transformers"]["status"] == "Research code"
+    assert all(
+        r["id"] in data["targets"] for r in techniques if r["id"] != "depthweave"
+    )
     for k, expected in {
         "l31": 4,
         "q4": 4.5,
@@ -145,6 +160,7 @@ def check_data():
                     kv > 0 and m["weight"] and (not m["cap"] or m["cap"] >= 2048 * 2**i)
                 )
     check_long(data["long"])
+    check_samples(data["transfer"])
     mac = data["mac"]
     assert len(mac) == len(load("mac")) == 360
     assert Counter(r["model"] for r in mac) == {"vl4": 120, "vl8": 120, "phi": 120}
@@ -178,6 +194,44 @@ def check_data():
     print(
         "Research counts, paired benchmarks, configuration limits and synthetic results passed."
     )
+
+
+def check_samples(transfer):
+    from transfer_data import score
+
+    rows = transfer["rows"]
+    assert len(rows) == 216
+    assert len(transfer["retest"]) == 36
+    assert len(load("task-runs")) == 252
+    assert all(r["task"] == "niah_multivalue" for r in transfer["retest"])
+    assert all(r["score"] == 0 for r in rows if r["task"] == "passage_count")
+    for model in transfer["models"]:
+        assert Counter(
+            r["mode"] for r in rows if r["model"] == model and r["score"] == 1
+        ) == {"full": 12, "a4": 12, "tq4": 12, "recent": 1, "sink": 1}
+    assert len({r["digest"] for r in rows}) == 18
+    assert (min(r["prefix"] for r in rows), max(r["prefix"] for r in rows)) == (
+        7503,
+        16289,
+    )
+    assert sum(len(r["trace_ms"]) for r in rows) == 216
+    assert score("vt", ["ABC", "DEF"], "ABC, abc") == 0.5
+    assert score("passage_retrieval_en", ["Paragraph 15"], "15 or 151") == 0.5
+    assert score("passage_count", ["3"], "none") == 0
+    assert all(
+        r["stop"] == "cap"
+        for r in rows
+        if r["task"] == "niah_multivalue" and r["mode"] in ("a4", "full", "tq4")
+    )
+    for key in transfer["models"]:
+        own = [r for r in rows if r["model"] == key]
+        assert sum(r["mode"] == "full" for r in own) == 18
+        assert all(
+            r["score"] == 1
+            for r in own
+            if r["task"] in ("niah_single_1", "niah_multikey_2", "passage_retrieval_en")
+            and r["mode"] in ("full", "a4", "tq4")
+        )
 
 
 def check_long(data):
@@ -257,6 +311,8 @@ def check_files():
         "checks/RESULTS.md",
         "checks/long/README.md",
         "checks/long/RESULTS.md",
+        "checks/transfer/README.md",
+        "checks/transfer/RESULTS.md",
         "research/README.md",
     ]:
         p = ROOT / file

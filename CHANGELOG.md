@@ -1,5 +1,29 @@
 # Release notes
 
+## v1.5.0 · 1 January 2027 UTC
+
+[🔎 Compare the Mac answers](https://dmoliveira.github.io/kv-cache-atlas/#tasks) · [📊 Search published results](https://dmoliveira.github.io/kv-cache-atlas/#results) · [🧩 Check engine support](https://dmoliveira.github.io/kv-cache-atlas/#engines)
+
+### What fits in a quarter of the KV cache?
+
+We compared six cache policies on Qwen3-VL 4B and 8B text decoders on an M5 Pro with 64 GiB of unified memory. Each model saw the same 18 prompts from four RULER tasks and two LongBench tasks. Select a cell to read the reference answers, generated text, stop reasons, cache bytes and timing.
+
+- **Full KV, affine 4-bit and TurboQuant 4-bit** earned full credit on the same 12 of 18 prompts on each model. The quantizers used 28.1% and 25.8% of the BF16 prefix cache respectively. Three one-time eviction rules kept a quarter of the positions and earned full credit on at most one prompt per model.
+- **A longer answer changed the score.** With a 32-token limit, 8B TurboQuant returned 4 of 12 requested values. [Allowing 128 tokens](https://dmoliveira.github.io/kv-cache-atlas/#tasks?model=vl8&mode=tq4&task=niah_multivalue&cap=128) raised that to 11. Full KV and affine 4-bit each returned 12. All 36 follow-ups began with the original generated tokens. Twenty-nine still reached the longer limit.
+- **The pilot has three examples per task.** Even full KV missed every paragraph count. The cache sizes describe active storage after dense prefill. TurboQuant took more total answer time on both models under varying load. These samples cannot establish a general quality or speed ranking.
+
+[Download 216 original and 36 follow-up answers](https://dmoliveira.github.io/kv-cache-atlas/data/task-runs.csv) · [Read the protocol](https://github.com/dmoliveira/kv-cache-atlas/tree/v1.5.0/checks/transfer) · [See scores and costs](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.5.0/checks/transfer/RESULTS.md)
+
+### Research and implementation evidence
+
+- The [timeline](https://dmoliveira.github.io/kv-cache-atlas/#timeline) now covers **200 techniques and 71 other entries**. Additions include SirLLM, Finch, MatryoshkaKV, Lexico, FastKV, Lookahead Q-Cache, ReCalKV, CompressKV, ForesightKV, LookaheadKV, GRKV and DropKV. New evaluation entries explain LongBench, RULER and the relationship between final answers and evidence.
+- Search **25 studies, 66 settings and 284 published rows** by method, model or task. Every new technique has a source-linked comparison, including [DropKV across three models](https://dmoliveira.github.io/kv-cache-atlas/#results?study=dropkv) and [FastKV across five lengths](https://dmoliveira.github.io/kv-cache-atlas/#results?study=fastkv).
+- The matrix covers **378 reviewed pairings across 48 projects**. Seven new [MLX-LM port candidates](https://dmoliveira.github.io/kv-cache-atlas/#engines?engine=MLX-LM&evidence=Port+candidate) describe missing implementation steps. The [reference browser](https://dmoliveira.github.io/kv-cache-atlas/#checkpoints) links 331 model and codec references to 88 pinned repositories.
+
+### Offline edition
+
+Download `kv-cache-atlas-v1.5.0.zip` and its SHA-256 file. Extract the archive and open `docs/index.html`. The site includes its data, visualizations and fonts. The archive includes the benchmark code and observations. Model weights and source datasets stay with their publishers.
+
 ## v1.4.0 · 1 January 2027 UTC
 
 [🧭 Explore 8K–64K](https://dmoliveira.github.io/kv-cache-atlas/#long) · [📊 Download results](https://dmoliveira.github.io/kv-cache-atlas/data/long-summary.csv) · [🔎 Inspect 252 answer pairs](https://dmoliveira.github.io/kv-cache-atlas/data/long-cases.csv) · [🧪 Reproduce the run](https://github.com/dmoliveira/kv-cache-atlas/tree/v1.4.0/checks/long)
