@@ -164,7 +164,7 @@ def reuse_data(probes, transfer):
     return {"rows": rows, "subsets": subsets, "heads": HEADS * LAYERS}
 
 
-def reuse_csv(data, guides=False):
+def reuse_csv(data, guides=False, *, extras=()):
     stream = io.StringIO()
     writer = csv.writer(stream, lineterminator="\n")
     fields = (
@@ -207,6 +207,7 @@ def reuse_csv(data, guides=False):
             "first_number",
             "answer_json",
             *(["guide_keys", "ask_key", "role"] if guides else []),
+            *extras,
         ]
     )
     for r in data["rows"]:
@@ -236,6 +237,7 @@ def reuse_csv(data, guides=False):
                 first_number(r["response"]),
                 json.dumps(r["response"], ensure_ascii=False),
                 *meta,
+                *(r[f] for f in extras),
             ]
         )
     return stream.getvalue()

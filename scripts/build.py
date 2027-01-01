@@ -10,6 +10,13 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from allocation_data import (
+    allocation_csv,
+    allocation_data,
+    allocation_report,
+    attention_csv,
+    paired_csv,
+)
 from bench_data import measurements, replay_csv, summary
 from guide_data import guide_csv, guide_report
 from long_data import markdown, sweep_data, tables
@@ -265,6 +272,7 @@ def build():
     assert len({p[1] for p in papers}) == len(papers)
     transfer = task_data(models)
     probes = visibility_data(transfer)
+    reuse = reuse_data(probes, transfer)
     return {
         "updated": max(t[21] for t in timeline),
         "entries": entries,
@@ -279,7 +287,8 @@ def build():
         "long": sweep_data(),
         "transfer": transfer,
         "visibility": probes,
-        "reuse": reuse_data(probes, transfer),
+        "reuse": reuse,
+        "allocation": allocation_data(reuse),
         "cache": load("cache-checks"),
         "layers": load("layer-checks"),
     }
@@ -367,6 +376,10 @@ if __name__ == "__main__":
         (DATA / "matrix.csv", matrix(data)),
         (DATA / "mac.csv", replay_csv(data)),
         (ROOT / "checks/RESULTS.md", summary(data)),
+        (DATA / "allocation.csv", allocation_csv(data["allocation"])),
+        (DATA / "attention.csv", attention_csv(data["allocation"])),
+        (DATA / "allocation-pairs.csv", paired_csv(data["allocation"])),
+        (ROOT / "checks/reuse/ALLOCATION.md", allocation_report(data["allocation"])),
         (DATA / "guides.csv", guide_csv(data["reuse"])),
         (ROOT / "checks/reuse/GUIDES.md", guide_report(data["reuse"])),
         (DATA / "reuse.csv", reuse_csv(data["reuse"])),
@@ -394,7 +407,7 @@ if __name__ == "__main__":
             else len(value["rows"]) + len(value["retest"])
             if key == "transfer"
             else len(value["rows"]) + len(value.get("subsets", []))
-            if key in ("visibility", "reuse")
+            if key in ("visibility", "reuse", "allocation")
             else len(value)
             for key, value in data.items()
             if isinstance(value, (list, dict))

@@ -359,6 +359,53 @@ async function verify(browser,width){
   assert.match(await text('#guideRead'),/Document tail only/)
   assert.equal(await count('.guideCell.hit'),3)
   await check()
+  await page.click('.guideTabs a[href^="#allocation"]')
+  await page.waitForSelector('.bitGrid')
+  assert.equal(await count('.bitCell'),9)
+  assert.equal(await count('.bitCell.six'),3)
+  assert.equal(await count('.bytePair'),3)
+  assert.equal(await count('.allocMatrix button'),24)
+  assert.equal(await count('.allocMatrix .gain'),24)
+  assert.match(await text('#allocSummary'),/24\/24 correct.*8 at limit/s)
+  assert.match(await text('#allocCost'),/300 → 427/)
+  assert.match(await text('#allocErrors'),/18.66%/)
+  await page.click('.bitCell[data-mode="tq3"]')
+  assert.equal(await count('.allocMatrix .loss'),24)
+  assert.match(await text('#allocSummary'),/0\/24 correct.*6 without digits/s)
+  await page.click('.bytePair[data-mode="tq42"]')
+  await page.click('.allocSelection [data-keep="16"]')
+  await page.click('.spanDetail summary')
+  assert.match(await text('#spanTable'),/51.50.*10.20.*4.75.*8.82/s)
+  assert.equal(await count('.allocMatrix .gain'),11)
+  assert.equal(await count('.allocMatrix .bothMiss'),12)
+  assert(await page.evaluate(()=>[...document.querySelectorAll('.allocSelection .taskSwitch button')].every(b=>b.offsetHeight<40)))
+  await page.click('.allocMatrix [data-doc="2"][data-ask="7"]')
+  assert.match(await text('#allocRead'),/9899034/)
+  assert.match(await text('#allocRead'),/Two blocks/)
+  assert.match(page.url(),/mode=tile-16&base=pool-16&budget=16&index=2&asked=7/)
+  await page.click('#allocLost')
+  assert.match(await text('#allocRead'),/6272748.*6725374/s)
+  assert.equal(await count('.allocMatrix .loss'),1)
+  assert.equal(await count('.allocMatrix .gain'),7)
+  assert.match(page.url(),/model=vl8&mode=tile-16&base=pool-16&budget=16&index=2&asked=1/)
+  await page.selectOption('#allocBase','full')
+  await page.selectOption('#allocMode','a4')
+  await page.click('.allocationBoard [data-size="vl8"]')
+  await page.click('.allocMatrix [data-doc="2"][data-ask="2"]')
+  assert.match(await text('#allocRead article:last-child'),/Correct.*9,646,460/s)
+  await page.click('.allocationBoard [data-rule="strict"]')
+  assert.match(await text('#allocRead article:last-child'),/Miss.*9,646,460/s)
+  await page.selectOption('#allocCodec','tq34')
+  assert.match(page.url(),/model=vl8&mode=tq34&base=tq43.*grade=strict/)
+  assert.equal(await page.locator('#allocMode').inputValue(),'tq34')
+  await page.selectOption('#allocBase','tq34')
+  assert.equal(await page.locator('#allocMode').inputValue(),'tq43')
+  await check()
+  await go('allocation?model=constructor&mode=toString&base=__proto__&budget=3&index=9&asked=-1&grade=typo','.bitGrid')
+  assert.match(page.url(),/allocation\?model=vl4&mode=tq42&base=tq3&budget=4&index=0&asked=4$/)
+  assert.equal(await count('.bitCell[aria-pressed=true]'),1)
+  assert.equal(await count('.allocMatrix button[aria-pressed=true]'),1)
+  await check()
   await go('results?study=defect','.plot')
   assert.match(await text('.chartBody'),/TurboQuant/)
   await go('test/nova?engine=SGLang','.focusEvidence')
@@ -515,7 +562,7 @@ async function verify(browser,width){
   assert.deepEqual(chartFaults,[])
   await go('about','.downloads')
   await go('downloads','.downloads')
-  assert.equal(await count('a[download]'),19)
+  assert.equal(await count('a[download]'),22)
   await go('checks','table')
   assert.equal(await count('tbody tr'),20)
   if(!process.env.ATLAS_URL && [320,1350].includes(width)){
@@ -562,6 +609,27 @@ async function verify(browser,width){
              document.documentElement.scrollWidth>innerWidth||panel.scrollWidth>panel.clientWidth+1)faults.push(['reuse',model,index,mode,ask].join('/'))
         }
       }
+      const allocation=window.ATLAS.allocation
+      let inspected=0
+      for(const model of ['vl4','vl8'])for(const mode of allocation.modes){
+        allocationResults(new URLSearchParams({model,mode}))
+        main.querySelector('.spanDetail').open=true
+        const rows=allocation.rows.filter(r=>r.model===model&&r.mode===mode)
+        const correct=rows.filter(r=>r.numeric_score).length
+        if(rows.length!==24||!main.querySelector('#allocSummary').innerText.includes(correct+'/24 correct'))faults.push(['allocation summary',model,mode])
+        for(const button of main.querySelectorAll('.allocMatrix button')){
+          const {doc,ask}=button.dataset
+          const r=rows.find(t=>t.index===+doc&&t.asked===+ask)
+          button.click()
+          const a=main.querySelector('#allocRead article:last-child')
+          if(!r||a.querySelector('code').textContent!==(r.response||'No output')||
+             a.querySelector('.reuseGrade').classList.contains('hit')!==Boolean(r.numeric_score)||
+             a.querySelector('.reuseNumbers strong').textContent!==r.target||button.getAttribute('aria-pressed')!=='true'||
+             document.documentElement.scrollWidth>innerWidth||a.scrollWidth>a.clientWidth+1)faults.push(['allocation',model,mode,doc,ask])
+          inspected++
+        }
+      }
+      if(inspected!==816)faults.push(['answer count',inspected])
       const reuse=window.ATLAS.reuse
       const guideRows=[...reuse.rows,...reuse.subsets]
       for(const model of ['vl4','vl8']) for(const budget of [4,16]) {

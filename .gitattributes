@@ -1,5 +1,7 @@
 docs/catalog.js linguist-generated=true
 docs/data/matrix.csv linguist-generated=true
+docs/data/allocation*.csv linguist-generated=true
+docs/data/attention.csv linguist-generated=true
 docs/data/mac.csv linguist-generated=true
 docs/data/long-*.csv linguist-generated=true
 docs/assets/*.svg linguist-generated=true

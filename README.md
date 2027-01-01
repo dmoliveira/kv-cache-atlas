@@ -6,10 +6,11 @@
 
 <p align="center">
   <a href="https://dmoliveira.github.io/kv-cache-atlas/"><img alt="Explore the atlas on GitHub Pages" src="docs/assets/badge-pages.svg"></a>
-  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.8.0"><img alt="Release v1.8.0" src="docs/assets/badge-release.svg"></a>
+  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.9.0"><img alt="Release v1.9.0" src="docs/assets/badge-release.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#timeline?kind=Technique"><img alt="228 techniques" src="docs/assets/badge-techniques.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#engines"><img alt="419 reviewed technique and project pairs" src="docs/assets/badge-matrix.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#papers"><img alt="1,187 indexed papers" src="docs/assets/badge-papers.svg"></a>
+  <a href="https://dmoliveira.github.io/kv-cache-atlas/#allocation"><img alt="816 answers across 17 KV policies" src="docs/assets/badge-allocation.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#guides"><img alt="840 answers on shared documents" src="docs/assets/badge-reuse.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#visibility"><img alt="210 question visibility runs" src="docs/assets/badge-visibility.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#tasks"><img alt="252 answers on RULER and LongBench samples" src="docs/assets/badge-tasks.svg"></a>
@@ -37,6 +38,8 @@ A language model saves keys and values from earlier tokens so it can continue a 
 
 | Question | Explore |
 | --- | --- |
+| Where should I spend the bits on a 64 GiB Mac? | [Nine TurboQuant layouts](https://dmoliveira.github.io/kv-cache-atlas/#allocation) · [Compare 8B with 4B](https://dmoliveira.github.io/kv-cache-atlas/#allocation?model=vl8) · [All 17 policies](checks/reuse/ALLOCATION.md) |
+| What changes if I keep blocks of 16 tokens? | [Inspect every gain and loss](https://dmoliveira.github.io/kv-cache-atlas/#allocation?mode=tile-16&base=pool-16&asked=0) · [Shuffled control](checks/reuse/BUDGET.md#shuffled-control) |
 | How many questions should guide a cache? | [Try all 16 sets](https://dmoliveira.github.io/kv-cache-atlas/#guides) · [840 observations](docs/data/guides.csv) · [Shared vs dedicated caches](checks/reuse/GUIDES.md) |
 | What if the next question asks for a different fact? | [Explore the answer grid](https://dmoliveira.github.io/kv-cache-atlas/#reuse) · [Compare scoring rules](https://dmoliveira.github.io/kv-cache-atlas/#reuse?model=vl8&source=a4&index=2&asked=2&grade=strict) |
 | What if the cache is built before the question arrives? | [Inspect retained positions](https://dmoliveira.github.io/kv-cache-atlas/#visibility) · [Find answers that changed](https://dmoliveira.github.io/kv-cache-atlas/#visibility?model=vl8&ref=other) · [Compare against TurboQuant](https://dmoliveira.github.io/kv-cache-atlas/#visibility?budget=4&ref=tq4) |
@@ -52,11 +55,36 @@ A language model saves keys and values from earlier tokens so it can continue a 
 | What could fit on a 64 GiB Mac? | [86 checkpoint records](https://dmoliveira.github.io/kv-cache-atlas/#models?ctx=16&budget=40) · [MLX adaptations](https://dmoliveira.github.io/kv-cache-atlas/#timeline?kind=Technique&route=MLX+adaptation) |
 | What should I measure next? | [Per-technique test plans](https://dmoliveira.github.io/kv-cache-atlas/#test) · [Missing evidence](https://dmoliveira.github.io/kv-cache-atlas/#gaps) · [Synthetic checks](checks/README.md) |
 
+## 🧮 Should keys and values get the same number of bits?
+
+[![M5 Pro results for the nine TurboQuant bit pairs and the three ways to use 100 bytes per position in a KV head](research/allocation.png)](https://dmoliveira.github.io/kv-cache-atlas/#allocation)
+
+**Start with 4-bit keys and 2-bit values for this lookup test.** Both checkpoints retrieved the right first number on all 24 prompts using **19.53% of BF16 prefix storage**. Moving two bits from keys to values lost all 24 answers on each model. The weights stayed at 4 bits throughout.
+
+| Stored K/V | Bytes per position per KV head | Qwen3-VL 4B | Qwen3-VL 8B |
+| --- | ---: | ---: | ---: |
+| [Full BF16](https://dmoliveira.github.io/kv-cache-atlas/#allocation?mode=full) | 512 | 24/24 | 24/24 |
+| [Affine 4-bit](https://dmoliveira.github.io/kv-cache-atlas/#allocation?mode=a4) | 144 | 24/24 | 24/24 |
+| [TurboQuant 4/4](https://dmoliveira.github.io/kv-cache-atlas/#allocation?mode=tq4) | 132 | 24/24 | 24/24 |
+| [TurboQuant 4/2](https://dmoliveira.github.io/kv-cache-atlas/#allocation?mode=tq42&base=tq4) | 100 | 24/24 | 24/24 |
+| [TurboQuant 3/3](https://dmoliveira.github.io/kv-cache-atlas/#allocation?mode=tq3&model=vl8) | 100 | 0/24 | 18/24 |
+| [TurboQuant 2/4](https://dmoliveira.github.io/kv-cache-atlas/#allocation?mode=tq24) | 100 | 0/24 | 0/24 |
+
+**There was a cost to 4/2.** It saved 24.24% of the prefix bytes used by 4/4. Generated tokens rose from 326 to 427 on 4B and from 266 to 416 on 8B. Eight answers per checkpoint reached the 32-token cap with 4/2. The table accepts correctly placed commas. [Strict scoring on 8B](https://dmoliveira.github.io/kv-cache-atlas/#allocation?model=vl8&mode=tq42&base=full&index=2&asked=0&grade=strict) gives 22/24 for 4/2.
+
+**What if we discard positions instead?** When the selector knew four questions and kept one sixteenth of the prefix, [16-token blocks](https://dmoliveira.github.io/kv-cache-atlas/#allocation?mode=tile-16&base=pool-16&asked=0) recovered 12/12 known answers on 4B and 10/12 on 8B. Averaging the four questions recovered 1/12 and 4/12. Both rules missed all 12 held-out requests on each model at that budget. The [shuffled control](checks/reuse/BUDGET.md#shuffled-control) estimates how often grouping alone preserves all seven positions.
+
+**The improvement hid a loss.** At 6.25% on 8B, blocks fixed seven misses and lost [document 3, question B](https://dmoliveira.github.io/kv-cache-atlas/#allocation?model=vl8&mode=tile-16&base=pool-16&index=2&asked=1). The block selector preserved the seven digits in 43 of 288 layer–head pairs, up from two. The answer still changed from `6272748` to `6725374`. More copies of the digits did not guarantee correct retrieval.
+
+These are paired text lookups on three synthetic documents with one quantizer seed in MLX-VLM on a 64 GiB M5 Pro. Shared machine load limits timing comparisons. The 816 generations cover 17 policies per model and include 120 control repeats. On the same fixed inputs, median relative L2 error between native packed decode and explicitly unpacked attention was 0.64% for 4B and 0.56% for 8B. These checks cover one attention output before projection. They cannot explain a full generation on their own.
+
+[All scores and changes](checks/reuse/ALLOCATION.md) · [Reproduce the runs](checks/reuse/BUDGET.md) · [816 answers](docs/data/allocation.csv) · [432 attention checks](docs/data/attention.csv) · [72 paired comparisons](docs/data/allocation-pairs.csv)
+
 ## 🎯 What if the next question is a surprise?
 
 [![Choose which questions guide selection and inspect the individual answers alongside the totals for all combinations.](research/guides.png)](https://dmoliveira.github.io/kv-cache-atlas/#guides)
 
-**Both checkpoints missed every held-out request in this test.** We used the text decoders of 4-bit Qwen3-VL 4B and 8B on a 64 GiB Apple M5 Pro. Three synthetic documents each contain hundreds of key–number pairs. We used every combination of one, two or three questions to rank positions, then asked all four questions separately from that compressed prefix.
+**Both checkpoints missed every held-out request in the original four-question test.** We used the text decoders of 4-bit Qwen3-VL 4B and 8B on a 64 GiB Apple M5 Pro. Three synthetic documents each contain hundreds of key–number pairs. We used every combination of one, two or three questions to rank positions, then asked all four questions separately from that compressed prefix.
 
 | Questions known before selection | 4B known | 8B known | Held out on each model |
 | --- | ---: | ---: | ---: |
@@ -287,6 +315,7 @@ Each estimate uses the selected MLX conversion plus one 16-bit KV cache. The [Ma
 
 The **31 December 2026 UTC** snapshot includes 228 techniques and 73 related records. The timeline is curated. The project evidence review covers links checked on 1 January 2027 UTC. The paper index is broader and includes title matches for further reading. A model mentioned in an experiment may be a control, a derivative or a simulated layout.
 
+- [KV precision and positions](docs/data/allocation.csv) · [Attention replay](docs/data/attention.csv) · [Paired costs](docs/data/allocation-pairs.csv) · [Method and audit](checks/reuse/BUDGET.md)
 - [All 16 question sets](docs/data/guides.csv) · [Paired changes and storage](checks/reuse/GUIDES.md) · [Report generator](scripts/guide_data.py)
 - [Shared documents and independent questions](docs/data/reuse.csv) · [Raw answers](checks/reuse/runs/) · [Grading rules](checks/reuse/panels.py) · [Paired comparisons](checks/reuse/paired.py)
 - [Question visibility and masks](docs/data/visibility.csv) · [Experiment design](checks/visibility/design.py) · [Map validation](scripts/visibility_data.py)
@@ -317,6 +346,6 @@ python3 tests/verify.py
 
 ## 📦 Releases and credits
 
-[Release notes](CHANGELOG.md) · [Download v1.8.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.8.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
+[Release notes](CHANGELOG.md) · [Download v1.9.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.9.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
 
 Thanks to the researchers and maintainers whose work is linked throughout the atlas. [Third-party notices](NOTICES.md) document the bundled fonts and external research materials.

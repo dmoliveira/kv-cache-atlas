@@ -12,7 +12,7 @@ Corrections and new entries are welcome. Start with a [GitHub issue](https://git
 
 ## Data structure
 
-Eleven CSV files in [docs/data](docs/data/) are editable sources. The build generates [matrix.csv](docs/data/matrix.csv), [mac.csv](docs/data/mac.csv), [the Mac report](checks/RESULTS.md) and [catalog.js](docs/catalog.js). Preserve the column order or update the corresponding parser. The permanent entry ID joins the timeline, experiments and source-model records. Timeline numbers are sequential and also connect the engine map and related entries. Model keys join the experiment rows to the model inventory. Store dates as YYYY-MM-DD.
+Eleven CSV files in [docs/data](docs/data/) are editable sources. The [build script](scripts/build.py) generates the matrix, benchmark CSVs from local observations, accompanying reports and [catalog.js](docs/catalog.js). Preserve the column order or update the corresponding parser. The permanent entry ID joins the timeline, experiments and source-model records. Timeline numbers are sequential and also connect the engine map and related entries. Model keys join the experiment rows to the model inventory. Store dates as YYYY-MM-DD.
 
 ### Engine and model evidence
 
@@ -34,6 +34,8 @@ For [long-context runs](checks/long/README.md), retain the original JSONL, model
 For the [sampled RULER and LongBench tasks](checks/transfer/README.md), preserve source revisions, file digests, indices and the original token sequences. Keep any changes to the answer limit in a separate cohort. The [validator](scripts/transfer_data.py) checks the shared prefix, retained bytes, policy order and generated tokens before combining results in [task-runs.csv](docs/data/task-runs.csv). The `output_limit` field distinguishes the repeat from the original observation.
 
 For [question visibility](checks/visibility/README.md), keep the next-question pairing within each task and store both budgets from one ranking. The [validator](scripts/visibility_data.py) checks mask totals, position bounds, target counts and the paired input identity. Regenerate the CSV and report with the standard build. A new probe or model needs its own source rows. Keep different revisions of a checkpoint separate in the reference browser.
+
+For [shared documents](checks/reuse/README.md), keep question identities and guide membership separate. In the [eight-question experiment](checks/reuse/BUDGET.md), only A–D enter selection. Preserve the session and raw output for every answer. The [validator](scripts/allocation_data.py) rebuilds [scores](docs/data/allocation.csv), [attention diagnostics](docs/data/attention.csv) and [matched costs](docs/data/allocation-pairs.csv) from those logs. Keep calculated storage expectations separate from generated answers. After changing rank logic or the shuffled control, run `python3 checks/reuse/test_budget.py` with NumPy.
 
 ### Benchmark comparisons
 

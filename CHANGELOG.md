@@ -1,5 +1,30 @@
 # Release notes
 
+## v1.9.0 · 1 January 2027 UTC
+
+[🧮 Explore the bit grid](https://dmoliveira.github.io/kv-cache-atlas/#allocation) · [🔬 Read the protocol](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.9.0/checks/reuse/BUDGET.md) · [📋 Review every comparison](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.9.0/checks/reuse/ALLOCATION.md)
+
+### How should we divide 100 bytes?
+
+We tested all nine combinations of 2, 3 and 4 bits for TurboQuant keys and values. The 4-bit Qwen3-VL checkpoints answered the same 24 text lookups from three synthetic documents on a 64 GiB Apple M5 Pro. These three settings each used 100 bytes per position in one KV head, or 19.53% of the BF16 prefix.
+
+| Key bits | Value bits | Qwen3-VL 4B | Qwen3-VL 8B |
+| ---: | ---: | ---: | ---: |
+| 4 | 2 | 24/24 | 24/24 |
+| 3 | 3 | 0/24 | 18/24 |
+| 2 | 4 | 0/24 | 0/24 |
+
+- **Output length mattered.** Compared with 4/4, the 4/2 setting saved 24.24% of prefix storage. It added 101 output tokens on 4B and 150 on 8B over 24 prompts. Eight responses on each model reached the 32-token cap. Numeric scoring accepts comma separators. The 8B score for 4/2 falls to 22/24 with [strict digits](https://dmoliveira.github.io/kv-cache-atlas/#allocation?model=vl8&mode=tq42&base=full&index=2&asked=0&grade=strict).
+- **Selecting neighbors helped known questions.** At 6.25% retention, switching from mean scores to 16-token blocks improved known answers from 1 to 12 of 12 on 4B and 4 to 10 of 12 on 8B. Both selectors missed all held-out questions at that budget. The 8B gain included [one lost answer](https://dmoliveira.github.io/kv-cache-atlas/#allocation?model=vl8&mode=tile-16&base=pool-16&index=2&asked=1). At 25%, the blocks also retrieved 3/12 held-out answers on 4B and 1/12 on 8B.
+- **All 120 repeat controls matched the prior token IDs.** The new inspector compares any two policies on one prompt. It shows first numbers, complete outputs, stored bytes, gains and losses. A shuffled control estimates how often the seven digits stay together by chance.
+- **Attention checks isolate a single step.** We held real model inputs fixed and compared key-only reconstruction, value-only reconstruction, both arrays unpacked, and native packed decode. Median relative L2 error for native decode versus unpacked attention was 0.64% on 4B and 0.56% on 8B before projection.
+
+This release covers a small matched panel, one quantizer seed and the MLX-VLM Python implementation. Other workloads ran on the same Mac. Use the timings for audit only. All 72 comparisons use 24 turns per side.
+
+[816 answers](https://dmoliveira.github.io/kv-cache-atlas/data/allocation.csv) · [432 attention checks](https://dmoliveira.github.io/kv-cache-atlas/data/attention.csv) · [72 paired comparisons](https://dmoliveira.github.io/kv-cache-atlas/data/allocation-pairs.csv)
+
+The release ZIP includes the offline site, raw observations and reproducibility scripts. Verify the SHA-256 checksum before unpacking, then open `docs/index.html`.
+
 ## v1.8.0 · 1 January 2027 UTC
 
 [🎯 Explore all 16 question sets](https://dmoliveira.github.io/kv-cache-atlas/#guides) · [📊 Published comparisons](https://dmoliveira.github.io/kv-cache-atlas/#results) · [🧩 Inference matrix](https://dmoliveira.github.io/kv-cache-atlas/#engines)

@@ -135,6 +135,7 @@ function reuseResults(q) {
       </details>
       <div class="links">${link('model/'+model,'Model files →')} ${link('visibility?model='+model+'&budget='+budget+'&index='+index,'Original question maps →')} ${out(repo+'/runs/'+model+'.jsonl','Run log ↗')}</div>`
     all('.guideTabs a')[1].href=`#guides?model=${model}&budget=${budget}&index=${index}&asked=${asked}`
+    all('.guideTabs a')[2].href=`#allocation?model=${model}&budget=${budget}&index=${index}&asked=${asked}`
     sync('reuse',{model,budget,index:String(index),source,asked:String(asked),grade:grading==='strict'?'strict':''})
   }
 

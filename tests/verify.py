@@ -230,6 +230,7 @@ def check_data():
     assert "ordercheck" not in data["paths"]
     check_reuse(data["reuse"])
     check_guides(data["reuse"])
+    check_allocation(data["allocation"])
     check_visibility(data["visibility"])
     check_long(data["long"])
     check_samples(data["transfer"])
@@ -265,6 +266,167 @@ def check_data():
     assert next(e["route"] for e in techniques if e["id"] == "commvq") == "Port needed"
     print(
         "Research counts, paired benchmarks, configuration limits and synthetic results passed."
+    )
+
+
+def check_allocation(data):
+    import csv
+    import json
+    from statistics import mean
+
+    def exported(name):
+        with (ROOT / "docs/data" / (name + ".csv")).open(newline="") as f:
+            return list(csv.DictReader(f))
+
+    answers, checks, pairs = map(
+        exported, ("allocation", "attention", "allocation-pairs")
+    )
+    assert len(answers) == len(data["rows"]) == len(load("allocation")) == 816
+    assert len(checks) == len(data["checks"]) == len(load("attention")) == 432
+    assert len(pairs) == len(load("allocation-pairs")) == 72
+    assert len(data["modes"]) == 17 and len(data["codecs"]) == 9
+    assert {tuple(v) for v in data["codecs"].values()} == {
+        (k, v) for k in (2, 3, 4) for v in (2, 3, 4)
+    }
+    for r, c in zip(data["rows"], answers, strict=True):
+        assert json.loads(c["answer_json"]) == r["response"]
+        assert int(c["numeric_score"]) == r["numeric_score"]
+        assert c["question_id"] == "ABCDEFGH"[r["asked"]]
+        assert int(c["cache_bytes"]) == r["cache_bytes"]
+        assert c["used_for_selection"] == str(
+            r["asked"] < 4 and r["complete"] is not None
+        )
+        if r["complete"] is not None:
+            assert 0 < float(c["shuffle_expected_heads"]) < 288
+        else:
+            assert not c["shuffle_expected_heads"]
+    for model in ("vl4", "vl8"):
+        rows = [r for r in data["rows"] if r["model"] == model]
+        lookup = {(r["mode"], r["index"], r["asked"]): r for r in rows}
+        assert len({r["input_sha256"] for r in rows}) == 24
+        assert Counter(r["repeat_match"] for r in rows) == {True: 60, None: 348}
+        assert Counter(r["session"] for r in rows) == {"budget": 312, "cross": 96}
+        assert sum(r["used_for_selection"] for r in rows) == 72
+        groups = {
+            m: [lookup[m, i, j] for i in range(3) for j in range(8)]
+            for m in data["modes"]
+        }
+        for mode, (k, v) in data["codecs"].items():
+            assert {r["prefix_ratio"] for r in groups[mode]} == {
+                (16 * (k + v) + 4) / 512
+            }
+            samples = [
+                r for r in data["checks"] if r["model"] == model and r["mode"] == mode
+            ]
+            assert len(samples) == 24
+            assert {r["layer"] for r in samples} == {0, 11, 23, 35}
+            assert {r["asked"] for r in samples} == {0, 4}
+        for p in pairs:
+            if p["model"] != model:
+                continue
+            a, b = groups[p["baseline"]], groups[p["candidate"]]
+            assert p["baseline_turns"] == p["candidate_turns"] == p["tasks"] == "24"
+            assert int(p["candidate_passed"]) - int(p["baseline_passed"]) == int(
+                p["gains"]
+            ) - int(p["losses"])
+            assert (p["equal_prefix_bytes"] == "True") == all(
+                x["cache_bytes"] == y["cache_bytes"] for x, y in zip(a, b, strict=True)
+            )
+            assert (p["same_session"] == "True") == (a[0]["session"] == b[0]["session"])
+            deltas = [int(p[f"document_{i + 1}_delta"]) for i in range(3)]
+            assert deltas == [
+                sum(
+                    y["numeric_score"] - x["numeric_score"]
+                    for x, y in zip(a, b, strict=True)
+                    if x["index"] == i
+                )
+                for i in range(3)
+            ]
+            assert int(p["drop_one_min_delta"]) == sum(deltas) - max(deltas)
+            assert int(p["drop_one_max_delta"]) == sum(deltas) - min(deltas)
+            for label, side in (("baseline", a), ("candidate", b)):
+                assert int(p[label + "_passed"]) == sum(
+                    r["numeric_score"] for r in side
+                )
+                assert int(p[label + "_output_tokens"]) == sum(
+                    len(r["tokens"]) for r in side
+                )
+                assert int(p[label + "_uncached_prompt_tokens"]) == sum(
+                    r["question"] * (1 + r["used_for_selection"]) for r in side
+                )
+                cost = sum(r["wall_ms"] for r in side) + sum(
+                    r["probe_ms"] + r["rank_ms"] + r["setup_ms"]
+                    for r in side
+                    if not r["asked"]
+                )
+                assert abs(float(p[label + "_seconds"]) - cost / 1000) < 0.00001
+        actual = {
+            m: sum(r["numeric_score"] for r in group) for m, group in groups.items()
+        }
+        assert sum(r["stop"] == "cap" for r in groups["tq42"]) == 8
+        assert actual["tq4"] == actual["tq42"] == actual["a4"] == actual["full"] == 24
+        assert actual["tq24"] == actual["tq2"] == 0
+        assert (
+            sum(len(r["tokens"]) for r in groups["tq42"])
+            == {"vl4": 427, "vl8": 416}[model]
+        )
+        if model == "vl4":
+            assert all(
+                actual[m] == (24 if k == 4 else 0)
+                for m, (k, v) in data["codecs"].items()
+            )
+            assert [
+                actual[m]
+                for m in (
+                    "pool-4",
+                    "reserve-4",
+                    "tile-4",
+                    "pool-16",
+                    "reserve-16",
+                    "tile-16",
+                )
+            ] == [7, 11, 15, 1, 7, 12]
+            assert (
+                sum(r["complete"] for r in groups["tile-16"] if r["asked"] < 4) == 618
+            )
+            assert (
+                round(
+                    mean(
+                        r["shuffle_expected_heads"]
+                        for r in groups["tile-16"]
+                        if r["asked"] >= 4
+                    ),
+                    2,
+                )
+                == 8.82
+            )
+        else:
+            assert actual["tq3"] == 18
+            assert sum(r["score"] for r in groups["tq42"]) == 22
+            assert [
+                actual[m]
+                for m in (
+                    "pool-4",
+                    "reserve-4",
+                    "tile-4",
+                    "pool-16",
+                    "reserve-16",
+                    "tile-16",
+                )
+            ] == [8, 10, 13, 4, 7, 10]
+            for m, heads, number in (
+                ("pool-16", 2, "6272748"),
+                ("tile-16", 43, "6725374"),
+            ):
+                example = lookup[m, 2, 1]
+                assert example["target"] == "6272748" and example["complete"] == heads
+                assert example["numeric_answer"] == number
+            assert (
+                lookup["a4", 2, 2]["score"] == 0
+                and lookup["a4", 2, 2]["numeric_score"] == 1
+            )
+    print(
+        "Verified 816 matched answers, 432 attention checks, 120 repeats and 72 cost comparisons."
     )
 
 
@@ -561,6 +723,8 @@ def check_files():
         "checks/reuse/README.md",
         "checks/reuse/RESULTS.md",
         "checks/reuse/GUIDES.md",
+        "checks/reuse/BUDGET.md",
+        "checks/reuse/ALLOCATION.md",
         "checks/visibility/README.md",
         "checks/visibility/RESULTS.md",
         "research/README.md",

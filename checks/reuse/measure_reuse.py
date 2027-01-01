@@ -168,7 +168,7 @@ def trial(model, tokenizer, key, case, warm=False, subsets=False):
         del shared
 
 
-def run(args):
+def run(args, experiment=trial):
     if not __debug__:
         raise RuntimeError("Enable assertions")
     assert mx.metal.is_available() and mx.default_device() == mx.gpu
@@ -190,12 +190,16 @@ def run(args):
     tok = v.Tokenizer.from_file(str(args.model / "tokenizer.json"))
     print(
         "Warm-up",
-        [(r["mode"], r["score"]) for r in trial(model, tok, args.key, cases[0], True)],
+        [
+            (r["mode"], r["score"])
+            for r in experiment(model, tok, args.key, cases[0], True)
+        ],
         flush=True,
     )
+    options = {"subsets": args.subsets} if experiment is trial else {}
     with args.output.open("x") as file:
         for case in cases:
-            for row in trial(model, tok, args.key, case, subsets=args.subsets):
+            for row in experiment(model, tok, args.key, case, **options):
                 print(
                     row["index"],
                     row["mode"],

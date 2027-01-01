@@ -2,6 +2,8 @@
 
 [Interactive M5 Pro results](https://dmoliveira.github.io/kv-cache-atlas/#mac) · [All 30 comparisons](RESULTS.md) · [360 rows of CSV](../docs/data/mac.csv) · [Raw JSONL](runs/) · [File manifest](manifest.json)
 
+For **key versus value precision** and **16-token selection**, see the [bit grid and matched controls](reuse/ALLOCATION.md), [protocol and commands](reuse/BUDGET.md), [816 generations](../docs/data/allocation.csv), and [432 attention checks](../docs/data/attention.csv).
+
 For **partially known questions**, see the [16 question sets](reuse/GUIDES.md) and [840 answers](../docs/data/guides.csv). The combined file includes the 360 original answers.
 
 For **one document and several questions**, see the [cache reuse protocol](reuse/README.md), [shared-cache scores](reuse/RESULTS.md) and [interactive answer grid](https://dmoliveira.github.io/kv-cache-atlas/#reuse).

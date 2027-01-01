@@ -2,6 +2,8 @@
 
 [All question sets](https://dmoliveira.github.io/kv-cache-atlas/#guides) · [Open the original grid](https://dmoliveira.github.io/kv-cache-atlas/#reuse) · [Results](RESULTS.md) · [360 observations](../../docs/data/reuse.csv) · [4B raw answers](runs/vl4.jsonl) · [8B raw answers](runs/vl8.jsonl)
 
+**Follow-up with eight questions per document.** Compare [nine key/value bit pairs](https://dmoliveira.github.io/kv-cache-atlas/#allocation) and three ways to share a position budget. The [protocol](BUDGET.md) covers the extra facts, rank rules, fixed-input attention checks and shuffled control. See [the full tables](ALLOCATION.md).
+
 If a cache selects tokens to answer one question, can it still answer another question about the same document? The earlier [question visibility experiment](../visibility/README.md) used a control from another document. Here all four questions are valid for the same prefix. Each answer branches from a saved state. A previous answer never enters the next prompt.
 
 [KVzip](https://arxiv.org/abs/2505.23416) and [ContrastKV](https://aclanthology.org/2026.acl-long.417/) study reusable caches. Our selector is a small implementation inspired by [SnapKV](https://arxiv.org/abs/2404.14469). We vary its observation window and pool four windows for a separate comparison. The numbers below refer only to this implementation and workload.

@@ -4,6 +4,7 @@ function reuseTabs(active) {
   return `<nav class="guideTabs" aria-label="Shared document experiments">
     <a href="#reuse" ${active==='reuse'?'aria-current="page"':''}>One question</a>
     <a href="#guides" ${active==='guides'?'aria-current="page"':''}>Question sets</a>
+    <a href="#allocation" ${active==='allocation'?'aria-current="page"':''}>Bits &amp; positions</a>
   </nav>`
 }
 
@@ -124,6 +125,7 @@ function guideResults(q){
       <code>${safe(r.response)||'No output'}</code>
       ${link('model/'+model,'Model files →')} ${out(repo+'/runs/'+log,'Raw answers')}
     </div>`
+    all('.guideTabs a')[2].href=`#allocation?model=${model}&budget=${budget}&index=${index}&asked=${asked}`
     sync('guides',{model,budget,keys:keys(mask)||'none',index:String(index),asked:String(asked)})
     all('.guideTabs a')[0].href=`#reuse?model=${model}&budget=${budget}&index=${index}&asked=${asked}`
   }

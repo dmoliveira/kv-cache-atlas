@@ -1,0 +1,144 @@
+/* Tokens kept and bits per coordinate are independent ways to allocate the prefix. */
+.guideTabs{flex-wrap:wrap}
+.allocSplit,.allocSelect,#allocRead>div,#allocErrors{display:grid;gap:24px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.allocSplit{gap:clamp(24px,4vw,65px);padding:25px 30px 20px}
+.allocationPage .reuseHint{margin:5px 0 0;font-size:14px}
+.bitGrid{display:grid;grid-template-columns:58px repeat(3,1fr);gap:6px;text-align:center;margin:14px 0 11px}
+.bitGrid>span,.bitGrid>strong,.allocKey,.allocStack,.bytePair strong,#allocControls small,.allocTop>span{font:700 13px/1.5 var(--mono);color:var(--soft);align-self:center}
+.bitGrid>span{font-size:12px}
+.bitCell{position:relative;display:grid;gap:2px;text-align:center;justify-items:center;line-height:1.2;padding:10px 2px;border:0;border-radius:9px;color:#554380;background:#eeeafd}
+.bitCell[data-grade=all]{background:#cdf3e6;color:#075846}
+.bitCell[data-grade=none]{background:#fce8dd;color:#923b17}
+.bitCell b{font-size:21px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.bitCell small{font:13px/1.4 var(--mono)}
+.bitCell.six:before,.allocKey i{content:"";width:8px;height:8px;display:block;background:#7651b5;border-radius:3px;transform:rotate(45deg)}
+.bitCell.six:before{position:absolute;top:9px;left:9px}
+.allocKey{font:600 13px/1.5 system-ui;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.allocKey span{margin-left:auto;font-weight:450}
+.allocBars{display:grid;gap:4px;margin:11px 0 12px}
+.bytePair{background:#fff;border-radius:9px;padding:7px 10px;display:grid;gap:12px;align-items:center;grid-template-columns:1fr 62px;border:1px solid transparent}
+.bytePair strong{color:var(--ink);font-size:17px;text-align:right;letter-spacing:-.04em}
+.allocStack{display:flex;overflow:hidden;border-radius:5px;height:32px;line-height:32px;color:white;text-align:center;background:#becdd3;font-weight:500}
+.allocStack b:first-child{background:#0c7766}
+.allocStack b:nth-child(2){background:#7454ab}
+#allocControls{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#allocControls button{color:var(--ink);text-align:left;border-radius:9px;border:1px solid var(--edge);background:#f6f9fa;padding:11px 14px}
+#allocControls strong{font:600 19px/1.3 var(--mono);display:block;margin:5px 0}
+#allocControls span{font-size:14px;font-weight:750}
+#allocControls small{font:13px/1.5 system-ui}
+.allocationPage [data-mode]:hover,.slotGrid button:hover,.allocMatrix button:hover{box-shadow:inset 0 0 0 2px #8496a1}
+.allocationPage [data-mode][aria-pressed=true],.slotGrid button[aria-pressed=true],.allocMatrix button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #143440}
+#allocSummary,#allocMovement,.allocTop,#allocRead>p,.allocTop>div{display:flex;gap:12px 26px;align-items:center;flex-wrap:wrap}
+#allocSummary{background:#f0f7f6;border-top:1px solid var(--edge);padding:16px 30px;color:var(--soft);font-size:14px}
+#allocSummary strong{font-size:18px;color:var(--ink)}
+#allocSummary button{margin-left:auto;border:0;background:none;color:#076253;font-size:14px;font-weight:750;padding:5px}
+#allocSummary button:hover{text-decoration:underline}
+.allocTop,#allocRead>p{justify-content:space-between}
+.allocTop>div{gap:10px;font-size:13px;font-weight:650;color:var(--soft)}
+.allocSelection .taskSwitch button{white-space:nowrap;min-width:54px}
+.slotGrid,.allocSelect,#allocErrors{margin:18px 0}
+.slotGrid>*{width:100%;display:grid;align-items:center;grid-template-columns:1fr 1.6fr 1.6fr .5fr;gap:24px;background:none;color:var(--ink);border:0;border-radius:8px;font-size:15px;text-align:left;padding:12px}
+.slotGrid>div{color:var(--soft);font-size:13px;padding:0 12px 6px}
+.slotGrid>* :last-child{text-align:right}
+.slotGrid button:nth-child(2n){background:#f4f7f9}
+.allocMeter,#allocErrors>div>div{display:grid;align-items:center;grid-template-columns:1fr 55px;gap:10px;font:14px/1.6 var(--mono);text-align:right}
+.allocMeter i,#allocErrors i{display:block;background:#e1eaed;height:12px;border-radius:4px}
+.allocMeter i i,#allocErrors i i{background:#0c7766}
+.allocMeter+.allocMeter i i,#allocErrors>div>div:nth-child(2) i i{background:#7454ab}
+.allocMatch{scroll-margin-top:100px}
+.allocSelect{gap:14px}
+.allocSelect select,.allocDiag select{width:100%;min-width:0}
+#allocMovement,#allocRead>p{font-size:14px;color:var(--soft)}
+#allocMovement b,#allocRead>p strong{color:var(--ink);font-size:16px}
+.allocMatrix{display:grid;grid-template-columns:52px repeat(8,1fr);text-align:center;align-items:center;font-size:13px;color:var(--soft);gap:5px;margin:15px 0 22px}
+.allocMatrix button{border-radius:6px;border:none;font:700 19px/1.2 system-ui;min-height:36px;padding:4px 0}
+.allocMatrix .gain,.allocMatch .hit{color:#045544;background:#c5f1e2}
+.allocMatrix .loss,.allocMatch .miss{color:#993b1b;background:#fce5d9}
+.allocMatrix .bothHit{color:#095846;background:#ecf8f4}
+.allocMatrix .bothMiss{color:#674e42;background:#f5f2f0}
+#allocRead>div{gap:14px;margin-top:12px}
+#allocRead article{background:#f5f7f9;border:1px solid var(--edge);border-radius:12px;padding:14px 18px;overflow-wrap:anywhere}
+#allocRead .reuseLocation{margin:0 0 12px;font-size:15px}
+#allocRead .reuseRaw code{min-height:48px;white-space:pre-wrap;overflow-wrap:anywhere}
+#allocRead .reuseHint{font-size:13px}
+#allocErrors{grid-template-columns:2.5fr 1fr}
+#allocErrors>div>div{grid-template-columns:120px 1fr 80px;margin:8px 0}
+#allocErrors b{text-align:left;font:650 14px system-ui}
+#allocErrors>div>div:nth-child(n+3) i i{background:#34677e}
+#allocErrors aside{display:grid;align-content:center;gap:5px;background:#eff4f6;padding:16px 20px;border-radius:10px;color:var(--soft);font-size:14px}
+#allocErrors aside strong{font:26px var(--mono);color:var(--ink)}
+#allocErrors small{font-size:13px}
+@media(max-width:960px){
+  .allocSplit{padding:22px;gap:22px}
+  .allocStack{font-size:11px}
+  .bytePair{padding:7px;gap:8px;grid-template-columns:1fr 48px}
+  .bytePair strong{font-size:15px}
+  .allocKey{font-size:12px}
+  #allocSummary{padding:14px 20px;gap:6px 15px}
+  .slotGrid>*{gap:10px;font-size:13px}
+  .bitGrid{grid-template-columns:43px repeat(3,1fr)}
+  .bitGrid>span{font-size:10px}
+  .bitCell b{font-size:18px}
+  #allocControls button{padding:10px}
+  .bitCell.six:before{width:6px;height:6px;top:7px;left:7px}
+}
+@media(max-width:780px){
+  .allocSplit,#allocRead>div,#allocErrors{grid-template-columns:minmax(0,1fr)}
+  .allocationPage .taskHero{align-items:start;flex-direction:column}
+  .allocTop{gap:8px}
+  .allocSelect{gap:8px}
+  .allocSelect select{font-size:13px;padding:0 5px}
+  .slotGrid>*{grid-template-columns:1fr 1fr 1fr 48px;padding:10px 7px}
+  .slotGrid>div{padding:4px 7px;font-size:11px}
+  .allocMeter{grid-template-columns:1fr;gap:4px;font-size:13px;text-align:left}
+  #allocErrors{gap:8px}
+}
+@media(max-width:520px){
+  .guideTabs{gap:4px}
+  .guideTabs a{font-size:12px;padding:7px 9px}
+  .allocSplit{padding:16px}
+  .allocationPage .reuseHint{font-size:13px}
+  .bitGrid{gap:4px}
+  .bitCell small,.allocKey{font-size:11px}
+  #allocControls small{font-size:12px}
+  #allocSummary{padding:14px 16px;font-size:13px}
+  #allocSummary strong{width:100%}
+  #allocSummary button{margin:0;padding-left:0}
+  .allocTop>div .taskSwitch{width:auto}
+  .allocMatrix{grid-template-columns:40px repeat(8,1fr);font-size:12px;gap:3px}
+  .allocMatrix button{font-size:15px}
+  .slotGrid>*{grid-template-columns:1.1fr 1fr 1fr 39px;font-size:12px;gap:8px}
+  .slotGrid>div{font-size:11px}
+  .allocMeter i{height:7px}
+  #allocRead article{padding:12px}
+  #allocMovement,#allocRead>p{gap:5px 12px;font-size:13px}
+  #allocErrors>div>div{grid-template-columns:95px 1fr 55px;font-size:12px}
+  #allocErrors b{font-size:12px}
+  .allocSelect{grid-template-columns:1fr}
+}
+@media(max-width:380px){
+  .guideTabs a{padding:7px 6px;font-size:11px}
+  .bitCell b{font-size:16px}
+  .bitCell.six:before{top:5px;left:5px;width:5px;height:5px}
+  .allocStack{font-size:10px}
+  #allocControls button{padding:7px}
+  .allocKey span{margin-left:0}
+  .allocationPage .reuseControls .taskSwitch button{min-width:44px;padding:8px}
+  .slotGrid>*{padding:8px 4px}
+}
+@media print{.allocationPage{print-color-adjust:exact}}
+
+.spanDetail{font-size:14px;border-top:1px solid var(--edge);margin-top:15px;padding:15px 0 0}
+.spanDetail summary{font-weight:700;color:#0a6556;cursor:pointer}
+#spanTable{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:15px 0 0}
+#spanTable>div{border-radius:10px;padding:14px;background:#f3f6f7}
+#spanTable>div>div{display:grid;grid-template-columns:1.4fr 1fr 1fr;font-size:13px;gap:5px;margin-top:8px;text-align:right;font-variant-numeric:tabular-nums}
+#spanTable>div>div span:first-child{text-align:left}
+#spanTable>div>div:first-of-type{color:var(--soft);font-weight:600}
+#allocCost{display:flex;flex-wrap:wrap;gap:7px 22px;color:var(--soft);font-size:13px;border-bottom:1px solid var(--edge);margin:0 0 15px;padding-bottom:16px}
+#allocCost b{color:var(--ink);margin-left:4px;white-space:nowrap}
+@media(max-width:780px){
+  #spanTable{grid-template-columns:1fr}
+  #spanTable>div{padding:9px}
+  #spanTable>div>div{font-size:12px}
+}
