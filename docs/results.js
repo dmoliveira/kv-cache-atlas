@@ -25,10 +25,11 @@ function resultHeader(active, description, download, downloadLabel) {
 
 function relatedStudies(e) {
   const linked={
+    kvtuner:['allotrope'],mikv:['allotrope'],cam:['asymmerge'],h2o:['asymmerge'],pmkvq:['multialloc'],kvmix:['multialloc'],
     zip:['contrast','taskpress','kvsquared'],scbench:['contrast'],epic:['daric','darictools'],blend:['daric','darictools','ordercheck'],duo:['baton'],
     ruler:['visibility','taskpress','spark','a2ats','fastkv','laq','lookaheadkv','grkv','dropkv'],
     longbench:['repurpose','reskv','recalkv','compresskv','grkv'],
-    knorm:['faithfulness'],bits:['bitsdetail'],tq:['tqmrcr','defect'],snap:['contrast','bitsdetail','visibility','reskv','spark','dropkv','compresskv'],keydiff:['visibility','kvsquared','quill','quillada'],adakv:['visibility','reskv'],expected:['visibility'],tova:['visibility','quill'],think:['spark'],kivi:['faithfulness','lexico','defect'],oscar:['nova'],qfilter:['fasprojection'],laq:['lore']
+    knorm:['faithfulness'],bits:['bitsdetail'],tq:['tqmrcr','defect','ratequant'],snap:['contrast','bitsdetail','visibility','reskv','spark','dropkv','compresskv'],keydiff:['visibility','kvsquared','quill','quillada'],adakv:['visibility','reskv'],expected:['visibility'],tova:['visibility','quill'],think:['spark'],kivi:['faithfulness','lexico','defect','asymbits','asymshort','kvmix','pmkvq','pmkvqspeed','allotrope'],oscar:['nova'],qfilter:['fasprojection'],laq:['lore']
   }
   return benchmarks.filter(b=>linked[e.id]?.includes(b.id)||b.entry===e.id || (e.id==='last' && b.entry==='lastq') || (e.id==='tq' && b.entry==='tqv'))
 }
@@ -55,15 +56,16 @@ function differenceFrom(unit,reference,value){
   const difference=+value-reference
   const relative=!['%','PPL','points','cells'].includes(unit)
   const decimals=relative?1:Math.max(...[reference,value].map(v=>String(v).split('.')[1]?.length||0))
+  if(relative&&+reference===0)return {raw:null,text:'N/A',relative}
   const raw=relative?difference/reference*100:difference
   const magnitude=Number(Math.abs(raw).toFixed(decimals))
   const suffix=relative?'%':unit==='%'?' pp':unit==='points'?' pts':unit==='cells'?' cells':''
-  const sign=raw<0?'−':raw>0?'+':''
+  const sign=!magnitude?'':raw<0?'−':'+'
   return {raw,text:sign+magnitude+suffix,relative}
 }
 function change([label,unit], reference, value) {
   const {text,relative}=differenceFrom(unit,reference,value)
-  const details=relative?'relative change':unit==='%'?'percentage points':unit==='points'?'score difference':unit==='cells'?'change in cells won':'perplexity difference'
+  const details=text==='N/A'?'Relative change from zero is undefined':relative?'relative change':unit==='%'?'percentage points':unit==='points'?'score difference':unit==='cells'?'change in cells won':'perplexity difference'
   return `<div class="delta"><span>${safe(label)}</span><strong>${text}</strong>
     <small>${safe(reading(reference,unit==='%'?'%':''))} → ${safe(reading(value,unit))}</small>
     <span class="srOnly">${details}</span></div>`
@@ -89,8 +91,10 @@ function acrossSettings(study,setting,variant,base) {
   const [measure,unit,preference]=study.right
   const pairs=study.sets.flatMap(({name,rows},i)=>{
     const row=rows.find(r=>r[0]===variant)
-    if(!row||rows[0][0]!==base)return []
-    return [{name,i,...differenceFrom(unit,rows[0][2],row[2])}]
+    const reference=rows.find(r=>r[0]===base)
+    if(!row||!reference)return []
+    const change=differenceFrom(unit,reference[2],row[2])
+    return change.raw===null?[]:[{name,i,...change}]
   })
   if(pairs.length<2)return ''
   const extent=Math.max(...pairs.map(p=>Math.abs(p.raw)))||1
@@ -111,9 +115,11 @@ function resultsView(q) {
   let study=benchmarks.find(b=>b.id===q.get('study')) || benchmarks[0]
   let setting=validIndex(study.sets,q.get('set'),0)
   const start=study.sets[setting].rows
-  let variant=validIndex(start,q.get('variant'),start.length-1,1)
+  let baseline=validIndex(start,q.get('base'),0)
+  let variant=validIndex(start,q.get('variant'),start.length-1)
+  if(variant===baseline)variant=baseline===start.length-1?0:start.length-1
   main.innerHTML=`<div class="wrap page resultsPage">
-    ${resultHeader('results','Explore '+scenarios.length+' published test settings. Each comparison uses its own baseline.','benchmarks','Download CSV · '+total+' rows')}
+    ${resultHeader('results','Explore '+scenarios.length+' published test settings. Choose any two rows from the same test.','benchmarks','Download CSV · '+total+' rows')}
     <div class="studyLayout">
       <aside class="studyPicker" aria-label="Published comparisons">
         ${search('Method, model or test','studySearch')}
@@ -144,22 +150,24 @@ function resultsView(q) {
   function choose(id) {
     if(study.id===id)return
     study=benchmarks.find(b=>b.id===id)
-    setting=0
+    setting=baseline=0
     variant=study.sets[0].rows.length-1
     render()
   }
   function changeSetting(index) {
-    const selectedName=study.sets[setting].rows[variant][0]
+    const previous=study.sets[setting].rows
+    const choices=study.sets[index].rows
+    const find=i=>choices.findIndex(row=>row[0]===previous[i][0])
+    const next=find(variant)
+    baseline=Math.max(0,find(baseline))
+    variant=next>=0&&next!==baseline?next:baseline===choices.length-1?0:choices.length-1
     setting=index
-    const choices=study.sets[setting].rows
-    const next=choices.findIndex(row=>row[0]===selectedName)
-    variant=next>0?next:choices.length-1
     render()
     $('#setting').focus({preventScroll:true})
   }
   function update(){
     const {rows}=study.sets[setting]
-    const [base,x0,y0]=rows[0], [name,x,y]=rows[variant]
+    const [base,x0,y0]=rows[baseline], [name,x,y]=rows[variant]
     $('#deltas').innerHTML=`<div class="versus"><span>Selected</span><strong>${safe(name)}</strong><small>vs. ${safe(base)}</small></div>
       ${change(study.left,x0,x)}${change(study.right,y0,y)}`
     all('[data-variant]').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.variant===variant)))
@@ -168,7 +176,7 @@ function resultsView(q) {
       changeSetting(+el.dataset.setting)
       $('#studyView').scrollIntoView({block:'start'})
     })
-    sync('results',{study:study.id===benchmarks[0].id?'':study.id,set:setting,variant:variant===rows.length-1?'':variant})
+    sync('results',{study:study.id===benchmarks[0].id?'':study.id,set:setting,base:baseline,variant:variant===rows.length-1?'':String(variant)})
   }
   function render(){
     $('#study').value=study.id
@@ -186,6 +194,15 @@ function resultsView(q) {
     const config=instrument ? select('setting',label,study.sets.map((s,i)=>[i,s.name])):''
     const doc=byId[study.entry]
     const extraSources=study.id==='recache'?out(study.source[1].split('#')[0]+'#S6.T4','Unseen tools · Table 4'):
+      ['multialloc','pmkvq','kvmix','ratequant','asymbits','asymmerge','allotrope'].includes(doc.id)?({
+        multialloc:link('results?study=multialloc&set='+setting+'&base=2','Use PM-KVQ as baseline →'),
+        pmkvq:link(study.id==='pmkvq'?'results?study=pmkvqspeed&base=1':'results?study=pmkvq&base=1',study.id==='pmkvq'?'See batch throughput →':'See math accuracy →'),
+        kvmix:link('results?study=kvmix&base=2','Compare with random placement →'),
+        ratequant:link('test/ratequant?engine=VeloxQuant-MLX','MLX adaptation →'),
+        asymbits:link('compare?a=asymbits&b=asymmerge&c=none','Separate the two AsymKV papers →'),
+        asymmerge:link('compare?a=asymbits&b=asymmerge&c=none','Separate the two AsymKV papers →'),
+        allotrope:link('test/allotrope?engine=vLLM','Check vLLM evidence →')
+      })[doc.id]:
       study.id==='kvboost'?doc.links.filter(([name])=>name==='Benchmark caveat').map(([name,url])=>out(url,name)).join(''):
       ['kvsquared','fas','quill','defect','spill'].includes(doc.id)?link('guides','M5 Pro question sets →'):
       ['tq','tqv'].includes(doc.id)?link('seeds','M5 Pro seed comparison →')+link('allocation','M5 Pro bit grid →'):
@@ -199,12 +216,16 @@ function resultsView(q) {
         <div id="deltas" aria-live="polite" aria-atomic="true"></div>
       </div>
       <div class="chartBody">
+        <div class="baselinePicker">
+          ${select('chartBaseline','Baseline',s.rows.map(([name],i)=>[i,name]))}
+          <button type="button" id="flipPair" aria-label="Swap the baseline and selected configuration"><span aria-hidden="true">⇄</span> Swap</button>
+        </div>
         <div class="chartGrid chartHead"><span>Configuration<small>Select a row</small></span>${metrics.map(metricHead).join('')}</div>
         ${s.rows.map(([name,...values],index)=>{
           const bars=values.map((v,i)=>track(+v,extent[i],columns[i].labels[index],columns[i].width)).join('')
           const text=values.map((v,i)=>metrics[i][0]+' '+reading(v,metrics[i][1])).join(', ')
-          return index===0 ? `<div class="chartGrid chartRow reference"><span class="method">${safe(name)}<small>Baseline</small></span>${bars}</div>`
-          : `<button class="chartGrid chartRow" type="button" data-variant="${index}" aria-controls="deltas" aria-label="Compare ${safe(name)} with ${safe(s.rows[0][0])}, ${safe(text)}"><span class="method">${safe(name)}</span>${bars}</button>`
+          return index===baseline ? `<div class="chartGrid chartRow reference"><span class="method">${safe(name)}<small>Baseline</small></span>${bars}</div>`
+          : `<button class="chartGrid chartRow" type="button" data-variant="${index}" aria-controls="deltas" aria-label="Compare ${safe(name)} with ${safe(s.rows[baseline][0])}, ${safe(text)}"><span class="method">${safe(name)}</span>${bars}</button>`
         }).join('')}
         <p class="scaleNote">Each scale starts at zero. ${study.right[1]==='cells'?'Each bar spans 36 possible wins.':study.right[1]==='%'?'The difference between two percentages is in percentage points (pp).':study.right[1]==='points'?'Scores change in points.':study.right[1]==='PPL'?'PPL is perplexity.':'Changes are relative to the baseline.'}</p>
       </div>
@@ -235,6 +256,15 @@ function resultsView(q) {
       $('#setting').value=String(setting)
       $('#setting').onchange=()=>changeSetting(Number(val('setting')))
     }
+    function setBaseline(index,control){
+      if(variant===index)variant=baseline
+      baseline=index
+      render()
+      $(control).focus({preventScroll:true})
+    }
+    $('#chartBaseline').value=String(baseline)
+    $('#chartBaseline').onchange=()=>setBaseline(Number(val('chartBaseline')),'#chartBaseline')
+    $('#flipPair').onclick=()=>setBaseline(variant,'#flipPair')
     all('[data-variant]').forEach(el=>el.onclick=()=>{variant=+el.dataset.variant;update()})
     update()
   }

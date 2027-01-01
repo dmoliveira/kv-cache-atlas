@@ -24,24 +24,24 @@ def check_data():
     entries = data["entries"]
     assert [e["n"] for e in entries] == list(range(1, len(entries) + 1))
     techniques = [e for e in entries if e["kind"] == "Technique"]
-    assert len(techniques) == 228 and len(entries) == 301
-    assert sum(bool(e["alt"]) for e in techniques) == 228
+    assert len(techniques) == 235 and len(entries) == 308
+    assert sum(bool(e["alt"]) for e in techniques) == 235
     assert sum(e["essential"] for e in entries) == 24
-    assert sum(bool(p[6]) for p in data["papers"]) == 266
+    assert sum(bool(p[6]) for p in data["papers"]) == 273
     assert len(data["papers"]) == 1187 and len(data["models"]) == 86
-    assert len({r[2] for r in load("github")}) == 750
-    assert len(load("engines")) == 485
+    assert len({r[2] for r in load("github")}) == 768
+    assert len(load("engines")) == 495
     assert len({e[0] for item in entries for e in item["engines"]}) == 60
-    assert len(load("source-models")) == 691
-    assert len({k for g in data["groups"].values() for k in g}) == 286
+    assert len(load("source-models")) == 716
+    assert len({k for g in data["groups"].values() for k in g}) == 293
     assert all(e["primary"] and data["models"][e["pick"]]["files"] for e in techniques)
     assert sum(e["status"] == "Paper only" for e in techniques) == 24
-    assert sum(not e["github"] for e in techniques) == 23
-    assert len(data["paths"]) == 219
+    assert sum(not e["github"] for e in techniques) == 25
+    assert len(data["paths"]) == 226
     matrix = load("matrix")
-    assert len(matrix) == 228
-    assert sum(cell != "Unknown" for r in matrix for cell in r[10:-7]) == 419
-    assert sum(bool(r[8]) for r in matrix) == 228
+    assert len(matrix) == 235
+    assert sum(cell != "Unknown" for r in matrix for cell in r[10:-7]) == 429
+    assert sum(bool(r[8]) for r in matrix) == 235
     assert all(
         r[6].startswith("https://huggingface.co/") and "/tree/" in r[6] for r in matrix
     )
@@ -50,14 +50,14 @@ def check_data():
             r[6].endswith(data["models"][e["pick"]]["rev"])
             for r, e in zip(matrix, techniques, strict=True)
         )
-        == 228
+        == 235
     )
     mapped = [
         (name, r) for paths in data["paths"].values() for name, r in paths.items()
     ]
-    assert len(mapped) == 419 and len({p for p, r in mapped}) == 49
+    assert len(mapped) == 429 and len({p for p, r in mapped}) == 49
     assert (
-        len(data["targets"]) == 227 and sum(map(len, data["targets"].values())) == 424
+        len(data["targets"]) == 234 and sum(map(len, data["targets"].values())) == 449
     )
     refs = [t for group in data["targets"].values() for t in group]
     assert len({t["files"] for t in refs}) == 115
@@ -88,12 +88,12 @@ def check_data():
             all(r["role"] == "Study family" for r in refs)
             for refs in data["targets"].values()
         )
-        == 140
+        == 141
     )
-    assert sum(r["status"] == "Reported experiment" for _, r in mapped) == 15
+    assert sum(r["status"] == "Reported experiment" for _, r in mapped) == 19
     assert data["paths"]["cardea"]["vLLM"]["status"] == "Reported experiment"
     assert data["paths"]["mla4"]["TensorRT-LLM"]["status"] == "Upstream"
-    assert sum(bool(e["altNote"]) for e in techniques) == 23
+    assert sum(bool(e["altNote"]) for e in techniques) == 30
     for row, e in zip(matrix, techniques, strict=True):
         assert row[8] == data["models"][e["alt"]]["files"]
         assert row[-1] == e["altNote"]
@@ -125,7 +125,7 @@ def check_data():
             any(r["status"] not in missing for r in paths.values())
             for paths in data["paths"].values()
         )
-        == 200
+        == 205
     )
     github_links = {r[2] for r in load("github")}
     for _, r in mapped:
@@ -134,8 +134,30 @@ def check_data():
                 assert link in github_links, link
     studies = {study["id"]: study for study in data["benchmarks"]}
     settings = [setting for study in studies.values() for setting in study["sets"]]
-    assert len(studies) == 58 and len(settings) == 145
-    assert sum(len(s["rows"]) for s in settings) == len(load("benchmarks")) == 648
+    assert len(studies) == 67 and len(settings) == 163
+    assert sum(len(s["rows"]) for s in settings) == len(load("benchmarks")) == 714
+    assert {e["id"] for e in entries if e["name"].startswith("AsymKV")} == {
+        "asymmerge",
+        "asymbits",
+    }
+    assert studies["asymbits"]["sets"][0]["rows"][-1][1:] == ["85.27", "65.50"]
+    assert studies["asymshort"]["sets"][0]["rows"][-1][1:] == ["38.77", "58.12"]
+    assert studies["asymmerge"]["sets"][0]["rows"][-1][1:] == ["39.39", "43.95"]
+    assert studies["kvmix"]["sets"][0]["rows"][2][1:] == ["11.97", "8.73"]
+    assert studies["ratequant"]["sets"][1]["rows"][1][1:] == ["9.88", "9.59"]
+    assert studies["pmkvqspeed"]["sets"][0]["rows"][-1][1:] == ["424.72", "269.51"]
+    assert studies["pmkvq"]["sets"][0]["rows"][2][1:] == ["40.21", "28.96"]
+    for config in studies["multialloc"]["sets"]:
+        assert len({v for _, v, _ in config["rows"][1:]}) == 1
+        assert len(config["rows"]) == 5
+    assert studies["allotrope"]["sets"][0]["rows"][2][1:] == ["1261", "56.9"]
+    assert data["paths"]["ratequant"]["VeloxQuant-MLX"]["status"] == "Adaptation"
+    assert (
+        data["paths"]["asymmerge"]["KVCache-Factory"]["status"]
+        == "External integration"
+    )
+    for project in ("vLLM", "SGLang"):
+        assert data["paths"]["allotrope"][project]["status"] == "Reported experiment"
     assert studies["defect"]["sets"][0]["rows"][2] == ["TurboQuant", "4.61", "68.19"]
     assert studies["spill"]["sets"][1]["rows"][0] == ["Window + search", "22.2", "33.3"]
     assert studies["quill"]["sets"][1]["rows"][1] == ["KeyDiff", "35.53", "37.56"]
@@ -263,7 +285,7 @@ def check_data():
     assert all(row[7] == "True" for row in data["cache"]) and all(
         row[8] == "True" for row in data["layers"]
     )
-    assert Counter(entry["route"] for entry in techniques)["MLX adaptation"] == 30
+    assert Counter(entry["route"] for entry in techniques)["MLX adaptation"] == 31
     assert next(e["route"] for e in techniques if e["id"] == "commvq") == "Port needed"
     print(
         "Research counts, paired benchmarks, configuration limits and synthetic results passed."

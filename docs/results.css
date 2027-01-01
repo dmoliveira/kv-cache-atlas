@@ -203,3 +203,18 @@ button.chartRow[aria-pressed=true] .method:before{background:var(--sea);box-shad
   .settingSummary h3{font-size:18px}
 }
 @media print{.copyResult{display:none}}
+
+/* The selected baseline stays within the current study and test setting. */
+.baselinePicker{display:flex;gap:12px;align-items:center;margin:0 13px 18px;flex-wrap:wrap}
+.baselinePicker .sel{display:flex;flex-direction:row;align-items:center;gap:12px;min-width:0;flex:1 1 170px;max-width:415px}
+.baselinePicker .sel span{font-size:14px;font-weight:750;color:var(--ink)}
+.baselinePicker select{flex:1;min-width:0;height:40px;font-size:14px;text-overflow:ellipsis}
+#flipPair{display:flex;align-items:center;gap:8px;background:white;border-radius:8px;border:1px solid #bbcfc9;padding:8px 13px;color:#085f50;font-weight:700;font-size:14px}
+#flipPair span{font-size:20px;line-height:1}
+#flipPair:hover{background:#e2f5ed}
+@media(max-width:540px){
+  .baselinePicker{margin:0 8px 12px;gap:8px;align-items:end}
+  .baselinePicker .sel{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;flex-basis:120px}
+  .baselinePicker select,#flipPair{height:40px;font-size:13px}
+  #flipPair{padding-inline:9px}
+}

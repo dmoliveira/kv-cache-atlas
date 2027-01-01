@@ -1,5 +1,25 @@
 # Release notes
 
+## v1.11.0 · 1 January 2027 UTC
+
+[📊 Choose a baseline](https://dmoliveira.github.io/kv-cache-atlas/#results?study=multialloc&base=2) · [🧩 Check engine evidence](https://dmoliveira.github.io/kv-cache-atlas/#test/ratequant?engine=VeloxQuant-MLX) · [📚 Compare the AsymKV papers](https://dmoliveira.github.io/kv-cache-atlas/#compare?a=asymbits&b=asymmerge&c=none)
+
+### Which method makes better use of the same space?
+
+Select any baseline in a published test, pick another row and use **Swap** to reverse the comparison. A shared link keeps the study, model and pair. The chart below the table compares settings that contain both methods.
+
+- **KVmix** scores 13.25% on GSM8K versus 11.97% for random placement at the same mean widths. WikiText-2 perplexity differs by just 0.02. [Change the baseline](https://dmoliveira.github.io/kv-cache-atlas/#results?study=kvmix&base=2) · [Table 3](https://arxiv.org/html/2506.08018v3#Sx4.T3)
+- **MultiAlloc** scores 46.35% versus PM-KVQ’s 44.95% on Llama 3 8B Instruct at a reported 423 MB. Compare all five models under each model’s budget. [Explore](https://dmoliveira.github.io/kv-cache-atlas/#results?study=multialloc&base=2) · [Table 1](https://arxiv.org/html/2610.18642v1#S5.T1)
+- **RateQuant** allocates by head in the [paper](https://arxiv.org/abs/2605.06675). The [VeloxQuant-MLX adaptation](https://github.com/rajveer43/VeloxQuant-MLX/blob/a4a1386f486b33d9aca3081bec89d59bab22042a/veloxquant_mlx/allocators/ratequant.py) uses layer-level activation norms. **Allotrope** has [reported experiments](https://dmoliveira.github.io/kv-cache-atlas/#test/allotrope?engine=vLLM) on vLLM and SGLang. Public adapters remain unverified.
+
+### Coverage
+
+Seven detailed entries, nine new comparisons, 18 settings and 66 configuration rows. The atlas now covers 235 techniques, 73 milestones, 429 technique–project assessments, 768 GitHub links and 449 model references. The 67 published comparisons contain 714 rows across 163 settings.
+
+These measurements come from the linked papers. The Apple Silicon experiments have their own results and raw observations.
+
+The attached ZIP includes the offline site, tables, test code and reports. Verify the archive with the attached SHA-256 file and open `docs/index.html`.
+
 ## v1.10.0 · 1 January 2027 UTC
 
 [🎲 Compare three seeds](https://dmoliveira.github.io/kv-cache-atlas/#seeds) · [🔎 Inspect 24 lookups](https://dmoliveira.github.io/kv-cache-atlas/#seeds?panel=lookups) · [📊 All tables](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.10.0/checks/transfer/SEEDS-RESULTS.md) · [🧪 Protocol](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.10.0/checks/transfer/SEEDS.md)
