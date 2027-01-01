@@ -189,3 +189,22 @@ button.liveRow:hover,button.liveRow[aria-pressed=true]{background:#effaf7;border
 }
 .livePorts{margin:16px 0;padding:14px;background:#f3f8f8;border-radius:10px}
 .livePorts summary{cursor:pointer;font-weight:750;color:#076756}
+#qaList .liveRow{border-top:1px solid var(--edge)}
+#qaGrid{margin-top:14px}
+#qaGrid>div{display:grid;grid-template-columns:7.5em repeat(6,minmax(0,1fr));gap:5px;align-items:center;margin-bottom:6px;font-size:14px}
+#qaGrid button{background:#edf1f5;color:#445667;border:none;padding:11px 0;font-weight:700;border-radius:7px;font-variant-numeric:tabular-nums}
+#qaGrid .gain{background:#d6f5ea;color:#065846}
+#qaGrid .loss{background:#ffe3d6;color:#873414}
+#qaGrid button:hover,#qaGrid [aria-pressed=true]{outline:2px solid #56389a;outline-offset:1px}
+#qaDetail{scroll-margin-top:85px;overflow-wrap:anywhere;font-size:15px}
+#qaDetail h3{margin-top:10px}
+#qaDetail article{background:white;margin-top:10px;border:1px solid var(--edge);border-radius:12px;padding:13px}
+#qaDetail p{margin:6px 0;white-space:pre-wrap}
+#qaDetail small{color:var(--soft)}
+@media(max-width:540px){
+#qaGrid>div{grid-template-columns:repeat(6,minmax(0,1fr));font-size:12px}
+#qaGrid b{grid-column:1/-1}
+#qaGrid button{font-size:12px}
+}
+#qaSensitivity{border-left:3px solid #087765;padding:8px 12px;background:#f1f8f6;font-size:14px;line-height:1.5}
+#qaDetail aside{margin-top:15px;color:#423675;padding:13px;background:#eeebf8;border-radius:10px;font-size:14px}

@@ -22,7 +22,7 @@ function depthResults(q){
   const label=m=>modes[m].name+' · '+modes[m].size+' B'
   const switcher=(key,title,choices)=>`<div><span>${title}</span><div class="taskSwitch" role="group" aria-label="${title}">
     ${choices.map(([v,t])=>`<button type="button" data-${key}="${v}">${t}</button>`).join('')}</div></div>`
-  const repo='https://github.com/dmoliveira/kv-cache-atlas/blob/v1.16.0/checks/reuse/'
+  const repo='https://github.com/dmoliveira/kv-cache-atlas/blob/v1.17.0/checks/reuse/'
   main.innerHTML=`<div class="wrap page resultsPage reusePage">
     ${resultHeader('reuse','Move four-bit keys across the model, then test the same layout on three new documents.','depth','CSV · '+count(rows.length)+' answers')}
     ${reuseTabs('depth')}

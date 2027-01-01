@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://dmoliveira.github.io/kv-cache-atlas/"><img alt="Explore the atlas on GitHub Pages" src="docs/assets/badge-pages.svg"></a>
-  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.16.0"><img alt="Release v1.16.0" src="docs/assets/badge-release.svg"></a>
+  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.17.0"><img alt="Release v1.17.0" src="docs/assets/badge-release.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#timeline?kind=Technique"><img alt="235 techniques" src="docs/assets/badge-techniques.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#engines"><img alt="429 reviewed technique and project pairs" src="docs/assets/badge-matrix.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#papers"><img alt="1,192 indexed papers" src="docs/assets/badge-papers.svg"></a>
@@ -40,6 +40,7 @@ A language model saves keys and values from earlier tokens so it can continue a 
 
 | Question | Explore |
 | --- | --- |
+| Does compression change document answers? | [Compare 108 answers](https://dmoliveira.github.io/kv-cache-atlas/#qa) · [Protocol and engine compatibility](checks/reuse/QA.md) |
 | Does stopping after the first number save time? | [324 fresh generations and 162 paired timings](https://dmoliveira.github.io/kv-cache-atlas/#live) |
 | Can I move bits across layers at the same size? | [Six layouts and four controls](https://dmoliveira.github.io/kv-cache-atlas/#depth) · [Require the model to finish](https://dmoliveira.github.io/kv-cache-atlas/#depth?grade=finished) · [Audit the results](checks/reuse/DEPTH-RESULTS.md) |
 | Does mixed precision help at a fixed budget? | [Compare MultiAlloc with PM-KVQ](https://dmoliveira.github.io/kv-cache-atlas/#results?study=multialloc&base=2) · [Compare KVmix with random placement](https://dmoliveira.github.io/kv-cache-atlas/#results?study=kvmix&base=2) |
@@ -62,6 +63,21 @@ A language model saves keys and values from earlier tokens so it can continue a 
 | What did researchers evaluate? | [94 source model groups](https://dmoliveira.github.io/kv-cache-atlas/#sources) · [1,192 paper records](https://dmoliveira.github.io/kv-cache-atlas/#papers) |
 | What could fit on a 64 GiB Mac? | [86 checkpoint records](https://dmoliveira.github.io/kv-cache-atlas/#models?ctx=16&budget=40) · [MLX adaptations](https://dmoliveira.github.io/kv-cache-atlas/#timeline?kind=Technique&route=MLX+adaptation) |
 | What should I measure next? | [Per-technique test plans](https://dmoliveira.github.io/kv-cache-atlas/#test) · [Missing evidence](https://dmoliveira.github.io/kv-cache-atlas/#gaps) · [Synthetic checks](checks/README.md) |
+
+## 📖 Does a smaller cache change document answers?
+
+On a 64 GiB M5 Pro we asked **18 LongBench questions** with two Qwen3-VL Instruct checkpoints. Each layout read the same full documents. The split TurboQuant layout used 18% of BF16 prefix storage. Its 8B mean rounded to the same score as BF16 even though 11 answers changed. On 4B it lost 11.39 F1 points.
+
+| Mean word F1 out of 100 | BF16 | Uniform K4/V2 | Split K4→K3/V2 |
+| --- | ---: | ---: | ---: |
+| 4B | 46.23 | 42.95 | 34.84 |
+| 8B | 41.98 | 40.10 | 41.98 |
+
+[![Question-level score changes and the three answers to a birthplace question](research/qa.png)](https://dmoliveira.github.io/kv-cache-atlas/#qa)
+
+Try [removing one question](https://dmoliveira.github.io/kv-cache-atlas/#qa?model=vl4&mode=tq42&case=12) or [inspect a hyphen that cost an exact match](https://dmoliveira.github.io/kv-cache-atlas/#qa?model=vl8&case=8). This is a small text-only pilot with a 32-token output limit. Storage percentages apply only to the prefix cache.
+
+[Results and reproduction](checks/reuse/QA.md) · [108 answers as CSV](docs/data/qa.csv) · [Which engines can run it?](checks/reuse/QA.md#engine-compatibility)
 
 ## ⏱️ What happens if we stop after the number?
 
@@ -472,6 +488,6 @@ python3 tests/verify.py
 
 ## 📦 Releases and credits
 
-[Release notes](CHANGELOG.md) · [Download v1.16.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.16.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
+[Release notes](CHANGELOG.md) · [Download v1.17.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.17.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
 
 Thanks to the researchers and maintainers whose work is linked throughout the atlas. [Third-party notices](NOTICES.md) document the bundled fonts and external research materials.

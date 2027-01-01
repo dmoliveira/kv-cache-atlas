@@ -2,6 +2,8 @@
 
 [Interactive M5 Pro results](https://dmoliveira.github.io/kv-cache-atlas/#mac) · [All 30 comparisons](RESULTS.md) · [360 rows of CSV](../docs/data/mac.csv) · [Raw JSONL](runs/) · [File manifest](manifest.json)
 
+For **document questions**, see [the LongBench pilot](reuse/QA.md), [108 answers](../docs/data/qa.csv) and [per-question changes](https://dmoliveira.github.io/kv-cache-atlas/#qa).
+
 For **live stopping after a seven-digit answer**, see the [paired protocol](reuse/LIVE.md), [162 pairs](../docs/data/live.csv) and [interactive results](https://dmoliveira.github.io/kv-cache-atlas/#live).
 
 For **the same facts at different positions**, see the [rotation protocol](reuse/MOVE.md), [162 answers](../docs/data/move.csv) and [interactive results](https://dmoliveira.github.io/kv-cache-atlas/#move).

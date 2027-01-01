@@ -11,7 +11,7 @@ function moveResults(q){
   const row=(m,k,t,size=model)=>cells.get([size,m,k,t].join('/'))
   let fact=validIndex(facts,q.get('fact'),2)
   let mode=modes.includes(q.get('mode'))?q.get('mode'):'first-92'
-  const repo='https://github.com/dmoliveira/kv-cache-atlas/blob/v1.16.0/checks/reuse/'
+  const repo='https://github.com/dmoliveira/kv-cache-atlas/blob/v1.17.0/checks/reuse/'
   const mark=r=>r.finished_hit?['done','✓','Correct and finished']:r.numeric_score?['cut','…','Correct at limit']:['wrong','×','Miss']
   const symbol=r=>`<span class="mvMark ${mark(r)[0]}" title="${mark(r)[2]}" aria-label="${mark(r)[2]}">${mark(r)[1]}</span>`
   main.innerHTML=`<div class="wrap page resultsPage reusePage">

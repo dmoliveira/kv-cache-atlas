@@ -23,6 +23,7 @@ from guide_data import guide_csv, guide_report
 from live_data import live_csv, live_data
 from long_data import markdown, sweep_data, tables
 from move_data import move_csv, move_data
+from qa_data import qa_data
 from reuse_data import reuse_csv, reuse_data, reuse_report
 from seed_data import seed_csv, seed_data, seed_pairs_csv, seed_report
 from transfer_data import observations, task_data, task_report
@@ -301,6 +302,7 @@ def build():
         "seeds": seeds,
         "depth": depth,
         "move": move,
+        "qa": qa_data(depth),
         "live": live_data(move),
         "cache": load("cache-checks"),
         "layers": load("layer-checks"),
@@ -404,6 +406,7 @@ if __name__ == "__main__":
             ROOT / "checks/visibility/RESULTS.md",
             visibility_report(data["visibility"], data["transfer"]),
         ),
+        (DATA / "qa.csv", move_csv(data["qa"])),
         (DATA / "live.csv", live_csv(data["live"])),
         (DATA / "move.csv", move_csv(data["move"])),
         (DATA / "depth.csv", depth_csv(data["depth"])),

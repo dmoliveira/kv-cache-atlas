@@ -1,5 +1,19 @@
 # Release notes
 
+## v1.17.0 · 1 January 2027 UTC
+
+### 📖 Document questions on a 64 GiB Mac
+
+[Explore 108 answers](https://dmoliveira.github.io/kv-cache-atlas/#qa) · [Download CSV](https://dmoliveira.github.io/kv-cache-atlas/data/qa.csv) · [Protocol and engine evidence](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.17.0/checks/reuse/QA.md)
+
+The split TurboQuant cache used 18% of BF16 prefix storage. On Qwen3-VL 8B, both layouts rounded to 41.98 mean word F1 despite 11 changed answers. On 4B, split scored 34.84 against 46.23 for BF16.
+
+- Inspect the reference and three responses for every question in a text-only LongBench v1 sample.
+- Switch models and see how leaving one question out changes the mean difference.
+- Check raw tokens, matched efficiency exports, tokenizer audits and engine compatibility.
+
+The first six examples per dataset and a 32-token answer cap limit generalization. Cache size excludes model weights and temporary allocations. The offline ZIP includes the atlas and measured answers. Download source documents and weights separately.
+
 ## v1.16.0 · 1 January 2027 UTC
 
 [🔬 Inspect live stops](https://dmoliveira.github.io/kv-cache-atlas/#live) · [📥 Download 162 pairs](https://dmoliveira.github.io/kv-cache-atlas/data/live.csv) · [Protocol and engine notes](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.16.0/checks/reuse/LIVE.md)

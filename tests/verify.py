@@ -262,6 +262,7 @@ def check_data():
     check_seeds(data)
     check_depth(data["depth"])
     check_move(data["move"])
+    check_qa(data)
     check_live(data)
     check_replay(data)
     mac = data["mac"]
@@ -327,6 +328,36 @@ def check_replay(data):
     assert sum(not r["tokens"] for r in depth) == 82
     assert sum(r["field_value"] is not None for r in depth) == 1019
     assert sum(r["field_correct"] for r in depth) == 810
+
+
+def check_qa(data):
+    import csv
+    import json
+
+    from document_qa import grade
+    from qa_data import qa_pairs
+
+    assert grade("A new, NEW plan!", ["no", "the new plan"]) == (0.8, 0)
+    assert grade("Green, blue.", ["blue green"]) == (1, 0)
+    assert grade("THE apple!", ["fruit", "an apple"]) == (1, 1)
+    assert grade("", [""]) == (0, 0)
+    rows = data["qa"]
+    assert len(rows) == 108
+    with (ROOT / "docs/data/qa.csv").open(newline="") as f:
+        for record, r in zip(csv.DictReader(f), rows, strict=True):
+            assert json.loads(record["response"]) == r["response"]
+            assert json.loads(record["target"]) == r["target"]
+            assert grade(r["response"], r["target"]) == (
+                float(record["score"]),
+                int(record["exact"]),
+            )
+    groups = list(qa_pairs(rows))
+    assert len(groups) == 24
+    for meta, sides in groups:
+        assert len(sides["baseline"]) == (18 if meta["panel"] == "all" else 6)
+        for a, b in zip(sides["baseline"], sides["candidate"], strict=True):
+            assert a["task_id"] == b["task_id"]
+            assert a["turns"] == b["turns"] == 1
 
 
 def check_live(data):

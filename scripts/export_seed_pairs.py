@@ -8,6 +8,7 @@ from build import build
 from depth_data import depth_pairs
 from live_data import live_pairs
 from move_data import move_pairs
+from qa_data import qa_pairs
 from seed_data import pair_runs
 
 
@@ -24,9 +25,14 @@ def main():
     group.add_argument(
         "--live", action="store_true", help="export natural and live numeric stop pairs"
     )
+    group.add_argument(
+        "--qa", action="store_true", help="compare document answers by exact match"
+    )
     args = p.parse_args()
     key = (
-        "live"
+        "qa"
+        if args.qa
+        else "live"
         if args.live
         else "move"
         if args.move
@@ -36,6 +42,7 @@ def main():
     )
     data = build()[key]
     pairs = {
+        "qa": qa_pairs,
         "live": live_pairs,
         "move": move_pairs,
         "depth": depth_pairs,
