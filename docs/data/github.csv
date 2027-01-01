@@ -8,6 +8,7 @@ Adam-Mazur/Lazy-Llama,File,https://github.com/Adam-Mazur/Lazy-Llama/blob/a7bdd40
 adamzweiger/compaction,Repository,https://github.com/adamzweiger/compaction,,GitHub,Attention Matching,2026-02-18,matching,,https://arxiv.org/abs/2602.16284,2026-12-31
 adamzweiger/compaction,File,https://github.com/adamzweiger/compaction/blob/2020f6d37940fe013e7e7f1ebf409e5d107c5670/examples/qa_demo.py,,Code,Attention Matching,2026-02-18,matching,PyTorch,https://arxiv.org/abs/2602.16284,2027-01-01
 adamzweiger/compaction,File,https://github.com/adamzweiger/compaction/blob/2020f6d37940fe013e7e7f1ebf409e5d107c5670/README.md,,Project details,Attention Matching,2026-02-18,matching,PyTorch,https://arxiv.org/abs/2602.16284,2027-01-01
+adobe-research/NoLiMa,Repository,https://github.com/adobe-research/NoLiMa,Test retrieval with minimal wording overlap between question and evidence.,Evaluation code,NoLiMa,,,,https://arxiv.org/abs/2502.05167,2027-01-01
 agrawal-nikita/Benchmarking-KV-Cache-Optimizations-across-Task-Quality-and-System-Performance,Repository,https://github.com/agrawal-nikita/Benchmarking-KV-Cache-Optimizations-across-Task-Quality-and-System-Performance,,GitHub,Quality and speed by workload,2026-05-03,workload,,https://arxiv.org/abs/2607.05399,2026-12-31
 ai-dynamo/dynamo,Pull request,https://github.com/ai-dynamo/dynamo/pull/1021,See dated entry for status. The link alone does not establish a merge.,Backport,Dynamo KV Block Manager · KVBM,2025-05-09,kvbm,,https://github.com/ai-dynamo/dynamo/pull/965,2026-12-31
 ai-dynamo/dynamo,Pull request,https://github.com/ai-dynamo/dynamo/pull/14695,See dated entry for status. The link alone does not establish a merge.,vLLM example,Dynamo KV Cache Runner · KVCR and HiCache,2026-10-28,kvcr,,https://github.com/ai-dynamo/dynamo/pull/16117,2026-12-31
@@ -41,6 +42,7 @@ Avarok-Cybersecurity/atlas,Repository,https://github.com/Avarok-Cybersecurity/at
 Avarok-Cybersecurity/atlas,File,https://github.com/Avarok-Cybersecurity/atlas/blob/main/crates/spark-runtime/src/kv_cache.rs,,Atlas data types,TurboQuant,2025-04-28,tq,TurboQuant | Atlas,https://arxiv.org/abs/2504.19874,2026-12-31
 bifurcated-attn-icml-2024/gpt-fast-parallel-sampling,Repository,https://github.com/bifurcated-attn-icml-2024/gpt-fast-parallel-sampling,,GitHub,Bifurcated Attention,2024-03-13,bifurcate,gpt-fast,https://arxiv.org/abs/2403.08845,2026-12-31
 Blaizzy/mlx-vlm,File,https://github.com/Blaizzy/mlx-vlm/blob/d2fb697a2ff008f7db83daf6f8dacbba8babcf42/mlx_vlm/turboquant.py,,Engine evidence,TurboQuant,2025-04-28,tq,MLX-VLM,https://arxiv.org/abs/2504.19874,2027-01-01
+booydar/babilong,Repository,https://github.com/booydar/babilong,Combine multiple facts embedded in long passages.,Evaluation code,BABILong,,,,https://arxiv.org/abs/2406.10149,2027-01-01
 brinenick511/XQuant,Repository,https://github.com/brinenick511/XQuant,,GitHub,XQuant · cross-layer low-bit KV,2025-10-13,xlow,,https://arxiv.org/abs/2510.11236,2026-12-31
 bytedance/ShadowKV,Repository,https://github.com/bytedance/ShadowKV,,GitHub,ShadowKV,2024-10-28,shadow,,https://arxiv.org/abs/2410.21465,2026-12-31
 bytedance/ShadowKV,File,https://github.com/bytedance/ShadowKV/blob/e51904cdeab7d4d34013370f09f2cf5fcd655e15/models/kv_cache.py,,Code,ShadowKV,2024-10-28,shadow,PyTorch,https://arxiv.org/abs/2410.21465,2027-01-01
@@ -251,6 +253,7 @@ mynotwo/kvbytepack,Repository,https://github.com/mynotwo/kvbytepack,,GitHub,KVBy
 mynotwo/kvbytepack,File,https://github.com/mynotwo/kvbytepack/blob/19cb6f8772f07abd900990e7de421d0df6cc0c18/kvbytepack/codec.py,,Code,KVBytePack · KVZ1,2026-12-08,bytepack,KVBytePack,https://arxiv.org/abs/2612.14019,2027-01-01
 mynotwo/kvbytepack,File,https://github.com/mynotwo/kvbytepack/blob/19cb6f8772f07abd900990e7de421d0df6cc0c18/README.md,,Project details,KVBytePack · KVZ1,2026-12-08,bytepack,KVBytePack,https://arxiv.org/abs/2612.14019,2027-01-01
 NathanGodey/qfilters,Repository,https://github.com/NathanGodey/qfilters,,GitHub,Q-Filters,2025-03-04,qfilter,,https://arxiv.org/abs/2503.02812,2026-12-31
+nelson-liu/lost-in-the-middle,Repository,https://github.com/nelson-liu/lost-in-the-middle,Move evidence across positions in retrieval and multi-document QA.,Evaluation code,Lost in the Middle,,,,https://arxiv.org/abs/2307.03172,2027-01-01
 ntuliuteam/SlimKV,Repository,https://github.com/ntuliuteam/SlimKV,,Author repository,SlimKV,2026-10-02,slim,,https://arxiv.org/abs/2610.02953,2027-01-01
 NVIDIA/kvpress,Repository,https://github.com/NVIDIA/kvpress,,KVpress | Library,Dynamic Memory Sparsification · DMS | KVzap | RestoreKV | Finch · prompt-guided chunks | Query visibility audit,2025-06-05,dms | zap | restore | finch | visibility,,https://arxiv.org/abs/2506.05345 | https://arxiv.org/abs/2601.07891 | https://arxiv.org/abs/2608.01247,2026-12-31
 NVIDIA/kvpress,File,https://github.com/NVIDIA/kvpress/blob/0c911702741198df6f5120efe9b4302b6969d849/kvpress/presses/adakv_press.py,,Engine evidence,Ada-KV,2024-07-16,adakv,KVpress | Transformers,https://arxiv.org/abs/2407.11550,2027-01-01
@@ -322,6 +325,7 @@ NVIDIA/TensorRT-LLM,Pull request,https://github.com/NVIDIA/TensorRT-LLM/pull/226
 NVlabs/RocketKV,Repository,https://github.com/NVlabs/RocketKV,,GitHub,RocketKV,2025-02-19,rocket,,https://arxiv.org/abs/2502.14051,2026-12-31
 October2001/Awesome-KV-Cache-Compression,Repository,https://github.com/October2001/Awesome-KV-Cache-Compression,,October2001,Bibliography discovery,,,,,2026-12-31
 ollama/ollama,File,https://github.com/ollama/ollama/blob/main/docs/faq.mdx,,Ollama,Block-quantized KV · llama.cpp,2023-12-06,llama,,https://github.com/ggml-org/llama.cpp/pull/4312,2026-12-31
+open-compass/opencompass,Documentation,https://github.com/open-compass/opencompass/blob/main/opencompass/configs/datasets/needlebench_v2/readme.md,"Vary depth, information density and the number of facts. OpenCompass v2 guide.",Evaluation guide,NeedleBench,,,,https://arxiv.org/abs/2407.11963,2027-01-01
 OpenBitSys/BitDecoding,Repository,https://github.com/OpenBitSys/BitDecoding,,GitHub,BitDecoding,2025-03-24,bitdecode,,https://arxiv.org/abs/2503.18773,2026-12-31
 OpenBitSys/BitDecoding-FP4,Repository,https://github.com/OpenBitSys/BitDecoding-FP4,,GitHub,BitDecoding-FP4,2026-11-06,bitfp,vLLM,https://arxiv.org/abs/2611.09825,2026-12-31
 OpenBitSys/BitDecoding,File,https://github.com/OpenBitSys/BitDecoding/blob/f2caa89f13cf608e96b5d645818dc991b3bc0a6b/bit_decode/bit_decode_interface.py,,Code,BitDecoding,2025-03-24,bitdecode,PyTorch,https://arxiv.org/abs/2503.18773,2027-01-01
@@ -330,6 +334,7 @@ openvinotoolkit/openvino.genai,File,https://github.com/openvinotoolkit/openvino.
 openvinotoolkit/openvino.genai,Pull request,https://github.com/openvinotoolkit/openvino.genai/pull/2523,See dated entry for status. The link alone does not establish a merge.,GitHub,KVCrush,2025-02-24,crush,,https://arxiv.org/abs/2503.00022,2026-12-31
 PaddlePaddle/Research,Directory,https://github.com/PaddlePaddle/Research/tree/master/NLP/ACL2024-NACL,,GitHub,NACL,2024-08-07,nacl,,https://arxiv.org/abs/2408.03675,2026-12-31
 PanZaifeng/KVFlow,Repository,https://github.com/PanZaifeng/KVFlow,,GitHub,KVFlow,2025-07-10,kvflow,,https://arxiv.org/abs/2507.07400,2026-12-31
+princeton-nlp/HELMET,Repository,https://github.com/princeton-nlp/HELMET,Compare retrieval with downstream tasks across context lengths.,Evaluation code,HELMET,,,,https://arxiv.org/abs/2410.02694,2027-01-01
 pzs19/TokenSelect,Repository,https://github.com/pzs19/TokenSelect,,GitHub,TokenSelect,2024-11-05,tokenselect,SGLang | FlashInfer,https://arxiv.org/abs/2411.02886,2026-12-31
 rahulk98/flashjolt,Repository,https://github.com/rahulk98/flashjolt,,FlashJoLT,JoLT,2026-07-14,jolt,,https://arxiv.org/abs/2607.12550,2027-01-01
 rahulk98/flashjolt,File,https://github.com/rahulk98/flashjolt/blob/53b706d47812ceaacbed238248646c8d47f4969d/README.md,,Engine evidence,JoLT,2026-07-14,jolt,Transformers,https://arxiv.org/abs/2607.12550,2027-01-01

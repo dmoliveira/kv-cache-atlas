@@ -15,7 +15,7 @@ from panels import first_number, numeric_answer
 from measure_seeds import sign_digest
 
 
-def trial(model, tok, key, case, warm=False):
+def trial(model, tok, key, case, warm=False, *, prompts=None, policies=None):
     i = case["index"]
     prefix = tok.encode(case["prefix"], add_special_tokens=False).ids
     n = len(prefix)
@@ -23,9 +23,11 @@ def trial(model, tok, key, case, warm=False):
     assert len(layers) == LAYERS and all(c.keys.dtype == mx.bfloat16 for c in layers)
     qs = [
         (label, target, tok.encode(text, add_special_tokens=False).ids)
-        for label, target, text in requests(case)
+        for label, target, text in (requests(case) if prompts is None else prompts)
     ]
     modes = ["full", "tq2", "tq32", "tq42", "even-84", "odd-92"] if warm else order(i)
+    if policies is not None:
+        modes = policies
     for pos, mode in enumerate(modes):
         keys = SCHEDULES[mode]
         names = {16: "full", 2: "tq2", 3: "tq32", 4: "tq42"}
@@ -46,7 +48,8 @@ def trial(model, tok, key, case, warm=False):
                 hashes = {sign_digest(getattr(c, bank)) for c in shared}
                 assert len(hashes) == 1
                 signs.append(hashes.pop())
-        for j in [0] if warm else questions(i, pos):
+        indices = questions(i, pos) if prompts is None else range(len(qs))
+        for j in [0] if warm else indices:
             name, target, question = qs[j]
             cache = [copy(c) for c in shared]
             for c in cache:

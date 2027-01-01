@@ -1,5 +1,27 @@
 # Release notes
 
+## v1.14.0 · 1 January 2027 UTC
+
+[🔬 Move one fact](https://dmoliveira.github.io/kv-cache-atlas/#move?mode=first-92&fact=2) · [📚 Search papers with GitHub links](https://dmoliveira.github.io/kv-cache-atlas/#papers?withCode=1) · [📥 Download the 81 answers](https://dmoliveira.github.io/kv-cache-atlas/data/move.csv)
+
+### Does moving a fact change the answer?
+
+**All 81 responses gave the correct first number.** We asked Qwen3-VL 8B the same nine questions with the evidence near 15%, 50% and 85% of the prefix. These counts show correct answers that stopped before the 32-token limit.
+
+| Cache per KV head and position | First | Middle | Last | Total finished | Output tokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| BF16 · 512 B | 9/9 | 9/9 | 9/9 | 27/27 | 274 |
+| Uniform four-bit keys · 100 B | 7/9 | 4/9 | 5/9 | 16/27 | 512 |
+| Four-bit then three-bit keys · 92 B | 6/9 | 2/9 | 2/9 | 10/27 | 644 |
+
+The split layout saved 8% of the stored cache compared with uniform four-bit keys. It generated 132 more tokens. Four questions finished only when the fact appeared early. [Inspect one response](https://dmoliveira.github.io/kv-cache-atlas/#move?mode=first-92&fact=2) to see the model continue explaining after giving the correct number.
+
+Both compressed caches use two-bit values and TurboQuant seed 0. All 27 repeated controls matched. The other 54 trials used 18 edited prompts across three caches. This is a small text-only retrieval experiment on three documents with 4-bit weights on a 64 GiB M5 Pro. [Read the protocol and limitations](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.14.0/checks/reuse/MOVE.md).
+
+### Research index
+
+Search by repository or filter to **231 papers with 444 distinct GitHub links**. Evidence includes code, engineering discussions and documentation. Five added evaluation studies bring the bibliography to 1,192 papers. [Browse the additions in chronological order](https://dmoliveira.github.io/kv-cache-atlas/#papers?selection=Position+study&old=1).
+
 ## v1.13.0 · 1 January 2027 UTC
 
 [Explore the 8B answers](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl8&budget=92&grade=finished&doc=1&asked=0) · [Download the CSV](https://dmoliveira.github.io/kv-cache-atlas/data/depth.csv)

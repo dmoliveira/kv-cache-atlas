@@ -21,6 +21,7 @@ from bench_data import measurements, replay_csv, summary
 from depth_data import depth_csv, depth_data, depth_report, web_data
 from guide_data import guide_csv, guide_report
 from long_data import markdown, sweep_data, tables
+from move_data import move_csv, move_data
 from reuse_data import reuse_csv, reuse_data, reuse_report
 from seed_data import seed_csv, seed_data, seed_pairs_csv, seed_report
 from transfer_data import observations, task_data, task_report
@@ -269,6 +270,7 @@ def build():
                 by_title.get(p[11], ""),
                 p[18],
                 p[19],
+                [safe_url(url) for url in p[20].split(" | ") if url],
             ]
         )
     assert len({p[1] for p in papers}) == len(papers)
@@ -277,6 +279,7 @@ def build():
     reuse = reuse_data(probes, transfer)
     allocation = allocation_data(reuse)
     seeds = seed_data(transfer, allocation)
+    depth = depth_data(allocation, seeds)
     return {
         "updated": max(t[21] for t in timeline),
         "entries": entries,
@@ -294,7 +297,8 @@ def build():
         "reuse": reuse,
         "allocation": allocation,
         "seeds": seeds,
-        "depth": depth_data(allocation, seeds),
+        "depth": depth,
+        "move": move_data(depth),
         "cache": load("cache-checks"),
         "layers": load("layer-checks"),
     }
@@ -397,6 +401,7 @@ if __name__ == "__main__":
             ROOT / "checks/visibility/RESULTS.md",
             visibility_report(data["visibility"], data["transfer"]),
         ),
+        (DATA / "move.csv", move_csv(data["move"])),
         (DATA / "depth.csv", depth_csv(data["depth"])),
         (DATA / "depth-pairs.csv", depth_csv(data["depth"], pairs=True)),
         (ROOT / "checks/reuse/DEPTH-RESULTS.md", depth_report(data["depth"])),

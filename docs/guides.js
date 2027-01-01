@@ -6,6 +6,7 @@ function reuseTabs(active) {
     <a href="#guides" ${active==='guides'?'aria-current="page"':''}>Question sets</a>
     <a href="#allocation" ${active==='allocation'?'aria-current="page"':''}>Bits &amp; positions</a>
     <a href="#depth" ${active==='depth'?'aria-current="page"':''}>Layer placement</a>
+    <a href="#move" ${active==='move'?'aria-current="page"':''}>Move facts</a>
   </nav>`
 }
 

@@ -323,3 +323,7 @@ tr:hover{background:#f5faf8}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{header,footer,.actions,.filters,.bar,#menu,.pills,.pager{display:none}.wrap{width:100%}body{background:white}.layout,.labLayout{display:block}.chapter,.card,.entry{break-inside:avoid}.page{padding:12px}.labResult,.hero{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+.paperCode{font-size:14px;margin-top:10px;overflow-wrap:anywhere;min-width:0}
+.paperCode summary{cursor:pointer;font-weight:700;color:#086b5b}
+.paperCode .links{display:grid;gap:6px;margin-top:8px}
+.paper>div{min-width:0}

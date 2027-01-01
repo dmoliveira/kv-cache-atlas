@@ -127,3 +127,23 @@
 #depthThirds button>i:last-child i{background:#087765}
 #depthGrid .inThird{position:relative}
 #depthGrid .inThird:after{content:"";position:absolute;bottom:1px;width:4px;height:4px;border-radius:50%;background:currentColor;left:calc(50% - 2px)}
+
+.mvBoard h3{margin:0 0 10px;font-size:19px}
+.mvSummary{display:grid;grid-template-columns:2.6fr repeat(3,1fr);gap:6px;align-items:center;text-align:center;width:100%;padding:8px 6px;font-size:14px;line-height:1.4}
+.mvSummary>:first-child{text-align:left;overflow-wrap:anywhere}
+.mvHead{font-size:12px;color:var(--soft);font-weight:700}
+button.mvSummary{background:white;border:1px solid var(--edge);border-radius:9px;margin-bottom:4px;color:var(--ink)}
+button.mvSummary:hover,button.mvSummary[aria-pressed=true]{background:#effaf7;border-color:#087765}
+.mvSummary i{display:block;height:5px;margin-top:4px;border-radius:6px;background:linear-gradient(90deg,#087765 var(--pct),#dce4ec var(--pct))}
+.mvMark{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:7px;font-size:16px;font-weight:750;justify-self:center}
+.mvMark.done{background:#cceee6;color:#035542}
+.mvMark.cut{background:#ffebc7;color:#84430c}
+.mvMark.wrong{background:#fce1dc;color:#842f1f}
+#mvScore{margin:12px 0}
+#mvDetail{overflow-wrap:anywhere}
+#mvDetail article{border:1px solid var(--edge);background:white;border-radius:12px;margin:10px 0;padding:14px}
+#mvDetail small{color:var(--soft);font-size:13px}
+#mvDetail code{display:block;white-space:pre-wrap;font:14px/1.5 var(--mono);margin:10px 0}
+.mvTrack{position:relative;margin:13px 0 6px;height:7px;background:linear-gradient(90deg,#dce4ec 33%,transparent 33% 34%,#dce4ec 34% 66%,transparent 66% 67%,#dce4ec 67%);border-radius:6px}
+.mvTrack:after{content:"";position:absolute;left:var(--pct);top:50%;transform:translate(-50%,-50%);width:11px;height:11px;border-radius:50%;background:#6947ac;box-shadow:0 0 0 2px white}
+@media(max-width:580px){.mvSummary{font-size:12px;gap:3px;padding:7px 4px}.mvBoard .depthDetail{scroll-margin-top:85px}}

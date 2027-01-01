@@ -41,7 +41,7 @@ const fold = (label,text) => `<details class="fold"><summary>${label}</summary><
 const number = n => String(n).padStart(3,'0')
 const noMatch = '<div class="empty">No matches. Clear a filter or try a shorter search.</div>'
 const reset = '<button class="button" id="reset">Reset</button>'
-const stats = (hits,unit) => `<output aria-live="polite"><b>${count(hits)}</b> ${hits===1&&unit==='techniques'?'technique':unit}</output>`
+const stats = (hits,unit) => `<output aria-live="polite"><b>${count(hits)}</b> ${hits===1?unit.replace(/ies$/,'y').replace(/s$/,''):unit}</output>`
 const toggle = (id,text) => `<label class="toggle"><input type="checkbox" id="${id}">${text}</label>`
 const methodNames = ['tq','last','bits']
 const listText = new Map(entries.map(e=>[e.id,norm([e.name,e.who,e.how,e.engine,e.arxiv,e.id,e.family,e.seen,e.tool,e.test,e.engines.flat().join(' '),e.links.map(p=>p[1]).join(' ')].join(' '))]))
@@ -160,16 +160,27 @@ function engineView(){
   $('#search').oninput=draw;draw()
 }
 function paperView(q){
-  main.innerHTML=`<div class="wrap page">${title('04 / Bibliography','Research papers','Search 1,187 records, including 273 with a detailed timeline entry. The broader index also includes title matches and reading-list leads. Inclusion is not an evaluation of quality.')}
-  <div class="filters panel"><div class="fields short">${search('Title, researcher or identifier')}${select('year','Year',sorted(papers.map(p=>p[0].slice(0,4))),'All years')}${select('selection','Selection',sorted(papers.map(p=>p[5])),'All records')}</div>
-  <div class="quick">${toggle('detailed','With timeline entry')}${toggle('old','Oldest first')}${reset}</div></div>${results}</div>`
+  main.innerHTML=`<div class="wrap page">${title('04 / Bibliography','Research papers','Search 1,192 records, including 273 with a detailed timeline entry. The broader index also includes title matches and reading-list leads. Inclusion is not an evaluation of quality.')}
+  <div class="filters panel"><div class="fields short">${search('Title, author, ID or repository')}${select('year','Year',sorted(papers.map(p=>p[0].slice(0,4))),'All years')}${select('selection','Selection',sorted(papers.map(p=>p[5])),'All records')}</div>
+  <div class="quick">${toggle('detailed','With timeline entry')}${toggle('withCode','With GitHub links')}${toggle('old','Oldest first')}${reset}</div></div>${results}</div>`
   const hits=()=>{
-    const list=papers.filter(p=>p[0].startsWith(val('year'))&&(!val('selection')||p[5]===val('selection'))&&(!$('#detailed').checked||p[6])&&match(norm([p[1],p[2],p[3],p[7],byId[p[6]]?.name].join(' ')),val('search')))
+    const list=papers.filter(p=>p[0].startsWith(val('year'))&&(!val('selection')||p[5]===val('selection'))&&(!$('#detailed').checked||p[6])&&(!$('#withCode').checked||p[9].length)&&match(norm([p[1],p[2],p[3],p[7],...p[9],byId[p[6]]?.name].join(' ')),val('search')))
     list.sort((a,b)=>b[0].localeCompare(a[0]))
     return $('#old').checked?list.reverse():list
   }
-  const draw=([d,id,t,w,url,why,key,aliases,source])=>`<article class="paper"><div class="date">${when(d)}<small>${safe(source)} · ${safe(id)}</small></div><div><h3>${out(url,t)}</h3><p>${safe(w)}</p><div class="row">${key?link('entry/'+key,'Read timeline entry →'):badge(why)}</div></div></article>`
-  runFilters('papers',q,['search','year','selection','detailed','old'],hits,draw,'papers')
+  const evidence=urls=>{
+    if(!urls.length)return ''
+    const links=urls.map(url=>{
+      const parts=new URL(url).pathname.split('/').slice(1)
+      const repo=parts.slice(0,2).join('/')
+      const detail=parts.length>2?' · '+parts[2]+' '+parts.at(-1).slice(0,48):''
+      return out(url,repo+detail)
+    })
+    if(links.length===1)return `<div class="links paperCode">GitHub · ${links[0]}</div>`
+    return `<details class="paperCode"><summary>GitHub · ${links.length} links</summary><div class="links">${links.join('')}</div></details>`
+  }
+  const draw=([d,id,t,w,url,why,key,aliases,source,urls])=>`<article class="paper"><div class="date">${when(d)}<small>${safe(source)} · ${safe(id)}</small></div><div><h3>${out(url,t)}</h3><p>${safe(w)}</p><div class="row">${key?link('entry/'+key,'Read timeline entry →'):badge(why)}</div>${evidence(urls)}</div></article>`
+  runFilters('papers',q,['search','year','selection','detailed','withCode','old'],hits,draw,'papers')
 }
 
 const contexts=[2,4,8,16,32,64,128,256]
@@ -291,6 +302,7 @@ function compare(){
 
 const datasets=[
   ['benchmarks','Published comparisons',String(benchmarks.flatMap(b=>b.sets).reduce((n,s)=>n+s.rows.length,0)),'Matched baselines, metric pairs, model settings, caveats and primary sources.'],
+  ['move','Move facts',String(window.ATLAS.move.length),'Same facts in three locations, with BF16 and two TurboQuant layouts on Qwen3-VL 8B.'],
   ['depth','Layer placement',String(window.ATLAS.depth.rows.length),'Uniform controls and six layer placements at two budgets on 48 lookups per checkpoint.'],
   ['depth-pairs','Matched layer comparisons','96','Compare uniform precision, complementary layers and the extra bit. Original and new documents stay separate.'],
   ['seeds','TurboQuant seeds on six tasks',String(window.ATLAS.seeds.rows.length),'Full BF16 and four K/V splits at three seeds, with raw responses and both limits for four-value retrieval.'],
@@ -345,7 +357,7 @@ function about(downloads=false) {
   main.innerHTML=`<div class="wrap page">${title('06 / Project',downloads?'Download the data':'About the atlas','Research through 31 December 2026 UTC. Project links reviewed on 1 January 2027 UTC. Read the primary sources for the authors’ exact conditions and trade-offs.')}
   <div class="pills">${downloads?link('about','Methodology'):link('downloads','Downloads')}${link('results','Benchmark results')}${link('gaps','Check missing references')}${link('checks','20 synthetic checks')}${out('https://github.com/dmoliveira/kv-cache-atlas/releases','Releases')}${out('https://github.com/dmoliveira/kv-cache-atlas/issues','Report a correction')}</div>
   ${downloads?'':detail}
-  <section class="downloads"><h2>Public datasets</h2><p>Download CSV files individually or get the ${out('https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.13.0','complete release')}. All fields use UTF-8.</p>
+  <section class="downloads"><h2>Public datasets</h2><p>Download CSV files individually or get the ${out('https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.14.0','complete release')}. All fields use UTF-8.</p>
   <div class="trio">${datasets.map(([fn,title,n,note])=>`<a class="tile" download href="data/${fn}.csv"><div class="row split"><span class="label">CSV · ${n} rows</span><span>↓</span></div><h3>${title}</h3><p>${note}</p></a>`).join('')}</div></section></div>`
 }
 function checks(){
@@ -370,7 +382,7 @@ function route(){
   const [routeName,query='']=location.hash.slice(1).split('?')
   const [view,key]=routeName.split('/')
   const q=new URLSearchParams(query)
-  const section=({entry:'timeline',techniques:'timeline',model:'models',sources:'models',checkpoints:'models',depth:'results',seeds:'results',allocation:'results',guides:'results',reuse:'results',visibility:'results',tasks:'results',long:'results',mac:'results',findings:'results',measurements:'results',checks:'results',downloads:'about',compare:'engines',test:'engines',matrix:'engines',gaps:'engines',directory:'engines',featured:'engines'})[view]||view
+  const section=({entry:'timeline',techniques:'timeline',model:'models',sources:'models',checkpoints:'models',depth:'results',move:'results',seeds:'results',allocation:'results',guides:'results',reuse:'results',visibility:'results',tasks:'results',long:'results',mac:'results',findings:'results',measurements:'results',checks:'results',downloads:'about',compare:'engines',test:'engines',matrix:'engines',gaps:'engines',directory:'engines',featured:'engines'})[view]||view
   for(const a of all('#nav a')){
     const active=a.hash==='#'+section
     a.classList.toggle('current',active)
@@ -383,6 +395,7 @@ function route(){
     case 'techniques':q.set('kind','Technique');timelineView(q);break
     case 'entry':detail(byId[key]);break
     case 'seeds':seedResults(q);break
+    case 'move':moveResults(q);break
     case 'depth':depthResults(q);break
     case 'allocation':allocationResults(q);break
     case 'guides':guideResults(q);break

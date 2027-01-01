@@ -2,6 +2,8 @@
 
 [Interactive M5 Pro results](https://dmoliveira.github.io/kv-cache-atlas/#mac) · [All 30 comparisons](RESULTS.md) · [360 rows of CSV](../docs/data/mac.csv) · [Raw JSONL](runs/) · [File manifest](manifest.json)
 
+For **the same facts at different positions**, see the [rotation protocol](reuse/MOVE.md), [81 answers](../docs/data/move.csv) and [interactive results](https://dmoliveira.github.io/kv-cache-atlas/#move).
+
 For **mixed precision by layer**, compare [six placements and four controls](https://dmoliveira.github.io/kv-cache-atlas/#depth). See the [protocol](reuse/DEPTH.md) and [all results](reuse/DEPTH-RESULTS.md).
 
 For **three TurboQuant seeds**, see the [protocol](transfer/SEEDS.md), [all scores](transfer/SEEDS-RESULTS.md) and [interactive comparisons](https://dmoliveira.github.io/kv-cache-atlas/#seeds).

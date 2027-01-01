@@ -28,8 +28,8 @@ def check_data():
     assert sum(bool(e["alt"]) for e in techniques) == 235
     assert sum(e["essential"] for e in entries) == 24
     assert sum(bool(p[6]) for p in data["papers"]) == 273
-    assert len(data["papers"]) == 1187 and len(data["models"]) == 86
-    assert len({r[2] for r in load("github")}) == 768
+    assert len(data["papers"]) == 1192 and len(data["models"]) == 86
+    assert len({r[2] for r in load("github")}) == 773
     assert len(load("engines")) == 495
     assert len({e[0] for item in entries for e in item["engines"]}) == 60
     assert len(load("source-models")) == 716
@@ -128,6 +128,9 @@ def check_data():
         == 205
     )
     github_links = {r[2] for r in load("github")}
+    assert sum(bool(p[9]) for p in data["papers"]) == 231
+    refs = {url for p in data["papers"] for url in p[9]}
+    assert len(refs) == 444 and refs <= github_links
     for _, r in mapped:
         for link in (r["source"], r["extra"]):
             if link.startswith("https://github.com/"):
@@ -258,6 +261,7 @@ def check_data():
     check_samples(data["transfer"])
     check_seeds(data)
     check_depth(data["depth"])
+    check_move(data["move"])
     mac = data["mac"]
     assert len(mac) == len(load("mac")) == 360
     assert Counter(r["model"] for r in mac) == {"vl4": 120, "vl8": 120, "phi": 120}
@@ -291,6 +295,44 @@ def check_data():
     print(
         "Research counts, paired benchmarks, configuration limits and synthetic results passed."
     )
+
+
+def check_move(rows):
+    import csv
+    import json
+
+    from panels import numeric_answer
+
+    with (ROOT / "docs/data/move.csv").open() as f:
+        records = list(csv.DictReader(f))
+    assert len(records) == len(rows) == 81
+    groups = {}
+    for r, c in zip(rows, records, strict=True):
+        assert json.loads(c["tokens"]) == r["tokens"]
+        assert json.loads(c["response"]) == r["response"]
+        hit = numeric_answer(r["response"]) == r["target"]
+        assert int(c["numeric_score"]) == hit
+        assert int(c["finished_hit"]) == (hit and len(r["tokens"]) < 32)
+        assert int(c["output_tokens"]) == len(r["tokens"])
+        key = r["key"], r["target"], r["mode"]
+        groups.setdefault(key, []).append(r)
+    assert len(groups) == 27
+    for group in groups.values():
+        assert sorted(r["third"] for r in group) == [0, 1, 2]
+        assert len({r["input_sha256"] for r in group}) == 3
+        assert len({r["prefix"] for r in group}) == 1
+    assert sum(r["repeat_match"] is True for r in rows) == 27
+    for mode, hits, tokens in (
+        ("full", [9, 9, 9], 274),
+        ("tq42", [7, 4, 5], 512),
+        ("first-92", [6, 2, 2], 644),
+    ):
+        sample = [r for r in rows if r["mode"] == mode]
+        assert all(r["numeric_score"] for r in sample)
+        assert [
+            sum(r["finished_hit"] for r in sample if r["third"] == t) for t in range(3)
+        ] == hits
+        assert sum(r["output_tokens"] for r in sample) == tokens
 
 
 def check_depth(data):

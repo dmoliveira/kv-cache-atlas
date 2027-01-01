@@ -3,6 +3,10 @@ set -eu
 p=/Applications/oMLX.app/Contents/Resources/Python
 export PYTHONPATH="$p/framework-mlx-base/lib/python3.11/site-packages"
 runner=measure_reuse.py
+if [[ ${1:-} == --move ]]; then
+  shift
+  runner=move.py
+fi
 if [[ ${1:-} == --depth ]]; then
   shift
   runner=measure_depth.py
