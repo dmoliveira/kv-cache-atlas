@@ -5,17 +5,22 @@ import json
 from pathlib import Path
 
 from build import build
+from depth_data import depth_pairs
 from seed_data import pair_runs
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path, help="unused output directory")
+    p.add_argument(
+        "--depth", action="store_true", help="export layer placement comparisons"
+    )
     args = p.parse_args()
-    data = build()["seeds"]
+    data = build()["depth" if args.depth else "seeds"]
+    pairs = depth_pairs if args.depth else pair_runs
     args.folder.mkdir(parents=True, exist_ok=False)
     index = {}
-    for summary, runs in pair_runs(data):
+    for summary, runs in pairs(data):
         tag = "-".join(
             str(v) if v is not None else "na"
             for v in (

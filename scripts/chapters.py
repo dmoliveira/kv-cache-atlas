@@ -61,6 +61,17 @@ def pages():
                     page.append(
                         f"[Compare published results]({SITE}#results?study={study['id']}) · [{study['source'][0]}]({study['source'][1]})"
                     )
+            if e["id"] in {
+                "tq",
+                "asymbits",
+                "kvmix",
+                "ratequant",
+                "multialloc",
+                "kvtuner",
+            }:
+                page.append(
+                    f"[M5 Pro experiment · fixed layer placement]({SITE}#depth)"
+                )
             if e["id"] in {"tq", "ruler", "longbench", "stream", "knorm"}:
                 choice = {
                     "tq": "mode=tq4",

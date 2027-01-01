@@ -1,5 +1,28 @@
 # Release notes
 
+## v1.12.0 · 1 January 2027 UTC
+
+[🔬 Inspect all six layouts](https://dmoliveira.github.io/kv-cache-atlas/#depth) · [🍏 Compare 8B](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl8) · [📊 Check numeric hits that also finished](https://dmoliveira.github.io/kv-cache-atlas/#depth?grade=finished)
+
+### Where do four-bit keys help?
+
+**At equal storage, four-bit keys in the first half helped on both models.** At 84 bytes per head and position, the first 18 layers used four-bit keys and the last 18 used two-bit keys. On the 24 new lookups, accuracy rose from 0 to 20 correct on 4B and from 17 to 23 on 8B compared with uniform three-bit keys. The 8B layout [gained seven answers and lost one](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl8&budget=84&doc=2&asked=4).
+
+**Saving 8% had a cost on 8B.** At 92 bytes, keeping three-bit keys in the second half matched uniform four-bit keys at 100 bytes on both models, with 24/24 correct first numbers. On 8B, [correct answers that also finished](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl8&budget=92&grade=finished) fell from 19 to 9 and output tokens rose from 350 to 570. On 4B, finished hits rose from 19 to 20 and output tokens fell from 368 to 343.
+
+### How to read this run
+
+- We chose a placement for each model and budget on 24 original questions. The first half of the model won all four selections. On 8B, output-token counts broke two accuracy ties.
+- We tested those choices on 24 questions from three new documents, with two-bit values and TurboQuant seed 0. **Finished** is a post hoc score for numeric hits that stopped before the 32-token cap.
+- Independent CPU checks verified every decoded answer and input digest. All 192 repeated controls matched earlier token sequences.
+- All 96 matched comparisons used one turn per prompt. Of 58 pairings with equal or better accuracy, 39 required more output tokens. Every comparison lost a previously correct answer or increased a measured cost overall or on a single prompt. [Read the strict audit](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.12.0/checks/reuse/DEPTH.md#efficiency-audit). Concurrent work precludes speed rankings.
+
+The measurements cover the text decoders of Qwen3-VL 4B and 8B Instruct with 4-bit weights on a 64 GiB M5 Pro. They describe one synthetic retrieval task. Fixed schedules test the effect of placement separately from published calibration methods.
+
+[Protocol](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.12.0/checks/reuse/DEPTH.md) · [All scores](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.12.0/checks/reuse/DEPTH-RESULTS.md) · [1,536 answers](https://dmoliveira.github.io/kv-cache-atlas/data/depth.csv) · [96 comparisons](https://dmoliveira.github.io/kv-cache-atlas/data/depth-pairs.csv)
+
+The ZIP includes the offline site, logs, scripts and reports. Verify the SHA-256 checksum before opening `docs/index.html`.
+
 ## v1.11.0 · 1 January 2027 UTC
 
 [📊 Choose a baseline](https://dmoliveira.github.io/kv-cache-atlas/#results?study=multialloc&base=2) · [🧩 Check engine evidence](https://dmoliveira.github.io/kv-cache-atlas/#test/ratequant?engine=VeloxQuant-MLX) · [📚 Compare the AsymKV papers](https://dmoliveira.github.io/kv-cache-atlas/#compare?a=asymbits&b=asymmerge&c=none)

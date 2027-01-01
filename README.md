@@ -6,10 +6,11 @@
 
 <p align="center">
   <a href="https://dmoliveira.github.io/kv-cache-atlas/"><img alt="Explore the atlas on GitHub Pages" src="docs/assets/badge-pages.svg"></a>
-  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.11.0"><img alt="Release v1.11.0" src="docs/assets/badge-release.svg"></a>
+  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.12.0"><img alt="Release v1.12.0" src="docs/assets/badge-release.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#timeline?kind=Technique"><img alt="235 techniques" src="docs/assets/badge-techniques.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#engines"><img alt="429 reviewed technique and project pairs" src="docs/assets/badge-matrix.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#papers"><img alt="1,187 indexed papers" src="docs/assets/badge-papers.svg"></a>
+  <a href="https://dmoliveira.github.io/kv-cache-atlas/#depth"><img alt="1,536 answers across 36 layers" src="docs/assets/badge-depth.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#seeds"><img alt="804 generations with three TurboQuant seeds and BF16 controls" src="docs/assets/badge-seeds.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#allocation"><img alt="816 answers across 17 KV policies" src="docs/assets/badge-allocation.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#guides"><img alt="840 answers on shared documents" src="docs/assets/badge-reuse.svg"></a>
@@ -39,6 +40,7 @@ A language model saves keys and values from earlier tokens so it can continue a 
 
 | Question | Explore |
 | --- | --- |
+| Can I move bits across layers at the same size? | [Six layouts and four controls](https://dmoliveira.github.io/kv-cache-atlas/#depth) · [Require the model to finish](https://dmoliveira.github.io/kv-cache-atlas/#depth?grade=finished) · [Audit the results](checks/reuse/DEPTH-RESULTS.md) |
 | Does mixed precision help at a fixed budget? | [Compare MultiAlloc with PM-KVQ](https://dmoliveira.github.io/kv-cache-atlas/#results?study=multialloc&base=2) · [Compare KVmix with random placement](https://dmoliveira.github.io/kv-cache-atlas/#results?study=kvmix&base=2) |
 | Which AsymKV paper do I need? | [2024 layer precision and 2025 local merging side by side](https://dmoliveira.github.io/kv-cache-atlas/#compare?a=asymbits&b=asymmerge&c=none) |
 | Does changing only the quantizer seed matter? | [Six tasks](https://dmoliveira.github.io/kv-cache-atlas/#seeds) · [24 lookups](https://dmoliveira.github.io/kv-cache-atlas/#seeds?panel=lookups) · [Per-task scores](checks/transfer/SEEDS-RESULTS.md) |
@@ -58,6 +60,37 @@ A language model saves keys and values from earlier tokens so it can continue a 
 | What did researchers evaluate? | [94 source model groups](https://dmoliveira.github.io/kv-cache-atlas/#sources) · [1,187 paper records](https://dmoliveira.github.io/kv-cache-atlas/#papers) |
 | What could fit on a 64 GiB Mac? | [86 checkpoint records](https://dmoliveira.github.io/kv-cache-atlas/#models?ctx=16&budget=40) · [MLX adaptations](https://dmoliveira.github.io/kv-cache-atlas/#timeline?kind=Technique&route=MLX+adaptation) |
 | What should I measure next? | [Per-technique test plans](https://dmoliveira.github.io/kv-cache-atlas/#test) · [Missing evidence](https://dmoliveira.github.io/kv-cache-atlas/#gaps) · [Synthetic checks](checks/README.md) |
+
+## 🧭 Which layers need four-bit keys?
+
+[Explore layer placement](https://dmoliveira.github.io/kv-cache-atlas/#depth) · [Check the 8B model](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl8&budget=84) · [Inspect a response that hit the cap](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl4&budget=84&grade=finished&doc=0&asked=6)
+
+**We selected a layout on 24 questions, then tested it on 24 new ones.** Each model answered eight questions about each of six documents using 16 cache policies. All compressed policies kept every position and used two-bit values. Only the key widths varied. We ran the text decoders of two 4-bit Qwen3-VL Instruct checkpoints on a 64 GiB Apple M5 Pro.
+
+[![A strip for each of six four-bit layer placements, with original and new scores and individual answers](research/depth.png)](https://dmoliveira.github.io/kv-cache-atlas/#depth)
+
+### Results on the new documents
+
+Each cell shows **correct first numbers / correct numbers with a stop before the 32-token limit**. Both counts are out of 24. We added the second measure after seeing some 4B responses continue beyond a correct number. It does not affect layout selection.
+
+| Keys by layer | Mean bytes per head | 4B | 8B |
+| --- | ---: | ---: | ---: |
+| All 36 at three bits | 84 | [0 / 0](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl4&budget=84&base=tq32) | [17 / 3](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl8&budget=84&base=tq32) |
+| First 18 at four bits, rest at two | 84 | [20 / 14](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl4&budget=84&mode=first-84) | [23 / 14](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl8&budget=84&mode=first-84) |
+| Last 18 at four bits, rest at two | 84 | [0 / 0](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl4&budget=84&mode=last-84) | [1 / 1](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl8&budget=84&mode=last-84) |
+| First 18 at four bits, rest at three | 92 | [24 / 20](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl4&budget=92&mode=first-92) | [24 / 9](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl8&budget=92&mode=first-92) |
+| All 36 at four bits | 100 | [24 / 19](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl4&budget=92&base=tq42) | [24 / 19](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl8&budget=92&base=tq42) |
+| BF16 keys and values | 512 | [24 / 24](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl4&budget=92&base=full) | [24 / 24](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl8&budget=92&base=full) |
+
+**At equal storage, four-bit keys in the first half helped on both models.** At 84 bytes per head and position, the first 18 layers used four-bit keys and the last 18 used two-bit keys. On the 24 new lookups, accuracy rose from 0 to 20 correct on 4B and from 17 to 23 on 8B compared with uniform three-bit keys. The 8B layout [gained seven answers and lost one](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl8&budget=84&doc=2&asked=4).
+
+**Saving 8% had a cost on 8B.** At 92 bytes, keeping three-bit keys in the second half matched uniform four-bit keys at 100 bytes on both models, with 24/24 correct first numbers. On 8B, [correct answers that also finished](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl8&budget=92&grade=finished) fell from 19 to 9 and output tokens rose from 350 to 570. On 4B, finished hits rose from 19 to 20 and output tokens fell from 368 to 343.
+
+At both budgets, both models selected the first 18 layers on the original questions. On 8B, two placements tied at 22/24 for 84 B and three tied at 24/24 for 92 B. Fewer output tokens decided those ties. The [full table](checks/reuse/DEPTH-RESULTS.md) shows every placement and the original scores.
+
+The size is the average stored payload per position in one KV head across 36 layers. A 92-byte layout uses 8% less than uniform K4/V2. These results cover **one sign seed and one synthetic RULER task**. The [timings](docs/data/depth.csv) reflect concurrent work on the Mac. We did not use them to rank throughput. The [strict efficiency audit](checks/reuse/DEPTH.md#efficiency-audit) found an accuracy or cost regression in every matched comparison. No layout needed extra turns.
+
+[Protocol and commands](checks/reuse/DEPTH.md) · [1,536 generations](docs/data/depth.csv) · [96 paired comparisons](docs/data/depth-pairs.csv) · [Raw 4B](checks/reuse/runs/vl4-depth.jsonl) · [Raw 8B](checks/reuse/runs/vl8-depth.jsonl)
 
 ## ⚖️ Where should the extra bits go?
 
@@ -360,6 +393,7 @@ Each estimate uses the selected MLX conversion plus one 16-bit KV cache. The [Ma
 
 The **31 December 2026 UTC** snapshot includes 235 techniques and 73 related records. The timeline is curated. The project evidence review covers links checked on 1 January 2027 UTC. The paper index is broader and includes title matches for further reading. A model mentioned in an experiment may be a control, a derivative or a simulated layout.
 
+- [Layer precision on six documents](docs/data/depth.csv) · [96 paired comparisons](docs/data/depth-pairs.csv) · [Original and new answers](checks/reuse/DEPTH-RESULTS.md) · [Reproduce](checks/reuse/DEPTH.md)
 - [Three seeds on six tasks](docs/data/seeds.csv) · [Lookup panel](docs/data/seed-lookups.csv) · [142 matched comparisons](docs/data/seed-pairs.csv) · [Protocol and commands](checks/transfer/SEEDS.md)
 - [KV precision and positions](docs/data/allocation.csv) · [Attention replay](docs/data/attention.csv) · [Paired costs](docs/data/allocation-pairs.csv) · [Method and audit](checks/reuse/BUDGET.md)
 - [All 16 question sets](docs/data/guides.csv) · [Paired changes and storage](checks/reuse/GUIDES.md) · [Report generator](scripts/guide_data.py)
@@ -392,6 +426,6 @@ python3 tests/verify.py
 
 ## 📦 Releases and credits
 
-[Release notes](CHANGELOG.md) · [Download v1.11.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.11.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
+[Release notes](CHANGELOG.md) · [Download v1.12.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.12.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
 
 Thanks to the researchers and maintainers whose work is linked throughout the atlas. [Third-party notices](NOTICES.md) document the bundled fonts and external research materials.

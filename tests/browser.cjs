@@ -484,6 +484,37 @@ async function verify(browser,width){
   await page.selectOption('#allocBase','tq34')
   assert.equal(await page.locator('#allocMode').inputValue(),'tq43')
   await check()
+  await page.click('.guideTabs a[href="#depth"]')
+  await page.waitForSelector('#depthGrid button')
+  assert.equal(await count('#depthList .depthRow'),6)
+  assert.equal(await count('.depthRow[aria-pressed=true] .depthBand i'),36)
+  assert.equal(await count('#depthGrid button'),24)
+  await page.click('.depthBoard [data-size="vl8"]')
+  await page.click('.depthBoard [data-bytes="92"]')
+  await page.click('[data-layout="middle-92"]')
+  assert.equal(await page.locator('#depthBase').inputValue(),'tq42')
+  assert.match(await text('#depthTally'),/8% less storage/)
+  await page.selectOption('#depthBase','ends-92')
+  assert.match(await text('#depthTally'),/Same storage/)
+  await page.click('.depthBoard [data-panel="original"]')
+  await page.click('.depthBoard [data-rule="strict"]')
+  await page.click('#depthGrid [data-case="23"]')
+  assert.match(await text('#depthFact'),/Doc 3 · H/)
+  assert.match(page.url(),/depth\?model=vl8&budget=92&mode=middle-92&base=ends-92&split=original&doc=2&asked=7&grade=strict/)
+  await page.reload()
+  await page.waitForSelector('#depthGrid button')
+  assert.equal(await count('#depthGrid [data-case="23"][aria-pressed=true]'),1)
+  await go('depth?model=missing&mode=constructor&budget=1&base=__proto__&doc=3&asked=10','#depthGrid')
+  assert.match(await text('#depthFact'),/Doc 4 · A/)
+  assert.equal(await page.locator('#depthBase').inputValue(),'tq32')
+  await check()
+  await page.click('.depthBoard [data-rule="finished"]')
+  assert.match(await text('#depthTally'),/14\/24/)
+  assert.match(await text('#depthBudget'),/stop before 32 tokens/)
+  await page.click('#depthUniformRows [data-control="full"]')
+  assert.equal(await count('#depthUniformRows button'),4)
+  assert.equal(await page.locator('#depthBase').inputValue(),'full')
+  assert.match(await text('#depthFact'),/MiB stored/)
   await go('allocation?model=constructor&mode=toString&base=__proto__&budget=3&index=9&asked=-1&grade=typo','.bitGrid')
   assert.match(page.url(),/allocation\?model=vl4&mode=tq42&base=tq3&budget=4&index=0&asked=4$/)
   assert.equal(await count('.bitCell[aria-pressed=true]'),1)
@@ -645,7 +676,7 @@ async function verify(browser,width){
   assert.deepEqual(chartFaults,[])
   await go('about','.downloads')
   await go('downloads','.downloads')
-  assert.equal(await count('a[download]'),25)
+  assert.equal(await count('a[download]'),27)
   await go('checks','table')
   assert.equal(await count('tbody tr'),20)
   if(!process.env.ATLAS_URL && [320,1350].includes(width)){
@@ -723,6 +754,19 @@ async function verify(browser,width){
               if(document.documentElement.scrollWidth>innerWidth||/undefined|NaN|Infinity/.test(main.innerText))faults.push(label+' layout')
             }
           }
+        }
+      }
+      const depth=window.ATLAS.depth
+      for(const model of ['vl4','vl8'])for(const [budget,group] of Object.entries(depth.groups)){
+        depthResults(new URLSearchParams({model,budget}))
+        if(main.querySelector('.depthRow[aria-pressed=true]').dataset.layout!==depth.chosen[model][budget])faults.push('depth selection')
+        for(const mode of group){
+          main.querySelector('[data-layout="'+mode+'"]').click()
+          const rs=depth.rows.filter(r=>r.model===model&&r.mode===mode&&r.index>=3)
+          const hits=rs.filter(r=>r.numeric_score).length
+          if(rs.length!==24||main.querySelector('#depthTally strong').innerText!==hits+'/24')faults.push('depth grade '+mode)
+          if(main.querySelectorAll('#depthGrid button.gain,#depthGrid button.hit').length!==hits)faults.push('depth pairs '+mode)
+          if(document.documentElement.scrollWidth>innerWidth||/undefined|NaN|Infinity/.test(main.innerText))faults.push(['depth',model,mode])
         }
       }
       const allocation=window.ATLAS.allocation

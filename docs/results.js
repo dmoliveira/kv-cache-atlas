@@ -4,7 +4,7 @@
 function resultHeader(active, description, download, downloadLabel) {
   const nav = [
     ['results','Published',benchmarks.length,'M4 20V10m8 10V4m8 16v-6'],
-    ['reuse','Reuse',window.ATLAS.reuse.rows.length+window.ATLAS.reuse.subsets.length+window.ATLAS.allocation.rows.length,'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
+    ['reuse','Reuse',window.ATLAS.reuse.rows.length+window.ATLAS.reuse.subsets.length+window.ATLAS.allocation.rows.length+window.ATLAS.depth.rows.length,'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
     ['visibility','Probes',window.ATLAS.visibility.rows.length,'M2 12q10-16 20 0-10 16-20 0ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0'],
     ['tasks','Tasks',window.ATLAS.transfer.rows.length+window.ATLAS.transfer.retest.length+window.ATLAS.seeds.rows.length+window.ATLAS.seeds.lookups.filter(r=>r.origin==='lookup').length,'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
     ['long','8K–64K',window.ATLAS.long.pairs.length,'M3 3v18h18M6 15l5-6 4 3 6-8'],
@@ -34,6 +34,7 @@ function relatedStudies(e) {
   return benchmarks.filter(b=>linked[e.id]?.includes(b.id)||b.entry===e.id || (e.id==='last' && b.entry==='lastq') || (e.id==='tq' && b.entry==='tqv'))
 }
 function localTaskLink(id) {
+  if(['asymbits','kvmix','ratequant','multialloc','kvtuner'].includes(id))return link('depth','Fixed layer experiment →')
   if(['kvsquared','spill','fas','quill','kvp','defect'].includes(id))return link('guides','M5 Pro question sets →')
   if(['contrast','zip','ordercheck','repurpose','tangram'].includes(id))return link('reuse','M5 Pro question pairs →')
   if(['visibility','snap','taskpress','reskv','proofkv'].includes(id))return link('visibility','M5 Pro selection maps →')
@@ -43,7 +44,7 @@ function localTaskLink(id) {
 function benchmarkLinks(e,withSamples=true) {
   const sample=withSamples?localTaskLink(e.id):''
   const related=relatedStudies(e)
-  return (related.length||sample) ? `<div class="links benchmarkLinks">${sample}${e.id==='tq'?link('seeds','Compare three seeds →')+link('allocation','K/V bit grid →')+link('long?mode=tq4','64K on M5 Pro →')+link('mac','1K–4K lookups →'):''}${related.map(s=>link('results?study='+s.id,s.name+' →')).join('')}</div>` : ''
+  return (related.length||sample) ? `<div class="links benchmarkLinks">${sample}${e.id==='tq'?link('depth','Layer placement →')+link('seeds','Compare three seeds →')+link('allocation','K/V bit grid →')+link('long?mode=tq4','64K on M5 Pro →')+link('mac','1K–4K lookups →'):''}${related.map(s=>link('results?study='+s.id,s.name+' →')).join('')}</div>` : ''
 }
 
 // Keep the precision used in the source, including trailing zeroes.
@@ -232,7 +233,7 @@ function resultsView(q) {
       <div class="plotNotes">
         <p class="findingNote"><strong>What to notice</strong> ${safe(s.note)}</p>
         <p><strong>Test setup</strong> ${safe(s.conditions)}</p>
-        <div class="links">${out(study.source[1],study.source[0])} ${extraSources} ${link('entry/'+doc.id,'Timeline entry →')} ${study.id==='grkv'?out(study.source[1].split('#')[0]+'#A6.T14','RULER table'):''} ${doc.id==='tqeval'||doc.id==='tqv'?link('visibility?budget=4&ref=tq4','Mac comparison →'):''} ${doc.id==='ordercheck'?link('test/blend','CacheBlend test plan →'):doc.id==='visibility'?link('visibility','Mac selection maps →'):doc.id==='faith'?link('tasks','Mac task samples →'):link(kitURL(byId[({tqeval:'tq',bitssnap:'bits',tqv:'tq',lastq:'last',peaktest:'tq'})[doc.id]||doc.id]),'Test plan →')} ${link('findings?search='+encodeURIComponent(doc.name.split(' · ')[0].split(' in ')[0]),'Related findings →')}<button type="button" class="copyResult">Copy link</button></div>
+        <div class="links">${out(study.source[1],study.source[0])} ${extraSources} ${link('entry/'+doc.id,'Timeline entry →')} ${['asymbits','kvmix','ratequant','multialloc','tq','tqv'].includes(doc.id)?link('depth','Fixed layer experiment →'):''} ${study.id==='grkv'?out(study.source[1].split('#')[0]+'#A6.T14','RULER table'):''} ${doc.id==='tqeval'||doc.id==='tqv'?link('visibility?budget=4&ref=tq4','Mac comparison →'):''} ${doc.id==='ordercheck'?link('test/blend','CacheBlend test plan →'):doc.id==='visibility'?link('visibility','Mac selection maps →'):doc.id==='faith'?link('tasks','Mac task samples →'):link(kitURL(byId[({tqeval:'tq',bitssnap:'bits',tqv:'tq',lastq:'last',peaktest:'tq'})[doc.id]||doc.id]),'Test plan →')} ${link('findings?search='+encodeURIComponent(doc.name.split(' · ')[0].split(' in ')[0]),'Related findings →')}<button type="button" class="copyResult">Copy link</button></div>
       </div>
     </section><div id="across"></div>`
     $('.copyResult').onclick=async event=>{

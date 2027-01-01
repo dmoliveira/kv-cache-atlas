@@ -257,6 +257,7 @@ def check_data():
     check_long(data["long"])
     check_samples(data["transfer"])
     check_seeds(data)
+    check_depth(data["depth"])
     mac = data["mac"]
     assert len(mac) == len(load("mac")) == 360
     assert Counter(r["model"] for r in mac) == {"vl4": 120, "vl8": 120, "phi": 120}
@@ -289,6 +290,116 @@ def check_data():
     assert next(e["route"] for e in techniques if e["id"] == "commvq") == "Port needed"
     print(
         "Research counts, paired benchmarks, configuration limits and synthetic results passed."
+    )
+
+
+def check_depth(data):
+    import csv
+    import json
+
+    from depth_data import GROUPS, depth_pairs, validate
+    from reuse_data import first_number, numeric_answer
+
+    with (ROOT / "docs/data/depth.csv").open() as stream:
+        exported = list(csv.DictReader(stream))
+    rs = data["rows"]
+    assert len(exported) == len(rs) == len(load("depth")) == 1536
+    assert len({r["input_sha256"] for r in rs}) == 48
+    assert sum(r["repeat_match"] is not None for r in rs) == 192
+    assert len({r["key"] for r in rs}) == len({r["target"] for r in rs}) == 48
+    for r, rec in zip(rs, exported, strict=True):
+        assert json.loads(rec["response"]) == r["response"]
+        assert json.loads(rec["tokens"]) == r["tokens"]
+        assert int(rec["score"]) == (first_number(r["response"]) == r["target"])
+        assert int(rec["numeric_score"]) == (
+            numeric_answer(r["response"]) == r["target"]
+        )
+        assert int(rec["finished_hit"]) == int(
+            r["numeric_score"] and r["stop"] == "eog"
+        )
+        assert int(rec["completion_tokens"]) == len(r["tokens"])
+        assert int(rec["cache_bytes"]) == r["bytes_per_head"] * r["prefix"] * 288
+        assert r["split"] == ("original" if r["index"] < 3 else "new")
+        assert (rec["selected"] == "True") == (
+            r["mode"] in data["chosen"][r["model"]].values()
+        )
+    for size, low in ((84, 2), (92, 3)):
+        layouts = [data["modes"][mode]["keys"] for mode in GROUPS[size]]
+        assert len({tuple(layout) for layout in layouts}) == 6
+        for layout in layouts:
+            assert Counter(layout) == {low: 18, 4: 18}
+        for first, second in zip(layouts[::2], layouts[1::2], strict=True):
+            assert all(a + b == 4 + low for a, b in zip(first, second, strict=True))
+        for model in ("vl4", "vl8"):
+            ranks = []
+            for m in GROUPS[size]:
+                group = [
+                    r
+                    for r in rs
+                    if r["model"] == model and r["mode"] == m and r["index"] < 3
+                ]
+                assert len(group) == 24 and {r["bytes_per_head"] for r in group} == {
+                    size
+                }
+                ranks.append(
+                    (
+                        -sum(r["numeric_score"] for r in group),
+                        sum(len(r["tokens"]) for r in group),
+                    )
+                )
+            assert (
+                data["chosen"][model][str(size)]
+                == GROUPS[size][ranks.index(min(ranks))]
+            )
+    sample = next(r for r in rs if r["mode"] == "first-84")
+    for patch in (
+        {"seed": 1},
+        {"cache_bytes": sample["cache_bytes"] + 1},
+        {"key_bits": "3" * 36},
+        {"numeric_score": 1 - sample["numeric_score"]},
+        {"sign_hashes": []},
+        {"value_bits": 4},
+    ):
+        try:
+            validate({**sample, **patch}, sample["sign_hashes"])
+        except AssertionError:
+            continue
+        raise AssertionError(
+            "Accepted inconsistent layer schedule, size, signs or grade"
+        )
+    with (ROOT / "docs/data/depth-pairs.csv").open() as stream:
+        pairs = list(csv.DictReader(stream))
+    assert len(pairs) == len(load("depth-pairs")) == 96
+    assert sum(int(r["losses"]) > 0 for r in pairs) == 48
+    assert all(
+        int(r["losses"])
+        or int(r["prompts_with_more_output_tokens"])
+        or int(r["prompts_with_more_elapsed_time"])
+        for r in pairs
+    )
+    for rec, (summary, runs) in zip(pairs, depth_pairs(data), strict=True):
+        for field, metric in [
+            ("prompts_with_more_output_tokens", "completion_tokens"),
+            ("prompts_with_more_elapsed_time", "elapsed_seconds"),
+        ]:
+            assert int(rec[field]) == sum(
+                round(y[metric] - x[metric], 9) > 0
+                for x, y in zip(runs["baseline"], runs["candidate"], strict=True)
+            )
+        assert rec == {k: str(v) for k, v in summary.items()}
+        assert summary["candidate_turns"] == summary["baseline_turns"] == 24
+        assert (
+            summary["gains"] - summary["losses"]
+            == summary["candidate_passed"] - summary["baseline_passed"]
+        )
+        assert summary["candidate_bytes_per_head"] - summary[
+            "baseline_bytes_per_head"
+        ] in (0, -8, 8)
+        assert {r["task_id"] for r in runs["baseline"]} == {
+            r["task_id"] for r in runs["candidate"]
+        }
+    print(
+        "Checked 36-layer schedules, 1,536 answers, original-only selection and 96 comparisons."
     )
 
 
@@ -907,6 +1018,8 @@ def check_files():
         "checks/reuse/README.md",
         "checks/reuse/RESULTS.md",
         "checks/reuse/GUIDES.md",
+        "checks/reuse/DEPTH.md",
+        "checks/reuse/DEPTH-RESULTS.md",
         "checks/reuse/BUDGET.md",
         "checks/reuse/ALLOCATION.md",
         "checks/visibility/README.md",

@@ -291,6 +291,8 @@ function compare(){
 
 const datasets=[
   ['benchmarks','Published comparisons',String(benchmarks.flatMap(b=>b.sets).reduce((n,s)=>n+s.rows.length,0)),'Matched baselines, metric pairs, model settings, caveats and primary sources.'],
+  ['depth','Layer placement',String(window.ATLAS.depth.rows.length),'Uniform controls and six layer placements at two budgets on 48 lookups per checkpoint.'],
+  ['depth-pairs','Matched layer comparisons','96','Compare uniform precision, complementary layers and the extra bit. Original and new documents stay separate.'],
   ['seeds','TurboQuant seeds on six tasks',String(window.ATLAS.seeds.rows.length),'Full BF16 and four K/V splits at three seeds, with raw responses and both limits for four-value retrieval.'],
   ['seed-lookups','TurboQuant seeds on 24 questions',String(window.ATLAS.seeds.lookups.length),'Reuses archived controls and question A from the task panel. Includes strict and numeric grades and row provenance.'],
   ['seed-pairs','Seed, precision and length comparisons','142','Matched full-credit gains and losses, tokens, turns and elapsed time, separated by model and panel.'],
@@ -331,6 +333,7 @@ function about(downloads=false) {
   <p>Checkpoint selection draws on the public ${out('https://github.com/dmoliveira/local-ai-model-catalog','Mac AI Model Atlas')} and pinned Hugging Face revisions. The 86 records include alternative formats, controls and options that exceed the default budget.</p>
   <h3>How to read the <a href="#results">benchmark charts</a></h3><p>Each chart pairs two measures from one paper or project report. Each setting starts with the first row as its baseline. Select another baseline to compare any two rows in the same test. Relative changes divide the difference by the baseline. Accuracy and percentage scores use percentage points, while other scores and perplexity use absolute differences. Every bar starts at zero and runs to the largest value in its column, or 100 for percentages. The question visibility audit uses a fixed 36-cell scale. A change of setup resets the scales. Small differences can reflect rounding or trial variation.</p>
   <p>The <a href="#findings">findings index</a> also covers milestones with qualitative evidence. The <a href="#mac">M5 Pro benchmark</a> replays 20 question tokens on five cache policies after a shared prefill. It measures constrained retrieval at three depths. The <a href="#long">8K–64K sweep</a> uses one Llama GGUF on llama.cpp and MLX. It times fixed token replays separately from greedy generation and pairs each task with a 1K control. The separate <a href="#measurements">layer checks</a> use synthetic tensors. They cannot establish speed or quality on a pretrained model.</p>
+  <p>The <a href="#depth">layer placement experiment</a> assigns four bits to keys in 18 out of 36 layers. It chooses a layout on three documents and tests the choice on three others. The 1,536 generations include 192 fresh repeats of earlier controls. The timing fields record a busy Mac and cannot support speed comparisons.</p>
   <p>The <a href="#seeds">three-seed experiment</a> asks how often a change to the quantizer signs changes an answer. Its 804 generations cover two checkpoints, with 468 answers on six tasks and 336 additional lookups. The <a href="#seeds?panel=lookups">24-question panel</a> reuses 240 archived answers and 48 of the task answers. The panels overlap on three questions per model. Keep their scores separate.</p>
   <p>The <a href="#allocation">bit allocation experiment</a> crosses 2–4 bits for keys and values on 24 prompts per model. It also tests individual positions and 16-token blocks using four known and four held-out questions per document. The 816 generations include 120 checks against earlier outputs. Separate replays compare attention outputs on fixed inputs. These checks share documents and cover one quantizer seed.</p>
   <p>The <a href="#guides">question sets experiment</a> adds all six pairs and four triples, with every possible requested key. It scores questions used in the ranking separately from held-out questions. Its storage comparison counts one shared prefix or the sum of four dedicated prefixes. Both require advance knowledge of all four requests.</p>
@@ -342,7 +345,7 @@ function about(downloads=false) {
   main.innerHTML=`<div class="wrap page">${title('06 / Project',downloads?'Download the data':'About the atlas','Research through 31 December 2026 UTC. Project links reviewed on 1 January 2027 UTC. Read the primary sources for the authors’ exact conditions and trade-offs.')}
   <div class="pills">${downloads?link('about','Methodology'):link('downloads','Downloads')}${link('results','Benchmark results')}${link('gaps','Check missing references')}${link('checks','20 synthetic checks')}${out('https://github.com/dmoliveira/kv-cache-atlas/releases','Releases')}${out('https://github.com/dmoliveira/kv-cache-atlas/issues','Report a correction')}</div>
   ${downloads?'':detail}
-  <section class="downloads"><h2>Public datasets</h2><p>Download CSV files individually or get the ${out('https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.11.0','complete release')}. All fields use UTF-8.</p>
+  <section class="downloads"><h2>Public datasets</h2><p>Download CSV files individually or get the ${out('https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.12.0','complete release')}. All fields use UTF-8.</p>
   <div class="trio">${datasets.map(([fn,title,n,note])=>`<a class="tile" download href="data/${fn}.csv"><div class="row split"><span class="label">CSV · ${n} rows</span><span>↓</span></div><h3>${title}</h3><p>${note}</p></a>`).join('')}</div></section></div>`
 }
 function checks(){
@@ -367,7 +370,7 @@ function route(){
   const [routeName,query='']=location.hash.slice(1).split('?')
   const [view,key]=routeName.split('/')
   const q=new URLSearchParams(query)
-  const section=({entry:'timeline',techniques:'timeline',model:'models',sources:'models',checkpoints:'models',seeds:'results',allocation:'results',guides:'results',reuse:'results',visibility:'results',tasks:'results',long:'results',mac:'results',findings:'results',measurements:'results',checks:'results',downloads:'about',compare:'engines',test:'engines',matrix:'engines',gaps:'engines',directory:'engines',featured:'engines'})[view]||view
+  const section=({entry:'timeline',techniques:'timeline',model:'models',sources:'models',checkpoints:'models',depth:'results',seeds:'results',allocation:'results',guides:'results',reuse:'results',visibility:'results',tasks:'results',long:'results',mac:'results',findings:'results',measurements:'results',checks:'results',downloads:'about',compare:'engines',test:'engines',matrix:'engines',gaps:'engines',directory:'engines',featured:'engines'})[view]||view
   for(const a of all('#nav a')){
     const active=a.hash==='#'+section
     a.classList.toggle('current',active)
@@ -380,6 +383,7 @@ function route(){
     case 'techniques':q.set('kind','Technique');timelineView(q);break
     case 'entry':detail(byId[key]);break
     case 'seeds':seedResults(q);break
+    case 'depth':depthResults(q);break
     case 'allocation':allocationResults(q);break
     case 'guides':guideResults(q);break
     case 'reuse':reuseResults(q);break

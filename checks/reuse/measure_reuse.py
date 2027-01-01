@@ -168,16 +168,16 @@ def trial(model, tokenizer, key, case, warm=False, subsets=False):
         del shared
 
 
-def run(args, experiment=trial):
+def run(args, experiment=trial, *, input_hash=v.INPUT_HASH, documents=3):
     if not __debug__:
         raise RuntimeError("Enable assertions")
     assert mx.metal.is_available() and mx.default_device() == mx.gpu
     mx.random.seed(467)
     mx.set_cache_limit(256 * 2**20)
     data = args.prompts.read_bytes()
-    assert hashlib.sha256(data).hexdigest() == v.INPUT_HASH
+    assert hashlib.sha256(data).hexdigest() == input_hash
     cases = [r for r in json.loads(data) if r["task"] == TASK]
-    assert len(cases) == 3
+    assert len(cases) == documents
     print(
         "Runtime",
         {p: version(p) for p in ("mlx", "mlx-lm", "mlx-vlm", "tokenizers", "numpy")},

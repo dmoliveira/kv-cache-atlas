@@ -18,6 +18,7 @@ from allocation_data import (
     paired_csv,
 )
 from bench_data import measurements, replay_csv, summary
+from depth_data import depth_csv, depth_data, depth_report, web_data
 from guide_data import guide_csv, guide_report
 from long_data import markdown, sweep_data, tables
 from reuse_data import reuse_csv, reuse_data, reuse_report
@@ -275,6 +276,7 @@ def build():
     probes = visibility_data(transfer)
     reuse = reuse_data(probes, transfer)
     allocation = allocation_data(reuse)
+    seeds = seed_data(transfer, allocation)
     return {
         "updated": max(t[21] for t in timeline),
         "entries": entries,
@@ -291,7 +293,8 @@ def build():
         "visibility": probes,
         "reuse": reuse,
         "allocation": allocation,
-        "seeds": seed_data(transfer, allocation),
+        "seeds": seeds,
+        "depth": depth_data(allocation, seeds),
         "cache": load("cache-checks"),
         "layers": load("layer-checks"),
     }
@@ -369,9 +372,11 @@ if __name__ == "__main__":
     long_table, long_answers = tables(data["long"])
     content = (
         "// Generated from data/*.csv and checks/**/runs/*.jsonl by scripts/build.py\nwindow.ATLAS = "
-        + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace(
-            "<", r"\u003c"
-        )
+        + json.dumps(
+            {**data, "depth": web_data(data["depth"])},
+            ensure_ascii=False,
+            separators=(",", ":"),
+        ).replace("<", r"\u003c")
         + ";\n"
     )
     for path, text in [
@@ -392,6 +397,9 @@ if __name__ == "__main__":
             ROOT / "checks/visibility/RESULTS.md",
             visibility_report(data["visibility"], data["transfer"]),
         ),
+        (DATA / "depth.csv", depth_csv(data["depth"])),
+        (DATA / "depth-pairs.csv", depth_csv(data["depth"], pairs=True)),
+        (ROOT / "checks/reuse/DEPTH-RESULTS.md", depth_report(data["depth"])),
         (DATA / "seeds.csv", seed_csv(data["seeds"], "rows")),
         (DATA / "seed-lookups.csv", seed_csv(data["seeds"], "lookups")),
         (DATA / "seed-pairs.csv", seed_pairs_csv(data["seeds"])),
@@ -417,7 +425,7 @@ if __name__ == "__main__":
             + sum(r["origin"] == "lookup" for r in value["lookups"])
             if key == "seeds"
             else len(value["rows"]) + len(value.get("subsets", []))
-            if key in ("visibility", "reuse", "allocation")
+            if key in ("visibility", "reuse", "allocation", "depth")
             else len(value)
             for key, value in data.items()
             if isinstance(value, (list, dict))

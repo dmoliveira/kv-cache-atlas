@@ -2,6 +2,8 @@
 
 [All question sets](https://dmoliveira.github.io/kv-cache-atlas/#guides) · [Open the original grid](https://dmoliveira.github.io/kv-cache-atlas/#reuse) · [Results](RESULTS.md) · [360 observations](../../docs/data/reuse.csv) · [4B raw answers](runs/vl4.jsonl) · [8B raw answers](runs/vl8.jsonl)
 
+The [layer placement study](DEPTH.md) tests fixed key widths across layers on six documents. [Compare the answers](https://dmoliveira.github.io/kv-cache-atlas/#depth) · [Audit the results](DEPTH-RESULTS.md)
+
 The [three-seed follow-up](../transfer/SEEDS.md) checks the same prompts at four key/value bit splits. [Inspect full and partial scores](../transfer/SEEDS-RESULTS.md).
 
 **Follow-up with eight questions per document.** Compare [nine key/value bit pairs](https://dmoliveira.github.io/kv-cache-atlas/#allocation) and three ways to share a position budget. The [protocol](BUDGET.md) covers the extra facts, rank rules, fixed-input attention checks and shuffled control. See [the full tables](ALLOCATION.md).
