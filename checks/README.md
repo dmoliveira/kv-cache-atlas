@@ -2,6 +2,8 @@
 
 [Interactive M5 Pro results](https://dmoliveira.github.io/kv-cache-atlas/#mac) · [All 30 comparisons](RESULTS.md) · [360 rows of CSV](../docs/data/mac.csv) · [Raw JSONL](runs/) · [File manifest](manifest.json)
 
+For **three TurboQuant seeds**, see the [protocol](transfer/SEEDS.md), [all scores](transfer/SEEDS-RESULTS.md) and [interactive comparisons](https://dmoliveira.github.io/kv-cache-atlas/#seeds).
+
 For **key versus value precision** and **16-token selection**, see the [bit grid and matched controls](reuse/ALLOCATION.md), [protocol and commands](reuse/BUDGET.md), [816 generations](../docs/data/allocation.csv), and [432 attention checks](../docs/data/attention.csv).
 
 For **partially known questions**, see the [16 question sets](reuse/GUIDES.md) and [840 answers](../docs/data/guides.csv). The combined file includes the 360 original answers.

@@ -2,4 +2,9 @@
 set -eu
 p=/Applications/oMLX.app/Contents/Resources/Python
 export PYTHONPATH="$p/framework-mlx-base/lib/python3.11/site-packages"
-exec "$p/cpython-3.11/bin/python3" -B "$(dirname "$0")/measure.py" "$@"
+runner=measure.py
+if [[ ${1:-} == --seeds ]]; then
+  shift
+  runner=measure_seeds.py
+fi
+exec "$p/cpython-3.11/bin/python3" -B "$(dirname "$0")/$runner" "$@"

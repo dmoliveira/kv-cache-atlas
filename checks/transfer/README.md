@@ -2,6 +2,8 @@
 
 [Explore individual answers](https://dmoliveira.github.io/kv-cache-atlas/#tasks) · [Results and costs](RESULTS.md) · [Download the CSV](../../docs/data/task-runs.csv) · [Raw JSONL](runs/) · [Input manifest](inputs.json)
 
+The [three-seed follow-up](../transfer/SEEDS.md) checks the same prompts at four key/value bit splits. [Inspect full and partial scores](../transfer/SEEDS-RESULTS.md).
+
 **Question.** At roughly one quarter of the original cache size, how much does it matter whether a policy keeps all positions or discards three quarters of them?
 
 This is an exploratory sample of 18 prompts. The 216 original answers are two text decoders × six policies × 18 prompts. A follow-up repeats the same three four-value prompts at a longer output limit for **every** policy and model. The 36 repeated answers are separate from the original scores. The benchmark names identify the source tasks. Official leaderboard results use other prompts, datasets, lengths, sample counts and generation settings.

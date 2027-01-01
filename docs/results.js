@@ -6,7 +6,7 @@ function resultHeader(active, description, download, downloadLabel) {
     ['results','Published',benchmarks.length,'M4 20V10m8 10V4m8 16v-6'],
     ['reuse','Reuse',window.ATLAS.reuse.rows.length+window.ATLAS.reuse.subsets.length+window.ATLAS.allocation.rows.length,'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
     ['visibility','Probes',window.ATLAS.visibility.rows.length,'M2 12q10-16 20 0-10 16-20 0ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0'],
-    ['tasks','Tasks',window.ATLAS.transfer.rows.length+window.ATLAS.transfer.retest.length,'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
+    ['tasks','Tasks',window.ATLAS.transfer.rows.length+window.ATLAS.transfer.retest.length+window.ATLAS.seeds.rows.length+window.ATLAS.seeds.lookups.filter(r=>r.origin==='lookup').length,'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
     ['long','8K–64K',window.ATLAS.long.pairs.length,'M3 3v18h18M6 15l5-6 4 3 6-8'],
     ['mac','1K–4K',window.ATLAS.mac.length,'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3'],
     ['measurements','Layers',cache.length+layers.length,'M2 5h20v12H2zM8 21h8m-4-4v4'],
@@ -42,7 +42,7 @@ function localTaskLink(id) {
 function benchmarkLinks(e,withSamples=true) {
   const sample=withSamples?localTaskLink(e.id):''
   const related=relatedStudies(e)
-  return (related.length||sample) ? `<div class="links benchmarkLinks">${sample}${e.id==='tq'?link('allocation','K/V bit grid →')+link('long?mode=tq4','64K on M5 Pro →')+link('mac','1K–4K lookups →'):''}${related.map(s=>link('results?study='+s.id,s.name+' →')).join('')}</div>` : ''
+  return (related.length||sample) ? `<div class="links benchmarkLinks">${sample}${e.id==='tq'?link('seeds','Compare three seeds →')+link('allocation','K/V bit grid →')+link('long?mode=tq4','64K on M5 Pro →')+link('mac','1K–4K lookups →'):''}${related.map(s=>link('results?study='+s.id,s.name+' →')).join('')}</div>` : ''
 }
 
 // Keep the precision used in the source, including trailing zeroes.
@@ -188,7 +188,7 @@ function resultsView(q) {
     const extraSources=study.id==='recache'?out(study.source[1].split('#')[0]+'#S6.T4','Unseen tools · Table 4'):
       study.id==='kvboost'?doc.links.filter(([name])=>name==='Benchmark caveat').map(([name,url])=>out(url,name)).join(''):
       ['kvsquared','fas','quill','defect','spill'].includes(doc.id)?link('guides','M5 Pro question sets →'):
-      ['tq','tqv'].includes(doc.id)?link('allocation','M5 Pro bit grid →'):
+      ['tq','tqv'].includes(doc.id)?link('seeds','M5 Pro seed comparison →')+link('allocation','M5 Pro bit grid →'):
       study.id==='contrast'?link('reuse','M5 Pro question pairs →'):
       study.id==='bitsdetail'?doc.links.filter(([label])=>label.startsWith(s.model+' · ')).map(([label,url])=>out(url,label.slice(s.model.length+3)+' JSON')).join(' '):
       study.id==='lastscale'?doc.links.filter(([label])=>label==='Serving benchmark').map(([label,url])=>out(url,label)).join(' '):''

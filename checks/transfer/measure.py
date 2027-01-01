@@ -138,7 +138,7 @@ def test_policy(model, tok, original, mode, question, trace, row, cap):
     )
 
 
-def trial(model, tok, key, example, ix, cap=LIMIT):
+def prepare_case(model, tok, key, example):
     def encode(s):
         return tok.encode(s, add_special_tokens=False).ids
 
@@ -174,6 +174,11 @@ def trial(model, tok, key, example, ix, cap=LIMIT):
         "prefill_ms": prefill,
         "prefill_peak": mx.get_peak_memory(),
     }
+    return original, question, trace, row
+
+
+def trial(model, tok, key, example, ix, cap=LIMIT):
+    original, question, trace, row = prepare_case(model, tok, key, example)
     modes = list(POLICIES)
     shift = ix % len(modes)
     for order, mode in enumerate(modes[shift:] + modes[:shift]):

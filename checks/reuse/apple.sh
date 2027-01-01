@@ -3,6 +3,10 @@ set -eu
 p=/Applications/oMLX.app/Contents/Resources/Python
 export PYTHONPATH="$p/framework-mlx-base/lib/python3.11/site-packages"
 runner=measure_reuse.py
+if [[ ${1:-} == --seeds ]]; then
+  shift
+  runner=measure_seed_lookups.py
+fi
 if [[ ${1:-} == --budget ]]; then
   shift
   runner=measure_budget.py

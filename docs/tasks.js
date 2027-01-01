@@ -40,6 +40,7 @@ function taskResults(q) {
   }
   main.innerHTML=`<div class="wrap page resultsPage taskPage">
     ${resultHeader('tasks','Compare six cache policies on the same 18 prompts from RULER and LongBench.','task-runs','CSV · '+(rows.length+retest.length)+' answers')}
+    ${taskTabs('tasks')}
     <section class="panel taskPanel" aria-labelledby="taskTitle">
       <div class="taskHero">
         <div><div class="eyebrow">Apple M5 Pro · 64 GiB · MLX</div><h2 id="taskTitle">Which answers survive?</h2>
@@ -126,6 +127,7 @@ function taskResults(q) {
         ${batch.map(r=>`<p><b>${task} · ${safe(r.source_id)}</b><br>Prefill ${format(r.prefill_ms)} ms · setup ${format(r.setup_ms)} ms · answer ${format(r.wall_ms)} ms · ${count(r.kept)} retained positions<br><code>SHA-256 ${r.digest}</code></p>`).join('')}
       </details>
       <div class="links">${pick(model)}${out(models[model].files,'Pinned files')}${route?link('entry/'+route,'Related method →'):''}${link('mac?model='+model,'1K–4K lookups →')}${out(repo.replace('/tree/','/blob/')+'/runs/'+model+(answerLimit(task)===extended?'-'+extended:'')+'.jsonl','Raw answers')}</div>`
+    taskLinks(model,cap,mode,task)
     sync('tasks',{model,mode,task,metric:metric==='credit'?'':metric,cap:cap===limit?'':cap})
   }
   all('[data-cap]').forEach(el=>el.onclick=()=>{cap=+el.dataset.cap;task=retestTask;renderMatrix()})

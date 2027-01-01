@@ -91,6 +91,7 @@ function allocationResults(q){
       </div>
       <div id="allocCost"></div>
       <div id="allocRead" aria-live="polite"></div>
+      <div class="links"><a id="allocSeed" href="#seeds?panel=lookups"></a></div>
     </section>
     <section class="panel reuseAll allocDiag">
       <div class="allocTop"><h3>How much does attention change?</h3>${select('allocCodec','Bit pair',choices.filter(([m])=>codecs[m]))}</div>
@@ -122,6 +123,9 @@ function allocationResults(q){
       ${r.response&&!r.response.trim()?'<small>Whitespace only</small>':''}</article>`
     $('#allocRead').innerHTML=`<p><strong>Document ${index+1} · ${letters[asked]} · ${safe(b.key)}</strong> <span>Answer starts at token ${count(b.span[0]+1)} of ${count(b.prefix)}</span></p>
       <div>${card(a,'Baseline')}${card(b,'Selected')}</div>`
+    const split=['tq4','tq42','tq3','tq24'].includes(mode)?mode:'tq42'
+    $('#allocSeed').href=`#seeds?panel=lookups&model=${model}&mode=${split}&index=${index}&asked=${asked}${strict?'&grade=strict':''}`
+    $('#allocSeed').textContent=`Check this question at three seeds with ${name(split)} →`
     sync('allocation',{model,mode,base,budget,index:String(index),asked:String(asked),grade:strict?'strict':''})
     const params=`?model=${model}&budget=${budget}&index=${index}${asked<4?'&asked='+asked:''}`
     all('.guideTabs a')[0].href='#reuse'+params

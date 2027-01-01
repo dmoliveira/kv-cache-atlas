@@ -234,6 +234,7 @@ def check_data():
     check_visibility(data["visibility"])
     check_long(data["long"])
     check_samples(data["transfer"])
+    check_seeds(data)
     mac = data["mac"]
     assert len(mac) == len(load("mac")) == 360
     assert Counter(r["model"] for r in mac) == {"vl4": 120, "vl8": 120, "phi": 120}
@@ -266,6 +267,165 @@ def check_data():
     assert next(e["route"] for e in techniques if e["id"] == "commvq") == "Port needed"
     print(
         "Research counts, paired benchmarks, configuration limits and synthetic results passed."
+    )
+
+
+def check_seeds(data):
+    import csv
+    import json
+
+    from reuse_data import first_number, numeric_answer
+    from seed_data import check_answer, pair_runs, stability
+    from transfer_data import score
+
+    batch = data["seeds"]
+    tasks, lookups = batch["rows"], batch["lookups"]
+    assert batch["seeds"] == (0, 17, 42)
+    assert len(tasks) == len(load("seeds")) == 468
+    assert len(lookups) == len(load("seed-lookups")) == 624
+    assert len(load("seed-pairs")) == 142
+    assert Counter(r["origin"] for r in lookups) == {
+        "tasks": 48,
+        "allocation": 240,
+        "lookup": 336,
+    }
+    assert sum(r["cap"] == 128 for r in tasks) == 78
+    for key, total in (("repeat_32", 72), ("repeat_128", 12), ("repeat_grid", 30)):
+        assert Counter(r[key] for r in tasks) == {True: total, None: 468 - total}
+    assert (
+        sum(r["repeat_grid"] is not None or r["repeat_32"] is not None for r in tasks)
+        == 90
+    )
+
+    for fname, rows in (("seeds", tasks), ("seed-lookups", lookups)):
+        with (ROOT / "docs/data" / (fname + ".csv")).open(
+            newline="", encoding="utf-8"
+        ) as src:
+            for r, entry in zip(rows, csv.DictReader(src), strict=True):
+                assert r["response"] == json.loads(entry["response"])
+                assert r["tokens"] == json.loads(entry["tokens"])
+                assert r["targets"] == json.loads(entry["targets"])
+                assert r["digest"] == entry["digest"]
+                assert r["cache_bytes"] == r["prefix"] * 147456 * float(
+                    entry["prefix_ratio"]
+                )
+                assert len(r["tokens"]) == int(entry["output_tokens"])
+                if fname == "seeds":
+                    assert r["early"] == json.loads(entry["early"])
+                    expected = score(r["task"], r["targets"], r["response"])
+                    assert score(r["task"], r["targets"], r["early"]) == float(
+                        entry["short_score"]
+                    )
+                else:
+                    assert (
+                        r["setup_uses"]
+                        == {"allocation": 8, "tasks": 1, "lookup": 7}[r["origin"]]
+                    )
+                    expected = int(numeric_answer(r["response"]) == r["targets"][0])
+                    assert int(first_number(r["response"]) == r["targets"][0]) == int(
+                        entry["strict_score"]
+                    )
+                assert expected == float(entry["score"])
+
+    for model in ("vl4", "vl8"):
+        tb = [r for r in tasks if r["model"] == model]
+        lb = [r for r in lookups if r["model"] == model]
+        assert len({r["digest"] for r in tb}) == 18
+        assert len({r["digest"] for r in lb}) == 24
+        keys = ("index", "mode", "seed")
+        original = {
+            tuple(r[f] for f in keys): r for r in tb if r["task"] == "niah_multikey_2"
+        }
+        for r in lb:
+            if r["asked"] == 0:
+                before = original[tuple(r[f] for f in keys)]
+                assert all(
+                    before[f] == r[f]
+                    for f in ("tokens", "response", "prefix", "question", "targets")
+                )
+        by_seed = {}
+        for r in tb:
+            check_answer(r, by_seed)
+        assert len({digest for pair in by_seed.values() for digest in pair}) == 6
+        sample = next(r for r in tb if r["seed"] == 0)
+        for change in (
+            {"seed": 1},
+            {"sign_hashes": by_seed[17]},
+            {"cache_bytes": sample["cache_bytes"] + 1},
+        ):
+            try:
+                check_answer({**sample, **change}, by_seed)
+            except AssertionError:
+                continue
+            raise AssertionError(
+                "Accepted an inconsistent seed, sign vector or cache size"
+            )
+        for subset in (tb, lb):
+            for mode in ("tq4", "tq42", "tq3", "tq24"):
+                hits, counts, changed = stability(subset, mode)
+                assert sum(counts) == len(subset) // 13
+                assert sum(hits) == sum(i * n for i, n in enumerate(counts))
+                assert counts[1] + counts[2] <= changed <= sum(counts)
+    small = [r for r in tasks if r["model"] == "vl4"]
+    assert stability(small, "tq42") == ([13, 15, 14], [3, 0, 3, 12], 3)
+    assert stability(small, "tq4") == ([14, 13, 13], [4, 1, 0, 13], 1)
+    assert stability(small, "tq42", "short_score")[0] == [12, 12, 12]
+    assert stability(small, "tq24")[1][-1] == 0
+
+    large = [r for r in tasks if r["model"] == "vl8"]
+    assert stability(large, "tq4") == ([14, 15, 14], [3, 1, 0, 14], 1)
+    assert stability(large, "tq42") == ([12, 15, 15], [2, 2, 2, 12], 4)
+    small_lookup = [r for r in lookups if r["model"] == "vl4"]
+    large_lookup = [r for r in lookups if r["model"] == "vl8"]
+    for cohort in (small_lookup, large_lookup):
+        for m in ("tq4", "tq42"):
+            assert stability(cohort, m) == ([24, 24, 24], [0, 0, 0, 24], 0)
+        assert stability(cohort, "tq24") == ([0, 0, 0], [24, 0, 0, 0], 0)
+    assert stability(large_lookup, "tq42", "strict_score")[0] == [22, 23, 23]
+    assert stability(large_lookup, "tq3")[0] == [18, 19, 23]
+    assert stability(small_lookup, "tq3") == ([0, 2, 4], [18, 6, 0, 0], 6)
+    same_answers = {
+        frozenset(
+            r["digest"]
+            for r in small
+            if r["mode"] == m and r["seed"] == s and r["short_score"] == 1
+        )
+        for m in ("tq4", "tq42")
+        for s in batch["seeds"]
+    }
+    assert len(same_answers) == 1
+    panels = Counter()
+    extra_tokens = []
+    for summary, runs in pair_runs(batch):
+        left, right = runs["baseline"], runs["candidate"]
+        n = summary["prompts"]
+        panels[summary["panel"]] += 1
+        if (summary["panel"], summary["baseline"], summary["candidate"]) == (
+            "lookups",
+            "tq4",
+            "tq42",
+        ):
+            extra_tokens.append(
+                summary["candidate_completion_tokens"]
+                - summary["baseline_completion_tokens"]
+            )
+        assert summary["baseline_turns"] == summary["candidate_turns"] == n
+        assert len({r["task_id"] for r in left}) == n
+        assert (
+            summary["candidate_passed"] - summary["baseline_passed"]
+            == summary["gains"] - summary["losses"]
+        )
+        for x, y in zip(left, right, strict=True):
+            assert all(
+                x[f] == y[f]
+                for f in ("task_id", "prompt_tokens", "cached_prompt_tokens")
+            )
+            if summary["panel"] == "limit":
+                assert x["completion_tokens"] == min(32, y["completion_tokens"])
+    assert extra_tokens == [101, 62, 62, 150, 63, 197]
+    assert panels == {"tasks": 58, "lookups": 58, "limit": 26}
+    print(
+        "TurboQuant seed controls, CSV grades, sign vectors and 142 matched comparisons passed."
     )
 
 
@@ -720,6 +880,8 @@ def check_files():
         "checks/long/RESULTS.md",
         "checks/transfer/README.md",
         "checks/transfer/RESULTS.md",
+        "checks/transfer/SEEDS.md",
+        "checks/transfer/SEEDS-RESULTS.md",
         "checks/reuse/README.md",
         "checks/reuse/RESULTS.md",
         "checks/reuse/GUIDES.md",

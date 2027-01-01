@@ -6,10 +6,11 @@
 
 <p align="center">
   <a href="https://dmoliveira.github.io/kv-cache-atlas/"><img alt="Explore the atlas on GitHub Pages" src="docs/assets/badge-pages.svg"></a>
-  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.9.0"><img alt="Release v1.9.0" src="docs/assets/badge-release.svg"></a>
+  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.10.0"><img alt="Release v1.10.0" src="docs/assets/badge-release.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#timeline?kind=Technique"><img alt="228 techniques" src="docs/assets/badge-techniques.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#engines"><img alt="419 reviewed technique and project pairs" src="docs/assets/badge-matrix.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#papers"><img alt="1,187 indexed papers" src="docs/assets/badge-papers.svg"></a>
+  <a href="https://dmoliveira.github.io/kv-cache-atlas/#seeds"><img alt="804 generations with three TurboQuant seeds and BF16 controls" src="docs/assets/badge-seeds.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#allocation"><img alt="816 answers across 17 KV policies" src="docs/assets/badge-allocation.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#guides"><img alt="840 answers on shared documents" src="docs/assets/badge-reuse.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#visibility"><img alt="210 question visibility runs" src="docs/assets/badge-visibility.svg"></a>
@@ -38,6 +39,7 @@ A language model saves keys and values from earlier tokens so it can continue a 
 
 | Question | Explore |
 | --- | --- |
+| Does changing only the quantizer seed matter? | [Six tasks](https://dmoliveira.github.io/kv-cache-atlas/#seeds) · [24 lookups](https://dmoliveira.github.io/kv-cache-atlas/#seeds?panel=lookups) · [Per-task scores](checks/transfer/SEEDS-RESULTS.md) |
 | Where should I spend the bits on a 64 GiB Mac? | [Nine TurboQuant layouts](https://dmoliveira.github.io/kv-cache-atlas/#allocation) · [Compare 8B with 4B](https://dmoliveira.github.io/kv-cache-atlas/#allocation?model=vl8) · [All 17 policies](checks/reuse/ALLOCATION.md) |
 | What changes if I keep blocks of 16 tokens? | [Inspect every gain and loss](https://dmoliveira.github.io/kv-cache-atlas/#allocation?mode=tile-16&base=pool-16&asked=0) · [Shuffled control](checks/reuse/BUDGET.md#shuffled-control) |
 | How many questions should guide a cache? | [Try all 16 sets](https://dmoliveira.github.io/kv-cache-atlas/#guides) · [840 observations](docs/data/guides.csv) · [Shared vs dedicated caches](checks/reuse/GUIDES.md) |
@@ -55,11 +57,38 @@ A language model saves keys and values from earlier tokens so it can continue a 
 | What could fit on a 64 GiB Mac? | [86 checkpoint records](https://dmoliveira.github.io/kv-cache-atlas/#models?ctx=16&budget=40) · [MLX adaptations](https://dmoliveira.github.io/kv-cache-atlas/#timeline?kind=Technique&route=MLX+adaptation) |
 | What should I measure next? | [Per-technique test plans](https://dmoliveira.github.io/kv-cache-atlas/#test) · [Missing evidence](https://dmoliveira.github.io/kv-cache-atlas/#gaps) · [Synthetic checks](checks/README.md) |
 
+## 🎲 Does the TurboQuant result depend on the seed?
+
+[![Three seeds on 18 prompts with 4B, showing per-seed scores and which prompts passed every time](research/seeds.png)](https://dmoliveira.github.io/kv-cache-atlas/#seeds)
+
+**For these numeric lookups, start with 4-bit keys and 2-bit values.** On both Qwen3-VL models, 4/2 and 4/4 each scored 24/24 at seeds 0, 17 and 42. A 4/2 cache used **24.24% fewer prefix bytes** than 4/4. Across the 24 answers it generated 62–101 extra tokens on 4B and 63–197 extra tokens on 8B. If consistent full credit across different tasks matters more, try 4/4 first.
+
+At the same 100 bytes per position per KV head, [3/3 on 4B](https://dmoliveira.github.io/kv-cache-atlas/#seeds?panel=lookups&mode=tq3&index=0&asked=3) scored 0, 2 and 4 out of 24. [3/3 on 8B](https://dmoliveira.github.io/kv-cache-atlas/#seeds?panel=lookups&model=vl8&mode=tq3) scored 18, 19 and 23. The 2/4 split scored zero on both models at every seed.
+
+The **six-task panel** counts full credit out of 18 prompts. Each column uses the same prompts. The final column counts the prompts that passed at all three seeds. Only the four-value task allows 128 tokens. All other answers stop by 32.
+
+| Qwen3-VL | Key / value bits | Seed 0 | Seed 17 | Seed 42 | Passed all three |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 4B | [4 / 4](https://dmoliveira.github.io/kv-cache-atlas/#seeds?model=vl4&mode=tq4) | 14 | 13 | 13 | 13 |
+| 4B | [4 / 2](https://dmoliveira.github.io/kv-cache-atlas/#seeds?model=vl4&mode=tq42) | 13 | 15 | 14 | 12 |
+| 8B | [4 / 4](https://dmoliveira.github.io/kv-cache-atlas/#seeds?model=vl8&mode=tq4) | 14 | 15 | 14 | 14 |
+| 8B | [4 / 2](https://dmoliveira.github.io/kv-cache-atlas/#seeds?model=vl8&mode=tq42) | 12 | 15 | 15 | 12 |
+
+**For longer answers the order changed.** On 4B, both 4/4 and 4/2 earned full credit on the same 12 of 18 prompts at a 32-token cap. Allowing 128 tokens on just the three four-value prompts put 4/4 ahead by one at seed zero. At seed 17, 4/2 led by two. [Compare the missing fourth value](https://dmoliveira.github.io/kv-cache-atlas/#seeds?model=vl4&mode=tq42&task=niah_multivalue&index=0&cap=128) and switch the matched seed.
+
+**The 8B tie at seed 17 hides a trade-off.** With 4/2, the model [counted eight distinct paragraphs correctly](https://dmoliveira.github.io/kv-cache-atlas/#seeds?model=vl8&task=passage_count&index=0&seed=17) but [returned three of four values](https://dmoliveira.github.io/kv-cache-atlas/#seeds?model=vl8&task=niah_multivalue&index=1&seed=17) on a question 4/4 answered in full.
+
+**A formatting detail changed the grade.** On 8B the [same 4/2 answer](https://dmoliveira.github.io/kv-cache-atlas/#seeds?model=vl8&task=niah_multikey_2&index=2) contained `8,725,762` for the target `8725762`. RULER looked for the uninterrupted string. The [numeric lookup rule](https://dmoliveira.github.io/kv-cache-atlas/#seeds?panel=lookups&model=vl8&index=2&asked=0) accepted the commas. [Strict grading](https://dmoliveira.github.io/kv-cache-atlas/#seeds?panel=lookups&model=vl8&mode=tq42&grade=strict) gave 4/2 scores of 22, 23 and 23 out of 24.
+
+The 804 generations include 90 checks of earlier settings. The panels overlap on three questions per model. We used the same two text decoders, three quantizer seeds and greedy decoding on a 64 GiB M5 Pro. The percentages describe stored prefix bytes. Other workloads on the Mac limit timing comparisons.
+
+[Per-task results](checks/transfer/SEEDS-RESULTS.md) · [Protocol and commands](checks/transfer/SEEDS.md) · [468 task rows](docs/data/seeds.csv) · [624 lookup rows with provenance](docs/data/seed-lookups.csv) · [142 matched comparisons](docs/data/seed-pairs.csv)
+
 ## 🧮 Should keys and values get the same number of bits?
 
 [![M5 Pro results for the nine TurboQuant bit pairs and the three ways to use 100 bytes per position in a KV head](research/allocation.png)](https://dmoliveira.github.io/kv-cache-atlas/#allocation)
 
-**Start with 4-bit keys and 2-bit values for this lookup test.** Both checkpoints retrieved the right first number on all 24 prompts using **19.53% of BF16 prefix storage**. Moving two bits from keys to values lost all 24 answers on each model. The weights stayed at 4 bits throughout.
+**The original grid used seed zero.** With 4-bit keys and 2-bit values, both checkpoints retrieved the right first number on all 24 prompts using **19.53% of BF16 prefix storage**. Moving two bits from keys to values lost all 24 answers on each model. The weights stayed at 4 bits throughout.
 
 | Stored K/V | Bytes per position per KV head | Qwen3-VL 4B | Qwen3-VL 8B |
 | --- | ---: | ---: | ---: |
@@ -315,6 +344,7 @@ Each estimate uses the selected MLX conversion plus one 16-bit KV cache. The [Ma
 
 The **31 December 2026 UTC** snapshot includes 228 techniques and 73 related records. The timeline is curated. The project evidence review covers links checked on 1 January 2027 UTC. The paper index is broader and includes title matches for further reading. A model mentioned in an experiment may be a control, a derivative or a simulated layout.
 
+- [Three seeds on six tasks](docs/data/seeds.csv) · [Lookup panel](docs/data/seed-lookups.csv) · [142 matched comparisons](docs/data/seed-pairs.csv) · [Protocol and commands](checks/transfer/SEEDS.md)
 - [KV precision and positions](docs/data/allocation.csv) · [Attention replay](docs/data/attention.csv) · [Paired costs](docs/data/allocation-pairs.csv) · [Method and audit](checks/reuse/BUDGET.md)
 - [All 16 question sets](docs/data/guides.csv) · [Paired changes and storage](checks/reuse/GUIDES.md) · [Report generator](scripts/guide_data.py)
 - [Shared documents and independent questions](docs/data/reuse.csv) · [Raw answers](checks/reuse/runs/) · [Grading rules](checks/reuse/panels.py) · [Paired comparisons](checks/reuse/paired.py)
@@ -346,6 +376,6 @@ python3 tests/verify.py
 
 ## 📦 Releases and credits
 
-[Release notes](CHANGELOG.md) · [Download v1.9.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.9.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
+[Release notes](CHANGELOG.md) · [Download v1.10.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.10.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
 
 Thanks to the researchers and maintainers whose work is linked throughout the atlas. [Third-party notices](NOTICES.md) document the bundled fonts and external research materials.

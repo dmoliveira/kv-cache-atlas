@@ -21,6 +21,7 @@ from bench_data import measurements, replay_csv, summary
 from guide_data import guide_csv, guide_report
 from long_data import markdown, sweep_data, tables
 from reuse_data import reuse_csv, reuse_data, reuse_report
+from seed_data import seed_csv, seed_data, seed_pairs_csv, seed_report
 from transfer_data import observations, task_data, task_report
 from visibility_data import visibility_csv, visibility_data, visibility_report
 
@@ -273,6 +274,7 @@ def build():
     transfer = task_data(models)
     probes = visibility_data(transfer)
     reuse = reuse_data(probes, transfer)
+    allocation = allocation_data(reuse)
     return {
         "updated": max(t[21] for t in timeline),
         "entries": entries,
@@ -288,7 +290,8 @@ def build():
         "transfer": transfer,
         "visibility": probes,
         "reuse": reuse,
-        "allocation": allocation_data(reuse),
+        "allocation": allocation,
+        "seeds": seed_data(transfer, allocation),
         "cache": load("cache-checks"),
         "layers": load("layer-checks"),
     }
@@ -389,6 +392,10 @@ if __name__ == "__main__":
             ROOT / "checks/visibility/RESULTS.md",
             visibility_report(data["visibility"], data["transfer"]),
         ),
+        (DATA / "seeds.csv", seed_csv(data["seeds"], "rows")),
+        (DATA / "seed-lookups.csv", seed_csv(data["seeds"], "lookups")),
+        (DATA / "seed-pairs.csv", seed_pairs_csv(data["seeds"])),
+        (ROOT / "checks/transfer/SEEDS-RESULTS.md", seed_report(data["seeds"])),
         (DATA / "task-runs.csv", observations(data["transfer"])),
         (ROOT / "checks/transfer/RESULTS.md", task_report(data["transfer"])),
         (DATA / "long-summary.csv", long_table),
@@ -406,6 +413,9 @@ if __name__ == "__main__":
             if key == "long"
             else len(value["rows"]) + len(value["retest"])
             if key == "transfer"
+            else len(value["rows"])
+            + sum(r["origin"] == "lookup" for r in value["lookups"])
+            if key == "seeds"
             else len(value["rows"]) + len(value.get("subsets", []))
             if key in ("visibility", "reuse", "allocation")
             else len(value)

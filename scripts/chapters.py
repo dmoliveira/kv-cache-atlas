@@ -23,7 +23,7 @@ def pages():
     index = [
         "# 📚 Research archive",
         f"Browse {len(entries)} entries in chronological order. The dates refer to the named event. Results can come from a later revision. Follow a source to check the experiment, hardware and baseline.",
-        f"[Interactive timeline]({SITE}#timeline) · [Inference matrix]({SITE}#engines) · [Compare]({SITE}#compare) · [Study models]({SITE}#sources) · [Reference files]({SITE}#checkpoints) · [KV allocation]({SITE}#allocation) · [Question sets]({SITE}#guides) · [Cache reuse]({SITE}#reuse) · [Query visibility]({SITE}#visibility) · [M5 Pro tasks]({SITE}#tasks) · [Download the data](../docs/data/)",
+        f"[Interactive timeline]({SITE}#timeline) · [Inference matrix]({SITE}#engines) · [Compare]({SITE}#compare) · [Study models]({SITE}#sources) · [Reference files]({SITE}#checkpoints) · [Seed sensitivity]({SITE}#seeds) · [KV allocation]({SITE}#allocation) · [Question sets]({SITE}#guides) · [Cache reuse]({SITE}#reuse) · [Query visibility]({SITE}#visibility) · [M5 Pro tasks]({SITE}#tasks) · [Download the data](../docs/data/)",
         "| Year | Entries | Techniques | Other milestones |",
         "| --- | ---: | ---: | ---: |",
     ]
@@ -78,7 +78,7 @@ def pages():
                 )
                 if e["id"] == "tq":
                     page.append(
-                        f"[M5 Pro results]({SITE}#mac) · [Reproduction guide](../checks/README.md)"
+                        f"[Three quantizer seeds]({SITE}#seeds) · [Nine bit splits]({SITE}#allocation) · [Short lookups]({SITE}#mac) · [Reproduction guide](../checks/README.md)"
                     )
                 for t in data["targets"].get(e["id"], []):
                     page.append(

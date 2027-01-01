@@ -285,6 +285,61 @@ async function verify(browser,width){
   await check()
   await go('tasks?mode=bad&model=bad&task=toString&metric=absent','.taskPanel')
   assert.match(await text('.taskBreakdown h2'),/TurboQuant/)
+  await page.click('.seedTabs [data-panel=seeds]')
+  await page.waitForSelector('#seedPrompt code')
+  assert.match(page.url(),/panel=tasks&model=vl4&mode=tq4/)
+  assert.equal(await count('.seedRow'),4)
+  assert.equal(await count('.seedEntries button'),18)
+  assert.equal(await count('#seedPrompt .seedResponse code'),4)
+  await page.click('.seedRow[data-pair=tq42]')
+  await page.click('.seedBoard [data-limit="128"]')
+  assert.match(page.url(),/cap=128/)
+  assert.match(await text('#seedQuestionTitle'),/K4 \/ V2/)
+  await page.click('.seedEntries [data-prompt="6"]')
+  assert.equal(await count('#seedPrompt .seedTargets code'),4)
+  assert.equal(await text('#seedPaired .seedResponse:last-child b'),'75%')
+  assert.equal(await count('#seedPaired .seedResponse:last-child .seedMatches .no'),1)
+  assert.match(await text('#seedPaired .seedResponse:last-child .seedMatches .no'),/5418934/)
+  await page.click('[data-matched="17"]')
+  assert.match(page.url(),/seed=17/)
+  assert.equal(await text('#seedPaired .seedResponse:last-child b'),'100%')
+  await page.selectOption('#seedBase','tq3')
+  assert.match(await text('#seedBudget'),/Both splits use 100 bytes/)
+  assert.match(page.url(),/base=tq3/)
+  await page.selectOption('#seedBase','full')
+  assert.match(await text('#seedBudget'),/80.47% less/)
+  assert.equal(await text('#seedPaired .seedResponse:first-child strong'),'Full BF16')
+  await page.selectOption('#seedBase','tq4')
+  await page.click('#seedNext')
+  await check()
+  await page.locator('.seedChanges [data-open]').first().click()
+  assert.equal(await count('#seedPaired .seedResponse'),2)
+  assert.match(await text('#pairSource'),/4B/)
+  await page.click('.seedBoard [data-size=vl8]')
+  await page.click('.seedTabs [data-panel=lookups]')
+  await page.waitForSelector('.seedEntries.wide')
+  assert.equal(await count('.seedEntries button'),24)
+  assert.match(page.url(),/panel=lookups&model=vl8&mode=tq42/)
+  await page.click('.seedBoard [data-grade=strict]')
+  await page.click('.seedEntries [data-prompt="23"]')
+  assert.match(page.url(),/index=2&asked=7&grade=strict/)
+  assert.match(await text('#seedPrompt h3'),/Document 3 · H/)
+  await check()
+  await page.reload()
+  await page.waitForSelector('#seedPrompt h3')
+  assert.equal(await count('.seedEntries [data-prompt="23"][aria-pressed=true]'),1)
+  await go('seeds?model=vl8&task=niah_multikey_2&index=2','.seedGradeNote')
+  assert.match(await text('.seedGradeNote'),/RULER 0% · Numeric 100% · Strict 0%/)
+  await page.click('.seedGradeNote a')
+  await page.waitForSelector('.seedEntries.wide')
+  assert.match(page.url(),/panel=lookups&model=vl8&mode=tq42&index=2&asked=0/)
+  assert.equal(await text('#seedPrompt .seedResponse:nth-child(2) b'),'100%')
+  await page.click('.seedBoard [data-grade=strict]')
+  assert.equal(await text('#seedPrompt .seedResponse:nth-child(2) b'),'0%')
+  await check()
+  await go('seeds?model=bad&task=__proto__&panel=no&mode=constructor&index=40&seed=-2&cap=0','.seedBoard')
+  assert.match(page.url(),/panel=tasks&model=vl4&mode=tq42&task=niah_multivalue&index=0&cap=128/)
+  assert.equal(await count('[data-matched="0"][aria-pressed=true]'),1)
   await go('results?study=bitsdetail&set=1','#deltas')
   assert.equal(await count('.plotNotes a[href*="Llama-3.1-8B-Instruct/longbench_"]'),4)
   assert.equal(await count('.plotNotes a[href="#test/bits"]'),1)
@@ -562,7 +617,7 @@ async function verify(browser,width){
   assert.deepEqual(chartFaults,[])
   await go('about','.downloads')
   await go('downloads','.downloads')
-  assert.equal(await count('a[download]'),22)
+  assert.equal(await count('a[download]'),25)
   await go('checks','table')
   assert.equal(await count('tbody tr'),20)
   if(!process.env.ATLAS_URL && [320,1350].includes(width)){
@@ -607,6 +662,39 @@ async function verify(browser,width){
           if(!row||button.getAttribute('aria-pressed')!=='true'||panel.querySelector('.reuseRaw code').textContent!==(row.response||'No output')||
              button.classList.contains('hit')!==Boolean(row.numeric_score)||panel.querySelector('.reuseNumbers strong').textContent!==row.target||
              document.documentElement.scrollWidth>innerWidth||panel.scrollWidth>panel.clientWidth+1)faults.push(['reuse',model,index,mode,ask].join('/'))
+        }
+      }
+      const seeds=window.ATLAS.seeds
+      const tasks=Object.keys(window.ATLAS.transfer.tasks)
+      for(const model of ['vl4','vl8'])for(const mode of ['tq4','tq42','tq3','tq24']){
+        for(const panel of ['tasks','lookups']){
+          const lookup=panel==='lookups'
+          const data=lookup?seeds.lookups:seeds.rows
+          for(const other of [false,true]){
+            const grade=lookup&&other?'strict':'numeric'
+            const cap=other?'32':'128'
+            seedResults(new URLSearchParams({panel,model,mode,cap,grade}))
+            for(const button of main.querySelectorAll('.seedEntries button')){
+              const i=+button.dataset.prompt
+              const rows=data.filter(r=>r.model===model&&(lookup?r.index*8+r.asked:tasks.indexOf(r.task)*3+r.index)===i)
+              button.click()
+              const expected=[null,...seeds.seeds].map(seed=>rows.find(r=>r.mode===(seed===null?'full':mode)&&r.seed===seed))
+              const ui=[...main.querySelectorAll('#seedPrompt .seedResponse')]
+              const label=[model,mode,panel,i,cap,grade].join('/')
+              expected.forEach((row,j)=>{
+                const raw=other&&!lookup?row.early:row.response
+                const credit=other?(lookup?row.strict_score:row.short_score):row.score
+                const tags=ui[j].querySelectorAll('.seedMatches .yes').length
+                if(!lookup&&window.ATLAS.transfer.tasks[row.task][0]==='RULER'&&tags/row.targets.length!==credit)faults.push(label+' targets '+j)
+                if(ui[j].querySelector('code').textContent!==(raw||'No output')||ui[j].querySelector('b').textContent!==Number((credit*100).toFixed(1))+'%')faults.push(label+' response '+j)
+              })
+              const compare=[...main.querySelectorAll('#seedPaired .seedResponse code')]
+              const base=mode==='tq4'?'tq42':'tq4'
+              const pair=rows.find(r=>r.mode===base&&r.seed===0)
+              if(compare.length!==2||compare[0].textContent!==((other&&!lookup?pair.early:pair.response)||'No output')||compare[1].textContent!==ui[1].querySelector('code').textContent)faults.push(label+' pair')
+              if(document.documentElement.scrollWidth>innerWidth||/undefined|NaN|Infinity/.test(main.innerText))faults.push(label+' layout')
+            }
+          }
         }
       }
       const allocation=window.ATLAS.allocation

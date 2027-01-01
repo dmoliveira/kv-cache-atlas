@@ -1,5 +1,40 @@
 # Release notes
 
+## v1.10.0 · 1 January 2027 UTC
+
+[🎲 Compare three seeds](https://dmoliveira.github.io/kv-cache-atlas/#seeds) · [🔎 Inspect 24 lookups](https://dmoliveira.github.io/kv-cache-atlas/#seeds?panel=lookups) · [📊 All tables](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.10.0/checks/transfer/SEEDS-RESULTS.md) · [🧪 Protocol](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.10.0/checks/transfer/SEEDS.md)
+
+### Does the answer survive a change of seed?
+
+With fixed 4-bit Qwen3-VL weights and greedy decoding, we changed the sign vectors that MLX-VLM uses to quantize the KV cache. Both checkpoints ran on a 64 GiB Apple M5 Pro. We tested 4/4, 4/2, 3/3 and 2/4 key/value bits at seeds 0, 17 and 42 with a shared BF16 control.
+
+### What did 100 bytes buy?
+
+Both 4/4 and 4/2 retrieved the correct first number on 24/24 prompts at every seed on both models. Numeric scoring accepts correctly grouped commas. With strict scoring, 4/2 on 8B earned 22, 23 and 23 out of 24.
+
+| Key / value bits | Bytes per position per KV head | 4B correct at seeds 0, 17, 42 | 8B correct at seeds 0, 17, 42 |
+| --- | ---: | ---: | ---: |
+| 4 / 4 | 132 | 24, 24, 24 | 24, 24, 24 |
+| 4 / 2 | 100 | 24, 24, 24 | 24, 24, 24 |
+| 3 / 3 | 100 | 0, 2, 4 | 18, 19, 23 |
+| 2 / 4 | 100 | 0, 0, 0 | 0, 0, 0 |
+
+Switching from 4/4 to 4/2 saved 24.24% of the prefix bytes. It also generated 62–197 more tokens per 24-question set. Across the 142 paired comparisons, the candidate earned the same or more full-credit answers in 107. Of those, 77 used more output tokens and 10 lost at least one previously correct prompt. No comparison added a turn.
+
+### What the totals hide
+
+- **4B** scored 12/18 at every seed with either 4/4 or 4/2 at a 32-token cap. Giving three four-value prompts up to 128 tokens put 4/4 ahead by one at seed 0 and 4/2 ahead by two at seed 17. [See which number went missing](https://dmoliveira.github.io/kv-cache-atlas/#seeds?model=vl4&task=niah_multivalue&index=0).
+- **8B** scored 15/18 with both splits at seed 17. The 4/2 cache gained [one paragraph count](https://dmoliveira.github.io/kv-cache-atlas/#seeds?model=vl8&task=passage_count&index=0&seed=17) and lost full credit for [one four-value answer](https://dmoliveira.github.io/kv-cache-atlas/#seeds?model=vl8&task=niah_multivalue&index=1&seed=17). Across all three seeds, 14 prompts always passed with 4/4 and 12 with 4/2.
+- **Scoring** changed the verdict on an [identical 8B response](https://dmoliveira.github.io/kv-cache-atlas/#seeds?model=vl8&task=niah_multikey_2&index=2). The numeric lookup rule accepted `8,725,762`. Neither the RULER substring check nor the strict first-number rule matched `8725762`.
+
+### Explore and reproduce
+
+- Choose a model, seed and baseline. Compare answers side by side, check matched target strings and step through each gain or loss. Switch the four-value limit or the first-number scoring rule.
+- Audit [468 task answers](https://dmoliveira.github.io/kv-cache-atlas/data/seeds.csv), [624 lookup rows](https://dmoliveira.github.io/kv-cache-atlas/data/seed-lookups.csv) and [142 matched comparisons](https://dmoliveira.github.io/kv-cache-atlas/data/seed-pairs.csv). The 804 measured generations include 90 repeated conditions. All 90 reproduced the saved token IDs. The lookup table reuses 240 archived controls and 48 task rows alongside 336 additional generations.
+- The prompts come from six small task samples and three synthetic documents. Each seed repeats the same inputs. Shared system load limits timing comparisons. Cache sizes describe the stored prefix before the question.
+
+For offline use, verify the attached ZIP with its SHA-256 file, extract it and open `docs/index.html`. The archive includes the runners, raw responses, CSVs and website. Model weights and source documents stay outside the release.
+
 ## v1.9.0 · 1 January 2027 UTC
 
 [🧮 Explore the bit grid](https://dmoliveira.github.io/kv-cache-atlas/#allocation) · [🔬 Read the protocol](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.9.0/checks/reuse/BUDGET.md) · [📋 Review every comparison](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.9.0/checks/reuse/ALLOCATION.md)
