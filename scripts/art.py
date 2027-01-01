@@ -293,7 +293,7 @@ if __name__ == "__main__":
 def badges():
     for key, left, right, color in [
         ("pages", "GitHub Pages", "explore", "#117260"),
-        ("release", "release", "v1.0.0", "#504499"),
+        ("release", "release", "v1.1.0", "#504499"),
         ("techniques", "techniques", "188", "#185f80"),
         ("papers", "papers", "1,184", "#a45027"),
         ("checks", "synthetic checks", "20 passed", "#117260"),

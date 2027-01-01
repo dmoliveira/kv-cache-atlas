@@ -1,0 +1,268 @@
+'use strict'
+
+// A comparison always stays inside a single source, metric pair and setting.
+function resultHeader(active, description, download, downloadLabel) {
+  const nav = [
+    ['results','Published',benchmarks.length,'M4 20V10m8 10V4m8 16v-6'],
+    ['measurements','Mac checks',cache.length+layers.length,'M2 5h20v12H2zM8 21h8m-4-4v4'],
+    ['findings','All findings',entries.length,'M4 6h16M4 12h16M4 18h16']
+  ]
+  return `<div class="resultIntro">
+    <div><h1>Benchmark results</h1><p>${description}</p></div>
+    <a class="button csvDownload" download href="data/${download}.csv">${downloadLabel} ↓</a>
+  </div>
+  <div class="subnav" role="navigation" aria-label="Result views">
+    ${nav.map(([id,name,total,path])=>`<a href="#${id}" ${active===id?'aria-current="page"':''}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>
+      ${name}<span>${total}</span></a>`).join('')}
+  </div>`
+}
+
+function relatedStudies(e) {
+  return benchmarks.filter(b=>b.entry===e.id || (e.id==='last' && b.entry==='lastq') || (e.id==='tq' && b.entry==='tqv'))
+}
+function benchmarkLinks(e) {
+  const related=relatedStudies(e)
+  return related.length ? `<div class="links benchmarkLinks">${related.map(s=>link('results?study='+s.id,s.name+' →')).join('')}</div>` : ''
+}
+
+// Keep the precision used in the source, including trailing zeroes.
+function reading(raw, unit) {
+  const value=String(raw).replace(/^\d+/,n=>count(+n))
+  return value+(['PPL','points','agents',''].includes(unit)?'':unit==='%'?'%':' '+unit)
+}
+
+function differenceFrom(unit,reference,value){
+  const difference=+value-reference
+  const relative=!['%','PPL','points'].includes(unit)
+  const decimals=relative?1:Math.max(...[reference,value].map(v=>String(v).split('.')[1]?.length||0))
+  const raw=relative?difference/reference*100:difference
+  const magnitude=Number(Math.abs(raw).toFixed(decimals))
+  const suffix=relative?'%':unit==='%'?' pp':unit==='points'?' pts':''
+  const sign=raw<0?'−':raw>0?'+':''
+  return {raw,text:sign+magnitude+suffix,relative}
+}
+function change([label,unit], reference, value) {
+  const {text,relative}=differenceFrom(unit,reference,value)
+  const details=relative?'relative change':unit==='%'?'percentage points':unit==='points'?'score difference':'perplexity difference'
+  return `<div class="delta"><span>${safe(label)}</span><strong>${text}</strong>
+    <small>${safe(reading(reference,unit==='%'?'%':''))} → ${safe(reading(value,unit))}</small>
+    <span class="srOnly">${details}</span></div>`
+}
+
+function headerUnit(unit){
+  return ['KB/token','KiB/token','tokens','tok/s','points','bits'].includes(unit)
+}
+function metricHead([label,unit,preferred]){
+  return `<span>${safe(label)}<small>${preferred==='higher'?'↑ Higher':'↓ Lower'} is better${headerUnit(unit)?' · '+safe(unit):''}</small></span>`
+}
+function track(value, upper, label, digits=0) {
+  return `<span class="reading"><span class="track" aria-hidden="true"><i style="width:${100*value/upper}%"></i></span><b style="min-width:${digits}ch">${safe(label)}</b></span>`
+}
+function validIndex(values,input,fallback,first=0) {
+  const idx=Number(input)
+  return input!==null && input!=='' && Number.isInteger(idx) && idx>=first && idx<values.length?idx:fallback
+}
+
+// A zero-centered plot shows how the second metric changes in each matched pair.
+function acrossSettings(study,setting,variant,base) {
+  if(study.sets.length<2)return ''
+  const [measure,unit,preference]=study.right
+  const pairs=study.sets.flatMap(({name,rows},i)=>{
+    const row=rows.find(r=>r[0]===variant)
+    if(!row||rows[0][0]!==base)return []
+    return [{name,i,...differenceFrom(unit,rows[0][2],row[2])}]
+  })
+  if(pairs.length<2)return ''
+  const extent=Math.max(...pairs.map(p=>Math.abs(p.raw)))||1
+  return `<section class="panel settingSummary">
+    <h3>${safe(measure)} across settings</h3>
+    <p>${safe(variant)} vs. ${safe(base)} within each setting. The center line is zero change. ${preference==='lower'?'Lower':'Higher'} is better.</p>
+    ${pairs.map(p=>`<button type="button" data-setting="${p.i}" ${p.i===setting?'aria-current="true"':''}>
+      <span>${safe(p.name)}</span><span class="changeAxis" aria-hidden="true"><i style="width:${Math.abs(p.raw)*50/extent}%;${p.raw<0?'right':'left'}:50%"></i></span>
+      <span>${p.text}</span></button>`).join('')}
+    <p>Select a row to open its test setup and raw values.</p>
+  </section>`
+}
+
+function resultsView(q) {
+  const scenarios=benchmarks.flatMap(b=>b.sets)
+  const total=scenarios.reduce((n,s)=>n+s.rows.length,0)
+  const options=benchmarks.map(b=>[b.id,b.name])
+  let study=benchmarks.find(b=>b.id===q.get('study')) || benchmarks[0]
+  let setting=validIndex(study.sets,q.get('set'),0)
+  const start=study.sets[setting].rows
+  let variant=validIndex(start,q.get('variant'),start.length-1,1)
+  main.innerHTML=`<div class="wrap page resultsPage">
+    ${resultHeader('results','Explore '+scenarios.length+' published test settings. Each comparison uses its own baseline.','benchmarks','Download CSV · '+total+' rows')}
+    <div class="studyLayout">
+      <aside class="studyPicker" aria-label="Published comparisons">
+        ${select('study','Comparison',options)}
+        <div class="studyList panel">${benchmarks.map((b,i)=>`<button type="button" data-study="${b.id}" aria-controls="studyView">
+          <span class="ordinal">${String(i+1).padStart(2,'0')}</span><span>${safe(b.name)}<small>${safe(b.focus)}</small></span></button>`).join('')}</div>
+      </aside>
+      <div id="studyView"></div>
+    </div></div>`
+
+  function choose(id) {
+    if(study.id===id)return
+    study=benchmarks.find(b=>b.id===id)
+    setting=0
+    variant=study.sets[0].rows.length-1
+    render()
+  }
+  function changeSetting(index) {
+    const selectedName=study.sets[setting].rows[variant][0]
+    setting=index
+    const choices=study.sets[setting].rows
+    const next=choices.findIndex(row=>row[0]===selectedName)
+    variant=next>0?next:choices.length-1
+    render()
+    $('#setting').focus({preventScroll:true})
+  }
+  function update(){
+    const {rows}=study.sets[setting]
+    const [base,x0,y0]=rows[0], [name,x,y]=rows[variant]
+    $('#deltas').innerHTML=`<div class="versus"><span>Selected</span><strong>${safe(name)}</strong><small>vs. ${safe(base)}</small></div>
+      ${change(study.left,x0,x)}${change(study.right,y0,y)}`
+    all('[data-variant]').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.variant===variant)))
+    $('#across').innerHTML=acrossSettings(study,setting,name,base)
+    all('[data-setting]').forEach(el=>el.onclick=()=>{
+      changeSetting(+el.dataset.setting)
+      $('#studyView').scrollIntoView({block:'start'})
+    })
+    sync('results',{study:study.id===benchmarks[0].id?'':study.id,set:setting,variant:variant===rows.length-1?'':variant})
+  }
+  function render(){
+    $('#study').value=study.id
+    all('[data-study]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.study===study.id)))
+    const s=study.sets[setting]
+    const instrument=study.sets.length>1
+    const label=({peak:'Context',decode:'Hardware',speed:'Workload'})[study.id]||'Model'
+    const subtext=s.model===s.name && instrument ? study.focus : s.model
+    const metrics=[study.left,study.right]
+    const extent=metrics.map(([,unit],i)=>unit==='%'?100:Math.max(...s.rows.map(row=>+row[i+1])))
+    const columns=metrics.map(([,unit],i)=>{
+      const labels=s.rows.map(row=>reading(row[i+1],headerUnit(unit)?'':unit))
+      return {labels,width:Math.max(...labels.map(value=>value.length))}
+    })
+    const config=instrument ? select('setting',label,study.sets.map((s,i)=>[i,s.name])):''
+    const doc=byId[study.entry]
+    $('#studyView').innerHTML=`<section class="panel plot" aria-labelledby="studyTitle">
+      <div class="plotTop">
+        <div class="chartTitle"><div><h2 id="studyTitle">${safe(study.name)}</h2><p>${safe(subtext)}</p></div>
+        ${config||`<span class="reportRef">${out(study.source[1],study.source[0])}</span>`}</div>
+        <div id="deltas" aria-live="polite" aria-atomic="true"></div>
+      </div>
+      <div class="chartBody">
+        <div class="chartGrid chartHead"><span>Configuration<small>Select a row</small></span>${metrics.map(metricHead).join('')}</div>
+        ${s.rows.map(([name,...values],index)=>{
+          const bars=values.map((v,i)=>track(+v,extent[i],columns[i].labels[index],columns[i].width)).join('')
+          const text=values.map((v,i)=>metrics[i][0]+' '+reading(v,metrics[i][1])).join(', ')
+          return index===0 ? `<div class="chartGrid chartRow reference"><span class="method">${safe(name)}<small>Baseline</small></span>${bars}</div>`
+          : `<button class="chartGrid chartRow" type="button" data-variant="${index}" aria-controls="deltas" aria-label="Compare ${safe(name)} with ${safe(s.rows[0][0])}, ${safe(text)}"><span class="method">${safe(name)}</span>${bars}</button>`
+        }).join('')}
+        <p class="scaleNote">Each scale starts at zero. ${study.right[1]==='%'?'The difference between two percentages is in percentage points (pp).':study.right[1]==='points'?'Scores change in points.':study.right[1]==='PPL'?'PPL is perplexity.':'Changes are relative to the baseline.'}</p>
+      </div>
+      <div class="plotNotes">
+        <p class="findingNote"><strong>What to notice</strong> ${safe(s.note)}</p>
+        <p><strong>Test setup</strong> ${safe(s.conditions)}</p>
+        <div class="links">${out(study.source[1],study.source[0])} ${link('entry/'+doc.id,'Timeline entry →')} ${link('findings?search='+encodeURIComponent(doc.name.split(' · ')[0].split(' in ')[0]),'Related findings →')}<button type="button" class="copyResult">Copy link</button></div>
+      </div>
+    </section><div id="across"></div>`
+    $('.copyResult').onclick=async event=>{
+      const target=event.currentTarget
+      const url='https://dmoliveira.github.io/kv-cache-atlas/'+location.hash
+      try{
+        await navigator.clipboard.writeText(url)
+        target.textContent='Link copied'
+        setTimeout(()=>{target.textContent='Copy link'},2000)
+      }catch{
+        const field=document.createElement('input')
+        field.type='text'
+        field.readOnly=true
+        field.value=url
+        field.setAttribute('aria-label','Link to this comparison')
+        target.replaceWith(field)
+        field.select()
+      }
+    }
+    if(instrument){
+      $('#setting').value=String(setting)
+      $('#setting').onchange=()=>changeSetting(Number(val('setting')))
+    }
+    all('[data-variant]').forEach(el=>el.onclick=()=>{variant=+el.dataset.variant;update()})
+    update()
+  }
+  all('[data-study]').forEach(el=>el.onclick=()=>choose(el.dataset.study))
+  $('#study').onchange=()=>choose(val('study'))
+  render()
+}
+
+function measurements(q) {
+  const shapes=[...new Set(cache.map(r=>r[0]))]
+  main.innerHTML=`<div class="wrap page resultsPage">
+    ${resultHeader('measurements','Single-layer MLX tests on Apple Silicon with synthetic inputs and random weights.','cache-checks','Cache CSV')}
+    <div class="measurementGrid">
+      <section class="panel plot">
+        <div class="plotTop">
+          <div class="chartTitle"><div><h2>Cache buffers</h2><p>512 input positions · one layer</p></div><span class="testCount">${cache.length} checks</span></div>
+          ${select('shape','Attention geometry',shapes)}
+        </div>
+        <div id="cachePlot" aria-live="polite"></div>
+        <div class="plotNotes"><p><strong>What changed</strong> The affine and TurboQuant buffers keep all 512 positions. The rotating cache evicts half the history. Its buffer covers 256 positions.</p>
+        <div class="links">${link('checks','Raw measurements →')} ${out('https://github.com/dmoliveira/kv-cache-atlas/tree/main/checks','Reproduction scripts')}</div></div>
+      </section>
+      <section class="panel plot">
+        <div class="plotTop">
+          <div class="chartTitle"><div><h2>Attention layouts</h2><p>256 positions · one FP16 layer</p></div><span class="testCount">${layers.length} checks</span></div>
+          <p class="testIntro">Each randomly initialized module processed a 255-token prompt and one decode step. The bars show bytes per token in this layer.</p>
+        </div>
+        <div class="macRows layouts">
+        ${layers.map(r=>`<div><div class="row split">${out('https://huggingface.co/'+r[0]+'/tree/'+r[1],r[0].split('/')[1].replace(/-4bit(-mlx)?$/,''))}</div>${track(+r[5],Math.max(...layers.map(row=>+row[5])),count(r[5])+' B/token',14)}</div>`).join('')}
+        </div>
+        <div class="plotNotes"><p><strong>What changed</strong> DeepSeek-V2-Lite stored expanded keys and values. Kimi Linear kept a latent vector and positional data. Each checkpoint has its own geometry.</p>
+        <div class="links"><a download href="data/layer-checks.csv">Layout CSV ↓</a>${link('checks','Tensor dimensions →')}</div></div>
+      </section>
+    </div>
+    <div class="hint"><strong>What passed?</strong> All ${cache.length+layers.length} checks returned finite values with the expected shapes. They measure buffer layouts only. For peak memory during inference, see the ${link('results?study=peak','separate M1 Max study')}.</div>
+  </div>`
+  function draw(){
+    const rows=cache.filter(r=>r[0]===val('shape'))
+    const base=+rows.find(r=>r[1]==='FP16')[6]
+    const [,,,kv,heads,width]=rows[0]
+    $('#cachePlot').innerHTML=`<div class="macRows">${rows.map(r=>`<div>
+      <div class="row split"><b>${safe(r[1])}</b><span>${+r[6]===base?'Baseline':(100*(1-r[6]/base)).toFixed(1)+'% less'}</span></div>
+      ${track(+r[6],base,count(r[6])+' B',11)}</div>`).join('')}</div>
+      <p class="shapeNote">${heads} query heads · ${kv} KV heads · width ${width}</p>`
+    sync('measurements',{shape:val('shape')===shapes[0]?'':val('shape')})
+  }
+  restore(q,['shape'])
+  $('#shape').onchange=draw
+  draw()
+}
+
+function findings(q) {
+  main.innerHTML=`<div class="wrap page resultsPage">
+    ${resultHeader('findings','Search reported outcomes, limitations and study models across the entire timeline.','timeline','Timeline CSV')}
+    <div class="filters panel">
+      <div class="fields short">${search('Search findings, authors or models')}${select('family','Family',sorted(entries.map(e=>e.family)),'All families')}${select('kind','Entry type',sorted(entries.map(e=>e.kind)),'All entries')}</div>
+      <div class="quick">${toggle('oldest','Oldest first')}${toggle('charted','With comparison charts')}${reset}</div>
+    </div>${results}</div>`
+  const ids=['search','family','kind','oldest','charted']
+  const index=new Map(entries.map(e=>[e.id,listText.get(e.id)+norm([e.claim,e.impact,e.follow].join(' '))]))
+  function hits(){
+    const f=filterValues(ids)
+    const list=entries.filter(e=>(!f.family||e.family===f.family)&&(!f.kind||e.kind===f.kind)
+      &&(!f.charted||relatedStudies(e).length)&&match(index.get(e.id),f.search))
+    return f.oldest?list:list.reverse()
+  }
+  const row=e=>`<article class="findingRow">
+    <div class="label">${when(e.date)} · ${safe(e.family)} · ${safe(e.kind)}</div>
+    <h2>${item(e)}</h2>
+    <div><p><b>Reported outcome</b> ${safe(e.claim)}</p><p><b>Impact and limits</b> ${safe(e.impact)}</p></div>
+    <p class="tested"><b>Study models</b> ${safe(e.seen)}</p>
+    <div class="links">${out(e.links[0][1],e.links[0][0])} ${link('entry/'+e.id,'Full record →')} ${benchmarkLinks(e)}</div>
+  </article>`
+  runFilters('findings',q,ids,hits,row,'findings',12)
+}

@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://dmoliveira.github.io/kv-cache-atlas/"><img alt="Explore the atlas on GitHub Pages" src="docs/assets/badge-pages.svg"></a>
-  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.0.0"><img alt="Release v1.0.0" src="docs/assets/badge-release.svg"></a>
+  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.1.0"><img alt="Release v1.1.0" src="docs/assets/badge-release.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#timeline?kind=Technique"><img alt="188 techniques" src="docs/assets/badge-techniques.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#papers"><img alt="1,184 indexed papers" src="docs/assets/badge-papers.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#checks"><img alt="20 synthetic checks passed" src="docs/assets/badge-checks.svg"></a>
@@ -14,6 +14,7 @@
 
 <p align="center">
   <strong><a href="https://dmoliveira.github.io/kv-cache-atlas/">🌐 Open the atlas</a></strong>
+  &nbsp; · &nbsp; <a href="https://dmoliveira.github.io/kv-cache-atlas/#results">📊 Results</a>
   &nbsp; · &nbsp; <a href="https://dmoliveira.github.io/kv-cache-atlas/#lab">🧪 Memory lab</a>
   &nbsp; · &nbsp; <a href="research/README.md">📚 Read on GitHub</a>
   &nbsp; · &nbsp; <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/latest">📦 Offline edition</a>
@@ -29,11 +30,27 @@ A language model saves keys and values from earlier tokens so it can continue a 
 
 | Question | Explore |
 | --- | --- |
+| What do the numbers show? | [11 interactive comparisons](https://dmoliveira.github.io/kv-cache-atlas/#results) · [20 Mac checks](https://dmoliveira.github.io/kv-cache-atlas/#measurements) · [All 256 findings](https://dmoliveira.github.io/kv-cache-atlas/#findings) |
 | What changed between 2017 and 2026? | [256 chronological entries](https://dmoliveira.github.io/kv-cache-atlas/#timeline) · [24 essential reads](https://dmoliveira.github.io/kv-cache-atlas/#timeline?essential=1) |
 | Which engines actually include a method? | [44 engines and libraries](https://dmoliveira.github.io/kv-cache-atlas/#engines) · [Upstream vLLM examples](https://dmoliveira.github.io/kv-cache-atlas/#timeline?engine=vLLM&status=Upstream) |
 | What did researchers evaluate? | [90 source model groups](https://dmoliveira.github.io/kv-cache-atlas/#sources) · [1,184 paper records](https://dmoliveira.github.io/kv-cache-atlas/#papers) |
 | What could fit on a 64 GiB Mac? | [85 checkpoint records](https://dmoliveira.github.io/kv-cache-atlas/#models?ctx=16&budget=40) · [MLX adaptations](https://dmoliveira.github.io/kv-cache-atlas/#timeline?kind=Technique&route=MLX+adaptation) |
 | What should I measure next? | [Experiment matrix](docs/data/experiments.csv) · [Synthetic checks](checks/README.md) |
+
+## 📊 Benchmark results
+
+[Explore the results](https://dmoliveira.github.io/kv-cache-atlas/#results) or [download the 103 rows](docs/data/benchmarks.csv). Choose a configuration to see how both metrics change against the same test’s baseline. Every chart includes the model, test conditions, limitations and primary source.
+
+[![TurboQuant in vLLM with paired bars for KV slot bytes and GSM8K accuracy across five configurations](research/results.png)](https://dmoliveira.github.io/kv-cache-atlas/#results)
+
+| Question | What the source reports |
+| --- | --- |
+| [Does perfect retrieval guarantee reasoning accuracy?](https://dmoliveira.github.io/kv-cache-atlas/#results) | In [vLLM’s Qwen3-4B tests](https://github.com/vllm-project/vllm/pull/38479), every preset passed 77 retrieval probes. GSM8K accuracy fell from 90% to 72% with the 104-byte preset. |
+| [Does less stored KV always lower peak memory?](https://dmoliveira.github.io/kv-cache-atlas/#results?study=peak) | At 4,096 tokens, adding 3-bit compression to eviction reduced stored KV from 34.1 to 18.2 MB. The peak increase rose from 804 to 851 MB in [this MLX implementation](https://arxiv.org/pdf/2612.46622#page=11). |
+| [How much did layer sharing save?](https://dmoliveira.github.io/kv-cache-atlas/#results?study=lastkv) | [LastKV-Qwen4-Preview](https://zefancai.com/en/blog/lastkv/) used 2 instead of 20 KiB per completed historical token for global KV. The 16-suite mean changed from 64.9% to 62.0%. |
+| [How does the KVBits result vary by model?](https://dmoliveira.github.io/kv-cache-atlas/#results?study=kvbits) | On [eight LongBench tasks](https://github.com/hashgrid-labs/kvbits/blob/26adf82481986156c77b9662a2998fd4db393a5a/README.md), the difference from BF16 was −0.40 points for Qwen3-4B and +0.29 for Qwen3-32B. The larger model used different templates on two tasks. |
+
+Compare numbers within each setting. Other models, tasks and hardware can give different results. The [Mac checks](https://dmoliveira.github.io/kv-cache-atlas/#measurements) cover synthetic buffer sizes and attention layouts only.
 
 ## 🔬 Three ways to shrink a cache
 
@@ -69,7 +86,7 @@ Each estimate uses the selected MLX conversion plus one 16-bit KV cache. The [Ma
 > [!IMPORTANT]
 > A checkpoint can fit in memory while its required kernel remains unavailable. The matrix separates reported experiments, proposed controls, external ports and upstream support. All 20 local checks used synthetic inputs or randomly initialized attention modules. Full-model performance and quality were not benchmarked for this release.
 
-## 📊 Data and methodology
+## 🗂️ Data and methodology
 
 The **31 December 2026 UTC** snapshot includes 188 techniques and 68 related records. The timeline is curated. The paper index is broader and includes title matches for further reading. A model mentioned in an experiment may be a control, a derivative or a simulated layout.
 
@@ -96,6 +113,6 @@ python3 tests/verify.py
 
 ## 📦 Releases and credits
 
-[Release notes](CHANGELOG.md) · [Download v1.0.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.0.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
+[Release notes](CHANGELOG.md) · [Download v1.1.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.1.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
 
 Thanks to the researchers and maintainers whose work is linked throughout the atlas. [Third-party notices](NOTICES.md) document the bundled fonts and external research materials.

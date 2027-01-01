@@ -1,4 +1,4 @@
-// Render the project banner and the live calculator using only bundled assets.
+// Render the project banner, memory lab and results preview using only bundled assets.
 const { chromium } = require('playwright')
 const { pathToFileURL } = require('node:url')
 const path = require('node:path')
@@ -35,6 +35,11 @@ async function main(){
     await page.waitForSelector('#comparison')
     await page.evaluate(()=>document.fonts.ready)
     await page.screenshot({path:path.resolve(__dirname,'../research/memory-lab.png')})
+    await page.setViewportSize({width:1350,height:1150})
+    await page.goto(local+'#results')
+    await page.waitForSelector('#deltas')
+    await page.evaluate(()=>document.fonts.ready)
+    await page.locator('.studyLayout').screenshot({path:path.resolve(__dirname,'../research/results.png')})
   } finally {await browser.close()}
 }
 main().catch(error=>{console.error(error);process.exitCode=1})

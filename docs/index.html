@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#091d26">
-  <meta name="description" content="Explore the history of KV cache techniques, compare inference engines, find research models and estimate how much memory a long context needs.">
+  <meta name="description" content="Explore the history of KV cache techniques, compare benchmark results and inference engines, find research models and estimate how much memory a long context needs.">
   <meta property="og:title" content="KV Cache Atlas">
   <meta property="og:description" content="An open field guide to how language models store, compress and reuse context.">
   <meta property="og:image" content="https://dmoliveira.github.io/kv-cache-atlas/assets/banner.png">
@@ -14,7 +14,9 @@
   <link rel="icon" href="assets/mark.svg">
   <link rel="preload" as="font" href="assets/fonts/manrope.ttf" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="results.css">
   <script defer src="catalog.js"></script>
+  <script defer src="results.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -24,7 +26,7 @@
     <a href="#home" class="brand"><img alt="" width="36" height="34" src="assets/mark.svg">KV Cache Atlas</a>
     <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Open navigation"><span></span><span></span></button>
     <nav id="nav" aria-label="Primary">
-      <a href="#timeline">Timeline</a><a href="#engines">Engines</a><a href="#models">Models</a><a href="#papers">Papers</a><a href="#lab">Memory lab</a><a href="#about">About</a>
+      <a href="#timeline">Timeline</a><a href="#results">Results</a><a href="#engines">Engines</a><a href="#models">Models</a><a href="#papers">Papers</a><a href="#lab">Memory lab</a><a href="#about">About</a>
     </nav>
     <a class="git" href="https://github.com/dmoliveira/kv-cache-atlas" target="_blank" rel="noopener noreferrer">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7C5.7.7.6 5.8.6 12.1c0 5 3.3 9.3 7.8 10.8.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.3-3.9-1.3-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.6 1.2 3.3.9.1-.7.4-1.2.8-1.5-2.5-.3-5.2-1.3-5.2-5.6 0-1.2.4-2.2 1.2-3.1-.1-.3-.5-1.5.1-3 0 0 1-.3 3.1 1.2a10.6 10.6 0 0 1 5.8 0C17 5 18 5.3 18 5.3c.6 1.5.2 2.7.1 3 .8.9 1.2 1.9 1.2 3.1 0 4.4-2.7 5.3-5.2 5.6.4.4.8 1.1.8 2.2v3.1c0 .3.2.7.8.6a11.4 11.4 0 0 0 7.7-10.8C23.4 5.8 18.3.7 12 .7Z"/></svg> GitHub <span aria-hidden="true">↗</span>
@@ -50,7 +52,7 @@
   </div>
 </section>
 <div class="wrap feature">
-  <div class="heading"><div><div class="eyebrow">Featured research</div><h2>Three ways to shrink a cache</h2></div><a class="more" href="#compare">Compare methods <span>→</span></a></div>
+  <div class="heading"><div><div class="eyebrow">Featured research</div><h2>Three ways to shrink a cache</h2></div><div class="links"><a class="more" href="#compare">Compare methods</a><a class="more" href="#results">Benchmark results <span>→</span></a></div></div>
   <div class="features">
     <a href="#entry/tq" class="card">
       <div class="pic green"><img alt="" src="assets/turboquant.svg" width="340" height="104"></div>
@@ -67,10 +69,10 @@
   </div>
 </div>
 </main>
-<noscript><p class="wrap">The interactive guide needs JavaScript. Browse the <a href="data/timeline.csv">timeline CSV</a>, <a href="data/experiments.csv">model matrix</a> or <a href="data/papers.csv">paper index</a>.</p></noscript>
+<noscript><p class="wrap">The interactive guide needs JavaScript. Browse the <a href="data/benchmarks.csv">results CSV</a>, <a href="data/timeline.csv">timeline CSV</a>, <a href="data/experiments.csv">model matrix</a> or <a href="data/papers.csv">paper index</a>.</p></noscript>
 <footer><div class="wrap foot">
 <div><a href="#home" class="brand"><img alt="" width="27" height="26" src="assets/mark.svg">KV Cache Atlas</a><p>Research reviewed 31 December 2026 · UTC</p></div>
-<div class="footlinks"><a href="#about">Methodology</a><a href="#downloads">Downloads</a><a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.0.0">v1.0.0 ↗</a><a href="https://github.com/dmoliveira/kv-cache-atlas/issues">Suggest a correction ↗</a></div>
+<div class="footlinks"><a href="#about">Methodology</a><a href="#downloads">Downloads</a><a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.1.0">v1.1.0 ↗</a><a href="https://github.com/dmoliveira/kv-cache-atlas/issues">Suggest a correction ↗</a></div>
 </div></footer>
 </body>
 </html>

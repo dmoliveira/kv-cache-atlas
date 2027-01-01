@@ -1,0 +1,205 @@
+/* Comparisons share the atlas palette. Color identifies a metric, not a winner. */
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.resultsPage{padding-top:35px;--violet:#7961c4;--sea:#13836e}
+.resultIntro{display:flex;gap:14px;justify-content:space-between;align-items:center}
+.resultIntro h1{font-size:clamp(36px,3.8vw,52px);letter-spacing:-.055em}
+.resultIntro p{color:var(--soft);font-size:17px;margin-top:7px;line-height:1.5}
+.csvDownload{display:inline-flex;align-items:center;gap:6px;text-decoration:none;flex-shrink:0;padding-block:10px}
+.subnav{display:flex;gap:30px;border-bottom:1px solid #cdd8d5;margin:20px 0 24px}
+.subnav a{display:flex;align-items:center;justify-content:center;gap:9px;color:#4d616c;font-size:15px;font-weight:750;line-height:1.25;text-decoration:none;padding:13px 2px;border-bottom:3px solid transparent;margin-bottom:-1px}
+.subnav a span,.testCount{font:12px/1.35 var(--mono);border-radius:6px;padding:2px 7px;background:#e5eae9}
+.subnav a:hover,.subnav a[aria-current]{color:var(--teal);border-color:var(--teal)}
+.subnav [aria-current] span{background:#ccefe1;color:#055d4e}
+.studyLayout{display:grid;grid-template-columns:minmax(255px,24%) minmax(0,1fr);gap:24px;align-items:start}
+.studyPicker .sel{display:none}
+.studyList{padding:7px}
+.studyList button{display:grid;grid-template-columns:auto 1fr;gap:13px;width:100%;border:1px solid transparent;background:none;text-align:left;padding:11px;border-radius:9px;align-items:center;font-size:15px;font-weight:800;line-height:1.35;letter-spacing:-.018em}
+.ordinal{font:12px var(--mono);color:#61727b;align-self:start;margin-top:2px}
+.studyList small{display:block;margin-top:3px;color:var(--soft);font-size:12px;letter-spacing:0;font-weight:550}
+.studyList button:hover,button.chartRow:hover{background:#f1f7f4}
+.studyList [aria-pressed=true],.studyList [aria-pressed=true]:hover{background:var(--wash);border-color:#b7e6d5;color:#064d42}
+.studyList [aria-pressed=true] .ordinal,.studyList [aria-pressed=true] small{color:#08604e}
+.plot{--indent:28px;border:none;box-shadow:inset 0 0 0 1px var(--edge),var(--shadow)}
+.plotTop{background:radial-gradient(ellipse 75% 200% at 33% 110%,#15454a 0%,transparent 65%),var(--night);color:white;border-radius:15px 15px 0 0;padding:23px var(--indent) 24px}
+.chartTitle{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.chartTitle h2{font-size:clamp(23px,2.5vw,30px);margin:0;letter-spacing:-.04em}
+.chartTitle p{font-size:14px;line-height:1.5;margin-top:5px;color:#c6d8df}
+.chartTitle .sel{flex-shrink:0}
+.chartTitle .sel span{color:#d7e3ea;font-size:12px}
+.chartTitle select,.plotTop>.sel select{background:#1a3742;border-color:#527079;color:white;min-width:135px;font-size:14px;height:38px;color-scheme:dark}
+.reportRef{flex-shrink:0;align-self:flex-start}
+.reportRef a,.testCount{display:inline-block;color:#b5f4e3;border:1px solid #456971;background:#20424977;border-radius:7px;font-size:13px;font-weight:650;padding:6px 11px;text-decoration:none}
+.reportRef a:hover{border-color:var(--mint)}
+.chartGrid,#deltas{display:grid;grid-template-columns:minmax(150px,.88fr) minmax(0,1.24fr) minmax(0,1.24fr);gap:clamp(14px,2.6vw,38px);align-items:center}
+#deltas{margin-top:18px;border-top:1px solid #d8f7f02e;padding-top:18px;line-height:1.3}
+#deltas>div>span:first-child,.chartHead span{font-size:14px;font-weight:750}
+.versus>span{color:#bbced5}
+#deltas strong{display:block;margin:4px 0 5px;font-size:clamp(30px,3vw,40px);line-height:1.18;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#deltas .versus strong{font-size:21px;line-height:1.35;letter-spacing:-.025em}
+#deltas small{display:block;font:13px/1.55 var(--mono);color:#d8e6eb}
+.delta{color:var(--mint)}
+.delta:last-child{color:#c8baff}
+.chartBody{padding:20px calc(var(--indent) - 13px) 15px}
+.chartGrid{padding:11px 12px;border:1px solid transparent;line-height:1.35}
+.chartHead{padding-block:1px 11px;text-align:left}
+.chartHead small,.method small{display:block;color:var(--soft);font-size:12px;font-weight:600;margin-top:3px}
+.chartRow{width:100%;border-radius:8px;background:transparent;font-weight:700;font-size:14px;text-align:left;transition:background .12s}
+.chartRow+.chartRow{margin-top:2px}
+.chartRow[aria-pressed=true],.chartRow[aria-pressed=true]:hover{background:#edf9f3;border-color:#9dd8c5}
+.chartRow .method{display:flex;align-items:center;gap:9px}
+button.chartRow .method:before{content:"";display:block;flex:none;width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #9aaeb3;background:white}
+button.chartRow[aria-pressed=true] .method:before{background:var(--sea);box-shadow:inset 0 0 0 1.5px var(--sea),inset 0 0 0 3.5px white}
+.chartRow[aria-pressed=true] .method{color:#0a5c4f}
+.reference{background:#f4f6f6}
+.reference .method{padding-left:22px;flex-wrap:wrap;gap:2px 8px}
+.reference .method small{margin:0;color:#50636b;font-size:11px;border:1px solid #ccd7d8;border-radius:4px;padding:1px 5px}
+.reading{display:flex;min-width:0;align-items:center;justify-content:space-between;gap:12px;--color:var(--sea)}
+.reading:last-child,.layouts .reading{--color:var(--violet)}
+.reference .reading,.macRows:not(.layouts)>div:first-child .reading{--color:#92a6ae}
+.reading b{white-space:nowrap;flex-shrink:0;font:14px var(--mono);text-align:right}
+.track{background:#e7eeed;border-radius:3px;flex:auto;overflow:hidden}
+.track i{width:100%;display:block;height:12px;background:var(--color);border-radius:3px}
+.scaleNote,.shapeNote{color:var(--soft);font-size:12px;line-height:1.5;margin:12px 13px 0}
+.plotNotes{padding:18px var(--indent) 22px;border-top:1px solid var(--edge);font-size:14px;color:var(--soft);line-height:1.55}
+.plotNotes p+p{margin-top:10px}
+.plotNotes strong{color:var(--ink);margin-right:3px;font-weight:800}
+.plotNotes .findingNote{color:var(--ink)}
+.plotNotes .findingNote strong{color:#036953}
+.plotNotes .links,.findingRow .links{margin-top:15px;font-size:14px;font-weight:700;gap:8px 20px}
+.benchmarkLinks{margin:-12px 0 24px;font-size:15px;font-weight:750}
+.findingRow{padding:25px 28px}
+.findingRow .label{color:var(--teal)}
+.findingRow h2{font-size:23px;margin:7px 0 17px}
+.findingRow h2 a{color:var(--ink);text-decoration:none}
+.findingRow h2 a:hover{text-decoration:underline}
+.findingRow>div:nth-of-type(2){display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.findingRow b{display:block;color:var(--ink);margin-bottom:3px}
+.findingRow p{font-size:15px;color:var(--soft)}
+.findingRow .tested{font-size:14px;margin-top:13px}
+.findingRow .tested b{display:inline;margin-right:6px}
+.findingRow .benchmarkLinks{margin:0}
+.measurementGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.measurementGrid .plot{display:flex;flex-direction:column}
+.measurementGrid .plotTop{padding-block:24px}
+.measurementGrid .chartTitle h2{font-size:27px}
+.plotTop>.sel,.testIntro{margin-top:18px}
+.plotTop>.sel span,.testIntro{color:#d4e2e7;font-size:14px}
+.macRows{padding:20px var(--indent) 0;font-size:15px}
+.macRows>div+div{margin-top:17px}
+.macRows .row{gap:4px 12px}
+.macRows .row span{font-size:13px;color:var(--teal);font-weight:700}
+.macRows .reading{margin-top:3px}
+.macRows .track i{height:11px}
+.macRows:not(.layouts) .reading{--color:var(--sea)}
+.layouts a{font-weight:750}
+.shapeNote{margin:16px var(--indent) 20px}
+.measurementGrid .plotNotes{margin-top:auto}
+.layouts{padding-bottom:18px}
+@media(max-width:1050px){
+  .studyLayout{gap:15px;grid-template-columns:236px minmax(0,1fr)}
+  .studyList button{gap:9px;padding:11px 8px;font-size:14px}
+  .studyList small{font-size:11.5px}
+  .plot{--indent:21px}
+  .chartGrid,#deltas{gap:15px;grid-template-columns:minmax(137px,.93fr) repeat(2,minmax(0,1.13fr))}
+  .reading b,#deltas small{font-size:12px}
+  .reading{gap:8px}
+  .measurementGrid .chartTitle h2{font-size:24px}
+}
+@media(max-width:900px){
+  .resultIntro p{font-size:16px}
+  .studyLayout{grid-template-columns:minmax(0,1fr)}
+  .studyList{display:none}
+  .studyPicker .sel{display:flex;flex-direction:row;align-items:center;gap:14px}
+  .studyPicker .sel select{flex:1}
+  .measurementGrid{grid-template-columns:minmax(0,1fr)}
+  .subnav{margin:15px 0 18px;gap:15px}
+  .subnav a{font-size:14px}
+}
+@media(max-width:690px){
+  .resultsPage{padding-top:23px;display:flex;flex-direction:column}
+  .resultIntro{display:contents}
+  .resultIntro h1{font-size:clamp(29px,8.2vw,37px)}
+  .resultIntro p{font-size:14px;margin-top:6px}
+  .resultIntro .csvDownload{order:1;margin-top:20px;align-self:center}
+  .subnav{justify-content:space-between;gap:6px;margin:10px 0 15px}
+  .subnav a{padding:11px 0;gap:5px;font-size:13px}
+  .subnav svg{display:none}
+  .subnav a span{padding:2px 4px;font-size:10px}
+  .studyLayout{gap:12px}
+  .studyPicker .sel{gap:10px}
+  .studyPicker .sel span{font-size:12px}
+  .plot{--indent:16px}
+  .plotTop{padding-block:16px}
+  .chartTitle{flex-wrap:wrap;gap:8px}
+  .chartTitle h2,.measurementGrid .chartTitle h2{font-size:22px}
+  .chartTitle p{font-size:13px;margin-top:3px}
+  .reportRef{display:none}
+  .chartTitle .sel{flex-direction:row;align-items:center;flex:1 1 100%;gap:12px}
+  .chartTitle select{flex:1}
+  #deltas,.chartGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px}
+  #deltas{padding-top:11px;margin-top:13px;gap:9px 17px}
+  #deltas .versus{grid-column:1/-1;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px}
+  #deltas .versus strong{margin:0;font-size:14px}
+  #deltas .versus span:first-child{display:none}
+  #deltas .versus small{font:600 13px Manrope,sans-serif}
+  #deltas strong{font-size:clamp(24px,6.5vw,31px);margin:2px 0}
+  #deltas>div>span:first-child,.chartHead span{font-size:12px}
+  #deltas small{font-size:11px}
+  .chartBody{padding:13px 6px 14px}
+  .chartGrid{padding:8px 9px}
+  .chartHead{padding-block:0 8px}
+  .chartHead span:first-child{display:none}
+  .chartHead small{font-size:11px;margin:1px 0 0}
+  .chartRow .method{grid-column:1/-1;font-size:13px}
+  .reference .method{padding-left:0}
+  .reading{gap:6px}
+  .reading b{font-size:11px}
+  .track i{height:9px}
+  .scaleNote{margin:9px 10px 0;font-size:11px}
+  .plotNotes{font-size:13px;padding-block:14px 18px}
+  .testCount{font-size:11px;padding:4px 6px}
+  .macRows{font-size:14px}
+  .findingRow{padding:19px 16px}
+  .findingRow>div:nth-of-type(2){grid-template-columns:1fr;gap:11px}
+  .findingRow h2{font-size:21px}
+  .findingRow .label{font-size:11px}
+}
+@media(max-width:399px){
+  .subnav a{font-size:12.5px}
+  .subnav a span{display:none}
+  .studyPicker .sel span{display:none}
+  #deltas,.chartGrid{column-gap:11px}
+  #deltas small{font-size:10px}
+}
+@media print{
+  .studyPicker,.subnav,.csvDownload{display:none}
+  .studyLayout,.measurementGrid{display:block}
+  .plot,.findingRow{break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+
+.copyResult{padding:4px 10px;border:1px solid #b8cbc8;background:white;color:var(--teal);border-radius:6px;font-size:13px;line-height:1.6;margin-left:auto;font-weight:750}
+.copyResult:hover{background:var(--wash)}
+.plotNotes input{width:100%}
+.settingSummary{margin-top:20px;padding:23px var(--chartPad,28px)}
+.settingSummary p{color:var(--soft);font-size:14px;margin:6px 0 11px}
+.settingSummary p:last-child{margin:11px 0 0;font-size:12px}
+.settingSummary button{width:100%;display:grid;grid-template-columns:1fr 2fr 100px;gap:26px;align-items:center;text-align:left;border:none;border-radius:7px;padding:9px 12px;font-size:14px;background:none;font-weight:700}
+.settingSummary button[aria-current]{background:#efecfd}
+.settingSummary button:hover{background:#f2f5f4}
+.settingSummary button>span:last-child{font:14px var(--mono);text-align:right}
+.changeAxis{position:relative;background:#e4eaec;border-radius:3px;height:10px}
+.changeAxis i{position:absolute;top:0;height:100%;background:var(--violet);border-radius:3px}
+.changeAxis:after{content:'';position:absolute;left:50%;height:24px;top:-7px;width:1px;background:#435a67}
+@media(min-width:901px){
+  .measurementGrid .plot{display:grid;grid-template-rows:subgrid;grid-row:span 3}
+  .measurementGrid{row-gap:0}
+}
+@media(max-width:690px){
+  .copyResult{margin-left:0}
+  .settingSummary{padding:16px}
+  .settingSummary button{gap:10px;grid-template-columns:1fr 1fr 65px;padding:8px 6px;line-height:1.3;font-size:12px}
+  .settingSummary button>span:last-child{font-size:11px}
+  .settingSummary p{font-size:13px}
+  .settingSummary h3{font-size:18px}
+}
+@media print{.copyResult{display:none}}

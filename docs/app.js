@@ -1,5 +1,5 @@
 'use strict'
-const {entries, models, papers, groups, cache, layers, updated} = window.ATLAS
+const {entries, models, papers, groups, cache, layers, benchmarks, updated} = window.ATLAS
 const byId = Object.fromEntries(entries.map(e => [e.id, e]))
 const engines = {}
 for (const e of entries) for (const [engine,status] of e.engines) {
@@ -132,6 +132,7 @@ function detail(e) {
   const block=(name,v)=>`<div class="detail"><h3>${name}</h3><p>${safe(v)}</p></div>`
   main.innerHTML=`<article class="wrap page"><div class="crumb">${link('timeline','Timeline')} / ${number(e.n)} · ${safe(e.kind)}</div>
   ${title(safe(e.family)+' &nbsp; / &nbsp; '+when(e.date)+' · '+safe(e.event),safe(e.name),safe(e.who))}
+  ${benchmarkLinks(e)}
   <div class="layout"><div>
   <section class="panel chapter">${block('How it works',e.how)}${block('What the authors report',e.claim)}${block('Impact and limits',e.impact)}${block('What followed',e.follow)}</section>
   <section class="panel chapter"><h2>Implementation</h2><div class="listLinks">${e.engines.map(([name,status])=>`<div>${timeline({engine:name,status},name)} ${badge(status)}</div>`).join('')}</div><p>${safe(e.engine)}</p></section>
@@ -277,6 +278,7 @@ function lab(q){
 }
 function compare(){
   main.innerHTML=`<section class="wrap page">${title('Side by side','Three storage strategies','A ratio describes only the memory being counted. These three approaches operate on different cache structures and have different hardware requirements.')}
+  <div class="pills"><a href="#results">TurboQuant results →</a><a href="#results?study=lastkv">LastKV results →</a><a href="#results?study=kvbits">KVBits results →</a></div>
   <div class="trio">${methodNames.map((k,i)=>{
     const e=byId[k],c=cases[k]
     return `<article class="panel compare"><div class="pic ${['green','purple','orange'][i]}"><img src="assets/${['turboquant','lastkv','kvbits'][i]}.svg" alt=""></div>
@@ -286,6 +288,7 @@ function compare(){
 }
 
 const datasets=[
+  ['benchmarks','Published comparisons','103','Matched baselines, metric pairs, model settings, caveats and primary sources.'],
   ['timeline','Dated research entries','256','Researchers, mechanisms, reported claims, limitations and source links.'],
   ['experiments','Per-entry test matrix','256','Reference models, proposed checkpoints, tools and blockers.'],
   ['models','Checkpoint inventory','85','Pinned revisions, file sizes and estimates for eight context lengths.'],
@@ -307,16 +310,19 @@ function about(downloads=false) {
   <h3>How much memory should I plan for?</h3><p>For each ordinary attention layer, multiply <b>2 buffers × 2 bytes × KV heads × head width × retained tokens</b>. Sum across layers with unique caches. Cap local windows and calculate global heads independently. The Gemma estimates count two buffers even when an implementation can share them. The Kimi and DeepSeek estimates follow the MLX layouts in the ${link('checks','synthetic checks')}.</p>
   <p>The model table adds selected weight-file sizes to the 16-bit KV estimate. Its default 40 GiB budget leaves 24 GiB on a 64 GiB machine for the OS, apps and runtime. This is a planning assumption. Actual peaks vary with prefill, batching, temporary allocations, recurrent state and vision inputs. Unknown sizes stay unmodeled.</p>
   <p>Checkpoint selection draws on the public ${out('https://github.com/dmoliveira/local-ai-model-catalog','Mac AI Model Atlas')} and pinned Hugging Face revisions. The 85 records include alternative formats, controls and options that exceed the default budget.</p>
+  <h3>How to read the <a href="#results">benchmark charts</a></h3><p>Each chart pairs two measures from one paper or project report. The first row sets the baseline for that setting. Relative changes divide the difference by the baseline. Accuracy and percentage scores use percentage points, while other scores and perplexity use absolute differences. Every bar starts at zero and runs to the largest value in its column, or 100 for percentage scales. A change of setup resets the scales. Small differences can reflect rounding or trial variation.</p>
+  <p>The <a href="#findings">findings index</a> also covers milestones with qualitative evidence. The <a href="#measurements">Mac checks</a> use synthetic tensors. They cannot establish speed or quality on a pretrained model.</p>
   <h3>How to compare fairly</h3><p>Fix the model revision, weights, tokenizer, engine, prompt, output budget and sampling. Measure a full-cache run first. Test at 4K, 16K and 32K where supported. Pair early, middle and late retrieval with reasoning and multi-turn workloads. Warm up, then repeat measurements. Report answer quality alongside actual cache bytes, peak memory, latency and generation rate.</p>
   </section></div>`
   main.innerHTML=`<div class="wrap page">${title('06 / Project',downloads?'Download the data':'About the atlas','A public research snapshot reviewed on 31 December 2026 UTC. Read the primary sources for the authors’ exact conditions and trade-offs.')}
-  <div class="pills">${downloads?link('about','Methodology'):link('downloads','Downloads')}${link('checks','20 synthetic checks')}${out('https://github.com/dmoliveira/kv-cache-atlas/releases','Releases')}${out('https://github.com/dmoliveira/kv-cache-atlas/issues','Report a correction')}</div>
+  <div class="pills">${downloads?link('about','Methodology'):link('downloads','Downloads')}${link('results','Benchmark results')}${link('checks','20 synthetic checks')}${out('https://github.com/dmoliveira/kv-cache-atlas/releases','Releases')}${out('https://github.com/dmoliveira/kv-cache-atlas/issues','Report a correction')}</div>
   ${downloads?'':detail}
-  <section class="downloads"><h2>Public datasets</h2><p>Download CSV files individually or get the ${out('https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.0.0','complete release')}. All fields use UTF-8.</p>
+  <section class="downloads"><h2>Public datasets</h2><p>Download CSV files individually or get the ${out('https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.1.0','complete release')}. All fields use UTF-8.</p>
   <div class="trio">${datasets.map(([fn,title,n,note])=>`<a class="tile" download href="data/${fn}.csv"><div class="row split"><span class="label">CSV · ${n} rows</span><span>↓</span></div><h3>${title}</h3><p>${note}</p></a>`).join('')}</div></section></div>`
 }
 function checks(){
   main.innerHTML=`<div class="wrap page">${title('Synthetic experiments','What the checks measure','Twenty GPU checks passed on Apple Silicon using synthetic inputs and random parameters. A pass means the output had the expected shape and finite values. No pretrained model was loaded.')}
+  <div class="pills"><a href="#measurements">Explore the charts →</a><a href="#results">Published comparisons →</a></div>
   <section class="chapter panel"><h2>Cache state · 512 positions</h2><p>One layer, four appends and one attention query. The rotating case keeps only 256 positions. Its savings include evicted history.</p>
   ${table(['Shape','Method','Heads Q / KV','Width','Buffer bytes','FP16 ÷ bytes'],cache.map(r=>[safe(r[0]),safe(r[1]),r[4]+' / '+r[3],r[5],count(+r[6]),Number(r[8]).toFixed(2)+'×']))}
   <p>For the Phi-4 geometry, the TurboQuant buffer occupied 675,840 bytes, compared with 2,621,440 bytes for FP16. These figures measure cache state in this implementation. They cannot establish end-to-end speed or accuracy.</p></section>
@@ -336,7 +342,7 @@ function route(){
   const [routeName,query='']=location.hash.slice(1).split('?')
   const [view,key]=routeName.split('/')
   const q=new URLSearchParams(query)
-  const section=({entry:'timeline',techniques:'timeline',model:'models',sources:'models',checks:'about',downloads:'about',compare:'lab'})[view]||view
+  const section=({entry:'timeline',techniques:'timeline',model:'models',sources:'models',findings:'results',measurements:'results',checks:'results',downloads:'about',compare:'lab'})[view]||view
   for(const a of all('#nav a')){
     const active=a.hash==='#'+section
     a.classList.toggle('current',active)
@@ -355,6 +361,9 @@ function route(){
     case 'papers':paperView(q);break
     case 'compare':compare();break
     case 'lab':lab(q);break
+    case 'results':resultsView(q);break
+    case 'measurements':measurements(q);break
+    case 'findings':findings(q);break
     case 'checks':checks();break
     case 'about':case 'downloads':about(view==='downloads');break
     default:missing()

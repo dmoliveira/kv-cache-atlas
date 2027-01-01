@@ -1,5 +1,27 @@
 # Release notes
 
+## v1.1.0 · 1 January 2027 UTC
+
+[📊 Explore benchmark results](https://dmoliveira.github.io/kv-cache-atlas/#results) · [🍎 Inspect the Mac checks](https://dmoliveira.github.io/kv-cache-atlas/#measurements) · [📖 Search all findings](https://dmoliveira.github.io/kv-cache-atlas/#findings)
+
+### 📊 Follow a result back to its source
+
+- Explore **103 rows across 29 settings** in 11 comparisons. Each chart pairs two measures, reports changes against a named baseline and links to the original table or project report.
+- Select a model, context length, hardware configuration or workload where available. Copy a link to the selected comparison.
+- Compare [TurboQuant slot size and accuracy](https://dmoliveira.github.io/kv-cache-atlas/#results), [LastKV concurrency and throughput](https://dmoliveira.github.io/kv-cache-atlas/#results?study=agents), [KVBits across models](https://dmoliveira.github.io/kv-cache-atlas/#results?study=kvbits) and [stored versus peak memory on an M1 Max](https://dmoliveira.github.io/kv-cache-atlas/#results?study=peak).
+- Search outcomes, study models and limitations across 256 timeline records. Filter to entries with charts.
+- Inspect 15 synthetic cache checks and five single-layer layout checks in a separate Mac view.
+
+### 🧪 Evidence and verification
+
+The research cutoff remains 31 December 2026 UTC. The comparisons use published measurements and explicitly labeled estimates. The Mac checks use synthetic inputs and random weights. This release adds no new pretrained-model runs.
+
+Browser tests cover all 29 chart settings, scale consistency, source links, selection changes, navigation, filters and layouts at 320, 390, 900 and 1,350 pixels.
+
+### 📥 Offline edition
+
+Extract the ZIP and open **docs/index.html**. The bundle includes all ten CSV datasets and the reproduction scripts. The attached SHA-256 file verifies the ZIP. The [benchmark CSV](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.1.0/docs/data/benchmarks.csv) is also available separately.
+
 ## v1.0.0 · 31 December 2026 UTC
 
 The first public edition of **KV Cache Atlas** follows the path from a research claim to an implementation and a model you can test.

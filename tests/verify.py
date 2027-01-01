@@ -1,11 +1,10 @@
 """Validate all CSV joins, rendered files, internal links and public-only boundaries."""
 
-import csv
-from collections import Counter
-from pathlib import Path
 import re
 import subprocess
 import sys
+from collections import Counter
+from pathlib import Path
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,11 +28,23 @@ def check_data():
     assert sum(e["essential"] for e in entries) == 24
     assert sum(bool(p[6]) for p in data["papers"]) == 221
     assert len(data["papers"]) == 1184 and len(data["models"]) == 85
-    assert len(set(r[2] for r in load("github"))) == 314
+    assert len({r[2] for r in load("github")}) == 314
     assert len(load("engines")) == 210
     assert len({e[0] for item in entries for e in item["engines"]}) == 44
     assert len(load("source-models")) == 564
-    assert len(set(k for g in data["groups"].values() for k in g)) == 241
+    assert len({k for g in data["groups"].values() for k in g}) == 241
+    studies = {study["id"]: study for study in data["benchmarks"]}
+    settings = [setting for study in studies.values() for setting in study["sets"]]
+    assert len(studies) == 11 and len(settings) == 29
+    assert sum(len(s["rows"]) for s in settings) == len(load("benchmarks")) == 103
+    assert studies["turboquant"]["sets"][0]["rows"][-1] == ["3-bit NC", "104", "72"]
+    assert studies["lastkv"]["sets"][0]["rows"][-1] == ["LastKV", "2", "62.0"]
+    assert studies["kvbits"]["sets"][2]["rows"][-1] == ["KVBits", "2.05", "49.62"]
+    assert studies["peak"]["sets"][0]["rows"][0] == ["Eviction alone", "34.1", "804"]
+    assert studies["peak"]["sets"][0]["rows"][-1] == ["Eviction + 3-bit", "18.2", "851"]
+    assert studies["speed"]["sets"][1]["rows"][1] == ["K8 V4", "7113", "15.0"]
+    assert studies["kvquant"]["right"][2] == "lower"
+    assert studies["kivi"]["source"][1].endswith("#page=9")
     for k, expected in {
         "l31": 4,
         "q4": 4.5,
@@ -54,7 +65,9 @@ def check_data():
         row[8] == "True" for row in data["layers"]
     )
     assert Counter(entry["route"] for entry in techniques)["MLX adaptation"] == 31
-    print("Research counts, configuration limits and synthetic results passed.")
+    print(
+        "Research counts, paired benchmarks, configuration limits and synthetic results passed."
+    )
 
 
 def check_files():
@@ -73,7 +86,7 @@ def check_files():
         assert not re.search(
             r"/Users/|/Volumes/|/private/tmp|file://|/home/[^ ]+/|On-disk control|Disk comparison|Local selected bytes|Path under Research|^.*\bgh[pousr]_[A-Za-z0-9]{20}",
             s,
-            flags=re.M,
+            flags=re.MULTILINE,
         ), p
     for file in [
         "README.md",
