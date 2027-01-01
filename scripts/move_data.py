@@ -110,7 +110,7 @@ def move_csv(rows):
         writer.writerow(
             {
                 k: json.dumps(v, ensure_ascii=False)
-                if isinstance(v, list) or k == "response"
+                if isinstance(v, list) or k == "response" or k.endswith("_response")
                 else v
                 for k, v in row.items()
             }

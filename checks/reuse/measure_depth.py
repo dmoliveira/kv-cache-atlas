@@ -16,7 +16,16 @@ from measure_seeds import sign_digest
 
 
 def trial(
-    model, tok, key, case, warm=False, *, prompts=None, policies=None, paired_shift=None
+    model,
+    tok,
+    key,
+    case,
+    warm=False,
+    *,
+    prompts=None,
+    policies=None,
+    paired_shift=None,
+    limit=v.LIMIT,
 ):
     i = case["index"]
     prefix = tok.encode(case["prefix"], add_special_tokens=False).ids
@@ -85,7 +94,7 @@ def trial(
                     cache,
                     question,
                     n,
-                    2 if warm else v.LIMIT,
+                    2 if warm else limit,
                     stop_when=closed if arm == "field" else None,
                 )
                 del cache
@@ -112,12 +121,12 @@ def trial(
                     "setup_ms": setup,
                     "first_ms": first,
                     "wall_ms": wall,
-                    "cap": v.LIMIT,
+                    "cap": limit,
                     **({"arm": arm, "sequence": seq} if arm else {}),
                     "stop": "field"
                     if matched
                     else "cap"
-                    if len(tokens) == v.LIMIT
+                    if len(tokens) == limit
                     else "eog",
                     "tokens": tokens,
                     "response": response,

@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://dmoliveira.github.io/kv-cache-atlas/"><img alt="Explore the atlas on GitHub Pages" src="docs/assets/badge-pages.svg"></a>
-  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.17.0"><img alt="Release v1.17.0" src="docs/assets/badge-release.svg"></a>
+  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.18.0"><img alt="Release v1.18.0" src="docs/assets/badge-release.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#timeline?kind=Technique"><img alt="235 techniques" src="docs/assets/badge-techniques.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#engines"><img alt="429 reviewed technique and project pairs" src="docs/assets/badge-matrix.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#papers"><img alt="1,192 indexed papers" src="docs/assets/badge-papers.svg"></a>
@@ -40,6 +40,7 @@ A language model saves keys and values from earlier tokens so it can continue a 
 
 | Question | Explore |
 | --- | --- |
+| How often does a longer answer help? | [32 vs 128 tokens](https://dmoliveira.github.io/kv-cache-atlas/#extended) · [Matched data](docs/data/extended.csv) |
 | Does compression change document answers? | [Compare 108 answers](https://dmoliveira.github.io/kv-cache-atlas/#qa) · [Protocol and engine compatibility](checks/reuse/QA.md) |
 | Does stopping after the first number save time? | [324 fresh generations and 162 paired timings](https://dmoliveira.github.io/kv-cache-atlas/#live) |
 | Can I move bits across layers at the same size? | [Six layouts and four controls](https://dmoliveira.github.io/kv-cache-atlas/#depth) · [Require the model to finish](https://dmoliveira.github.io/kv-cache-atlas/#depth?grade=finished) · [Audit the results](checks/reuse/DEPTH-RESULTS.md) |
@@ -63,6 +64,16 @@ A language model saves keys and values from earlier tokens so it can continue a 
 | What did researchers evaluate? | [94 source model groups](https://dmoliveira.github.io/kv-cache-atlas/#sources) · [1,192 paper records](https://dmoliveira.github.io/kv-cache-atlas/#papers) |
 | What could fit on a 64 GiB Mac? | [86 checkpoint records](https://dmoliveira.github.io/kv-cache-atlas/#models?ctx=16&budget=40) · [MLX adaptations](https://dmoliveira.github.io/kv-cache-atlas/#timeline?kind=Technique&route=MLX+adaptation) |
 | What should I measure next? | [Per-technique test plans](https://dmoliveira.github.io/kv-cache-atlas/#test) · [Missing evidence](https://dmoliveira.github.io/kv-cache-atlas/#gaps) · [Synthetic checks](checks/README.md) |
+
+## 📏 Does more room improve the answer?
+
+**The 8B near tie depended on the output limit.** At 32 tokens, BF16 and split TurboQuant both rounded to 41.98 F1. With a 128-token limit, the reconstructed 18-question means were 42.87 and 40.64. We reran the six questions that hit the ceiling in any configuration and kept the other 12 unchanged.
+
+[![Output limits with added words highlighted and score changes for six questions](research/extended.png)](https://dmoliveira.github.io/kv-cache-atlas/#extended)
+
+Across the 36 paired answers, raising the limit cost 72% more output tokens. All four new exact matches came from one list question. Try [that list](https://dmoliveira.github.io/kv-cache-atlas/#extended?case=4) and [a late correction](https://dmoliveira.github.io/kv-cache-atlas/#extended?model=vl8&case=12).
+
+[Results and reproduction](checks/reuse/EXTENDED.md) · [Dataset-specific replay](https://dmoliveira.github.io/kv-cache-atlas/#extended?limit=source) · [Download CSV](docs/data/extended.csv)
 
 ## 📖 Does a smaller cache change document answers?
 
@@ -488,6 +499,6 @@ python3 tests/verify.py
 
 ## 📦 Releases and credits
 
-[Release notes](CHANGELOG.md) · [Download v1.17.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.17.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
+[Release notes](CHANGELOG.md) · [Download v1.18.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.18.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
 
 Thanks to the researchers and maintainers whose work is linked throughout the atlas. [Third-party notices](NOTICES.md) document the bundled fonts and external research materials.

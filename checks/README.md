@@ -2,6 +2,8 @@
 
 [Interactive M5 Pro results](https://dmoliveira.github.io/kv-cache-atlas/#mac) · [All 30 comparisons](RESULTS.md) · [360 rows of CSV](../docs/data/mac.csv) · [Raw JSONL](runs/) · [File manifest](manifest.json)
 
+For **output limits**, see the [32 vs 128 protocol](reuse/EXTENDED.md), [36 matched pairs](../docs/data/extended.csv) and [highlighted continuations](https://dmoliveira.github.io/kv-cache-atlas/#extended).
+
 For **document questions**, see [the LongBench pilot](reuse/QA.md), [108 answers](../docs/data/qa.csv) and [per-question changes](https://dmoliveira.github.io/kv-cache-atlas/#qa).
 
 For **live stopping after a seven-digit answer**, see the [paired protocol](reuse/LIVE.md), [162 pairs](../docs/data/live.csv) and [interactive results](https://dmoliveira.github.io/kv-cache-atlas/#live).

@@ -1,5 +1,19 @@
 # Release notes
 
+## v1.18.0 · 1 January 2027 UTC
+
+### 📏 Output limits on a 64 GiB Mac
+
+[Inspect extra text](https://dmoliveira.github.io/kv-cache-atlas/#extended) · [Download paired CSV](https://dmoliveira.github.io/kv-cache-atlas/data/extended.csv) · [Results and reproduction](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.18.0/checks/reuse/EXTENDED.md)
+
+We reran six LongBench questions on Qwen3-VL 4B and 8B across BF16 and two TurboQuant layouts. All 36 original token prefixes matched. Raising the output limit from 32 to 128 used 72% more generated tokens. Exact matches rose from one to five, all gains on one list question.
+
+- Inspect the added words and compare measured limits with a replay of dataset-specific limits.
+- See reconstructed results for all 18 original questions, carrying forward the 12 unaffected questions.
+- Reproduce the tokenizer checks and export matched comparisons from the offline ZIP.
+
+The original 8B near tie became a 2.23-point F1 gap in favor of BF16 at 128 tokens. The sample is small and selected for truncation. Word overlap can penalize useful explanations.
+
 ## v1.17.0 · 1 January 2027 UTC
 
 ### 📖 Document questions on a 64 GiB Mac

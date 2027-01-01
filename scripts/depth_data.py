@@ -40,7 +40,7 @@ PROMPT = ("key", "target", "prefix", "question", "prefix_sha256", "input_sha256"
 NAMES = {"full": "BF16", "tq2": "K2 / V2", "tq32": "K3 / V2", "tq42": "K4 / V2"}
 
 
-def validate_decode(r, signs, *, field_stop=False):
+def validate_decode(r, signs, *, field_stop=False, limit=LIMIT):
     m = r["mode"]
     is_full = m == "full"
     layout = "BF16" if is_full else "".join(map(str, SCHEDULES[m]))
@@ -53,10 +53,10 @@ def validate_decode(r, signs, *, field_stop=False):
         0 < r[k] < math.inf for k in ("prefill_ms", "setup_ms", "first_ms", "wall_ms")
     )
     assert r["first_ms"] <= r["wall_ms"]
-    assert r["cap"] == LIMIT and len(r["tokens"]) <= LIMIT
+    assert r["cap"] == limit and len(r["tokens"]) <= limit
     assert not STOP.intersection(r["tokens"])
     assert r["stop"] == (
-        "field" if field_stop else "cap" if len(r["tokens"]) == LIMIT else "eog"
+        "field" if field_stop else "cap" if len(r["tokens"]) == limit else "eog"
     )
     for f in ("input_sha256", "prefix_sha256"):
         assert re.fullmatch(r"[0-9a-f]{64}", r[f])

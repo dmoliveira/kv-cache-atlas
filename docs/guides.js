@@ -8,6 +8,7 @@ function reuseTabs(active) {
     <a href="#depth" ${active==='depth'?'aria-current="page"':''}>Layer placement</a>
     <a href="#move" ${active==='move'?'aria-current="page"':''}>Move facts</a>
     <a href="#qa" ${active==='qa'?'aria-current="page"':''}>Document QA</a>
+    <a href="#extended" ${active==='extended'?'aria-current="page"':''}>Output limits</a>
     <a href="#live" ${active==='live'?'aria-current="page"':''}>Live stops</a>
   </nav>`
 }

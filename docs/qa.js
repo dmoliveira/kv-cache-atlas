@@ -4,7 +4,7 @@ function qaResults(q){
   const rows=window.ATLAS.qa
   const modes=['full','tq42','first-92'], labels=['BF16','Uniform','Split']
   const tasks=['Qasper','MultiFieldQA','2Wiki']
-  const repo='https://github.com/dmoliveira/kv-cache-atlas/blob/v1.17.0/checks/reuse/'
+  const repo='https://github.com/dmoliveira/kv-cache-atlas/blob/v1.18.0/checks/reuse/'
   let model=q.get('model')==='vl8'?'vl8':'vl4'
   let mode=q.get('mode')==='tq42'?'tq42':'first-92'
   let chosen=rows.find(r=>String(r.index)===q.get('case'))?.index??12
@@ -40,7 +40,7 @@ function qaResults(q){
       <p>Each model read each full document once in BF16. Uniform uses four bits per key and two per value. Split keeps four key bits in the first 18 layers and three in the remaining layers, with two bits per value throughout. Both use TurboQuant with seed zero.</p>
       <p>We used the first six questions from each dataset and allowed up to 32 generated tokens. The best word overlap across references gets credit. A paraphrase can score poorly and a wrong answer can share many words. Inspect the answers before drawing conclusions from this small sample.</p>
       <p>To reproduce the layouts, use ${out('https://github.com/Blaizzy/mlx-vlm/blob/v0.8.1/mlx_vlm/turboquant.py#L6322-L6358','MLX-VLM 0.8.1')} with the layer loop in ${out(repo+'measure_depth.py','the runner')}. The Swift cache exposes separate widths, while vLLM’s named presets use different settings. ${out(repo+'QA.md#engine-compatibility','Compare implementation paths →')}</p>
-      <div class="links">${out(repo+'QA.md','Results and protocol')}${out(repo+'runs/vl4-qa.jsonl','4B raw data')}${out(repo+'runs/vl8-qa.jsonl','8B raw data')}${out('https://arxiv.org/abs/2308.14508','LongBench paper')}${link('depth','Layer schedules →')}</div>
+      <div class="links">${out(repo+'QA.md','Results and protocol')}${out(repo+'runs/vl4-qa.jsonl','4B raw data')}${out(repo+'runs/vl8-qa.jsonl','8B raw data')}${out('https://arxiv.org/abs/2308.14508','LongBench paper')}${link('extended','Longer answers →')}${link('depth','Layer schedules →')}</div>
     </section></div>`
   const signed=x=>(x>0?'+':'')+(x&&Math.abs(x)<.0005?(100*x).toFixed(3):points(x))
   const avg=xs=>xs.reduce((a,b)=>a+b,0)/xs.length

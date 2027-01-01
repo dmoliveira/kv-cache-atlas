@@ -2,6 +2,8 @@
 
 [Compare answers](https://dmoliveira.github.io/kv-cache-atlas/#qa) · [CSV](../../docs/data/qa.csv) · [4B raw rows](runs/vl4-qa.jsonl) · [8B raw rows](runs/vl8-qa.jsonl)
 
+[Follow-up at 128 tokens](EXTENDED.md) · [Inspect extra text and replay dataset limits](https://dmoliveira.github.io/kv-cache-atlas/#extended)
+
 ## Findings
 
 Across 18 questions, the 8B split cache used **18.0% of BF16 prefix bytes**. Its mean F1 moved from 41.9796 to 41.9775. The near tie hides three gains, three losses and 12 ties. On 4B the same change cost 11.39 points. Both models saw 1,681–12,015 prefix tokens.

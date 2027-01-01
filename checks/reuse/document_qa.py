@@ -11,6 +11,9 @@ from zipfile import ZipFile
 
 TASKS = ("qasper", "multifieldqa_en", "2wikimqa")
 COUNT = 6
+# Union of questions hitting the 32-token ceiling in either checkpoint.
+RETEST = (4, 9, 10, 11, 12, 13)
+EXTENDED = 128
 HERE = Path(__file__).resolve().parent
 INPUT = "cc8c6f01188bcf654f1ab24e523927631f9735531916c92e4cbff357e660c69b"
 
@@ -60,14 +63,21 @@ def prepare(folder):
     return json.dumps(cases, ensure_ascii=False, separators=(",", ":")).encode()
 
 
-def measure(model, tok, key, case, warm=False):
+def extended(model, tok, key, case, warm=False):
+    if warm or case["index"] in RETEST:
+        yield from measure(model, tok, key, case, warm, limit=EXTENDED)
+
+
+def measure(model, tok, key, case, warm=False, *, limit=32):
     from measure_depth import trial
     from move import MODES
 
     pos = case["index"] % 3
     order = MODES[pos:] + MODES[:pos]
     prompts = [(case["source_id"], case["targets"], case["suffix"])]
-    for r in trial(model, tok, key, case, warm, prompts=prompts, policies=order):
+    for r in trial(
+        model, tok, key, case, warm, prompts=prompts, policies=order, limit=limit
+    ):
         del r["numeric_score"]
         r["score"], r["exact"] = grade(r["response"], case["targets"])
         yield dict(

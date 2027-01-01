@@ -21,7 +21,7 @@ function liveResults(q){
   const ms=n=>count(Math.round(n))+' ms'
   const delta=n=>(n<0?'+':'−')+ms(Math.abs(n))
   const label=(m,k)=>m.slice(-1)+'B · '+labels[modes.indexOf(k)]
-  const repo='https://github.com/dmoliveira/kv-cache-atlas/blob/v1.17.0/checks/reuse/'
+  const repo='https://github.com/dmoliveira/kv-cache-atlas/blob/v1.18.0/checks/reuse/'
   main.innerHTML=`<div class="wrap page resultsPage reusePage">
     ${resultHeader('reuse','Compare normal generation with a live stop at the first complete seven-digit field.','live','CSV · 162 pairs')}
     ${reuseTabs('live')}

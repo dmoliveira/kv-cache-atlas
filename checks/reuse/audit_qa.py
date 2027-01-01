@@ -6,12 +6,12 @@ import json
 from pathlib import Path
 
 from audit_move import HERE, digest
-from document_qa import INPUT, grade
+from document_qa import EXTENDED, INPUT, RETEST, grade
 from move import MODES
 from tokenizers import Tokenizer
 
 
-def verify(key, folder, prompts, runs):
+def verify(key, folder, prompts, runs, replay=None):
     if not __debug__:
         raise RuntimeError("Enable assertions")
     raw = prompts.read_bytes()
@@ -23,13 +23,25 @@ def verify(key, folder, prompts, runs):
     assert hashlib.sha256(tok).hexdigest() == spec["sha256"]
     tokenizer = Tokenizer.from_str(tok.decode())
     rows = iter(map(json.loads, runs.read_text().splitlines()))
+    decoded = []
     for i, c in enumerate(json.loads(raw)):
+        if replay and i not in RETEST:
+            continue
         prefix, suffix = [
             tokenizer.encode(c[f], add_special_tokens=False).ids
             for f in ("prefix", "suffix")
         ]
         for j in range(len(MODES)):
             r = next(rows)
+            assert r["cap"] == (EXTENDED if replay else 32)
+            if replay:
+                decoded.append(
+                    [
+                        i,
+                        r["mode"],
+                        tokenizer.decode(r["tokens"][:64], skip_special_tokens=False),
+                    ]
+                )
             assert (r["model"], r["index"], r["mode"], r["order"]) == (
                 key,
                 i,
@@ -53,6 +65,10 @@ def verify(key, folder, prompts, runs):
             )
             assert grade(r["response"], c["targets"]) == (r["score"], r["exact"])
     assert next(rows, None) is None
+    if replay:
+        with replay.open("x") as out:
+            json.dump(decoded, out, indent=2, ensure_ascii=False)
+            out.write("\n")
     print(key, "verified document inputs, references and responses.")
 
 
@@ -61,4 +77,7 @@ if __name__ == "__main__":
     p.add_argument("key", choices=("vl4", "vl8"))
     for arg in ("folder", "prompts", "runs"):
         p.add_argument(arg, type=Path)
+    p.add_argument(
+        "--replay", type=Path, help="audit extended rows and write 64-token decodes"
+    )
     verify(**vars(p.parse_args()))

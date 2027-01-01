@@ -263,6 +263,7 @@ def check_data():
     check_depth(data["depth"])
     check_move(data["move"])
     check_qa(data)
+    check_extended(data)
     check_live(data)
     check_replay(data)
     mac = data["mac"]
@@ -328,6 +329,44 @@ def check_replay(data):
     assert sum(not r["tokens"] for r in depth) == 82
     assert sum(r["field_value"] is not None for r in depth) == 1019
     assert sum(r["field_correct"] for r in depth) == 810
+
+
+def check_extended(data):
+    import csv
+    import json
+
+    from document_qa import grade
+    from extended_data import extended_pairs
+
+    rows = data["extended"]
+    assert len(rows) == 36
+    assert sum(r["short_stop"] == "cap" for r in rows) == 18
+    assert len({(r["model"], r["input_sha256"], r["mode"]) for r in rows}) == 36
+    with (ROOT / "docs/data/extended.csv").open(newline="") as f:
+        for r, rec in zip(rows, csv.DictReader(f), strict=True):
+            assert r["short_tokens"] <= r["source_tokens"] <= r["long_tokens"]
+            assert (
+                r["source_limit"]
+                == {"qasper": 128, "multifieldqa_en": 64, "2wikimqa": 32}[r["dataset"]]
+            )
+            for arm in ("short", "source", "long"):
+                response = json.loads(rec[arm + "_response"])
+                assert response == r[arm + "_response"]
+                assert grade(response, r["target"]) == (
+                    float(rec[arm + "_score"]),
+                    int(rec[arm + "_exact"]),
+                )
+            if r["source_limit"] == 32:
+                assert r["source_response"] == r["short_response"]
+            if r["source_limit"] >= r["long_tokens"]:
+                assert r["source_response"] == r["long_response"]
+    groups = list(extended_pairs(rows))
+    assert len(groups) == 6
+    for _, pair in groups:
+        assert len(pair["baseline"]) == 6
+        for a, b in zip(pair["baseline"], pair["candidate"], strict=True):
+            assert a["task_id"] == b["task_id"] and a["turns"] == b["turns"] == 1
+            assert a["completion_tokens"] <= b["completion_tokens"]
 
 
 def check_qa(data):
