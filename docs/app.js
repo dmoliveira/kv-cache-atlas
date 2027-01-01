@@ -302,7 +302,7 @@ function compare(){
 
 const datasets=[
   ['benchmarks','Published comparisons',String(benchmarks.flatMap(b=>b.sets).reduce((n,s)=>n+s.rows.length,0)),'Matched baselines, metric pairs, model settings, caveats and primary sources.'],
-  ['move','Move facts',String(window.ATLAS.move.length),'Same facts in three locations, with BF16 and two TurboQuant layouts on Qwen3-VL 8B.'],
+  ['move','Move facts',String(window.ATLAS.move.length),'Same facts in three locations, with BF16 and two TurboQuant layouts on Qwen3-VL 4B and 8B.'],
   ['depth','Layer placement',String(window.ATLAS.depth.rows.length),'Uniform controls and six layer placements at two budgets on 48 lookups per checkpoint.'],
   ['depth-pairs','Matched layer comparisons','96','Compare uniform precision, complementary layers and the extra bit. Original and new documents stay separate.'],
   ['seeds','TurboQuant seeds on six tasks',String(window.ATLAS.seeds.rows.length),'Full BF16 and four K/V splits at three seeds, with raw responses and both limits for four-value retrieval.'],
@@ -357,7 +357,7 @@ function about(downloads=false) {
   main.innerHTML=`<div class="wrap page">${title('06 / Project',downloads?'Download the data':'About the atlas','Research through 31 December 2026 UTC. Project links reviewed on 1 January 2027 UTC. Read the primary sources for the authors’ exact conditions and trade-offs.')}
   <div class="pills">${downloads?link('about','Methodology'):link('downloads','Downloads')}${link('results','Benchmark results')}${link('gaps','Check missing references')}${link('checks','20 synthetic checks')}${out('https://github.com/dmoliveira/kv-cache-atlas/releases','Releases')}${out('https://github.com/dmoliveira/kv-cache-atlas/issues','Report a correction')}</div>
   ${downloads?'':detail}
-  <section class="downloads"><h2>Public datasets</h2><p>Download CSV files individually or get the ${out('https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.14.0','complete release')}. All fields use UTF-8.</p>
+  <section class="downloads"><h2>Public datasets</h2><p>Download CSV files individually or get the ${out('https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.15.0','complete release')}. All fields use UTF-8.</p>
   <div class="trio">${datasets.map(([fn,title,n,note])=>`<a class="tile" download href="data/${fn}.csv"><div class="row split"><span class="label">CSV · ${n} rows</span><span>↓</span></div><h3>${title}</h3><p>${note}</p></a>`).join('')}</div></section></div>`
 }
 function checks(){

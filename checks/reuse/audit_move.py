@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from depth import INPUT
+from field_stop import audit_boundary
 from move import variants
 from panels import FACT
 from tokenizers import Tokenizer
@@ -17,13 +18,15 @@ def digest(ids):
     return hashlib.sha256(json.dumps(ids, separators=(",", ":")).encode()).hexdigest()
 
 
-def verify(folder, prompts, runs):
+def verify(folder, prompts, runs, key):
+    runs = runs or HERE / "runs" / f"{key}-move.jsonl"
+    checkpoint = key
     if not __debug__:
         raise RuntimeError("Enable assertions")
     raw = prompts.read_bytes()
     assert hashlib.sha256(raw).hexdigest() == INPUT
     data = json.loads(raw)
-    spec = json.loads((HERE.parent / "manifest.json").read_text())["vl8"]["files"][
+    spec = json.loads((HERE.parent / "manifest.json").read_text())[checkpoint]["files"][
         "tokenizer.json"
     ]
     tok = (folder / "tokenizer.json").read_bytes()
@@ -39,8 +42,10 @@ def verify(folder, prompts, runs):
             assert sum(a != b for a, b in zip(old, new, strict=True)) == (3 if s else 0)
             prefix = tokenizer.encode(c["prefix"], add_special_tokens=False).ids
             for mode in modes:
-                for j, (key, value, q) in enumerate(qs):
+                for j, (label, value, q) in enumerate(qs):
                     r = next(rows)
+                    assert r["model"] == checkpoint
+                    audit_boundary(tokenizer, r)
                     assert (r["index"], r["shift"], r["mode"], r["asked"]) == (
                         case["index"],
                         s,
@@ -48,7 +53,7 @@ def verify(folder, prompts, runs):
                         j,
                     )
                     assert (r["key"], r["target"], r["target_token"]) == (
-                        key,
+                        label,
                         value,
                         starts[j],
                     )
@@ -64,12 +69,15 @@ def verify(folder, prompts, runs):
                         == r["response"]
                     )
     assert next(rows, None) is None
+    for line in (HERE / "runs" / f"{checkpoint}-depth.jsonl").read_text().splitlines():
+        audit_boundary(tokenizer, json.loads(line))
     print("Checked all nine prefixes, offsets, questions and 81 responses.")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--key", choices=("vl4", "vl8"), default="vl8")
     parser.add_argument("folder", type=Path)
     parser.add_argument("prompts", type=Path)
-    parser.add_argument("--runs", type=Path, default=HERE / "runs/vl8-move.jsonl")
+    parser.add_argument("--runs", type=Path, default=None)
     verify(**vars(parser.parse_args()))

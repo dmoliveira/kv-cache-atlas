@@ -31,6 +31,7 @@ from depth import (
     select_layout,
     size_per_head,
 )
+from field_stop import replay
 
 REFERENCES = {84: "tq32", 92: "tq42"}
 QUESTIONS = 8
@@ -111,6 +112,7 @@ def depth_data(allocation, seeds):
                                 r,
                                 split=split,
                                 target_token=start,
+                                **replay(r),
                                 finished_hit=int(
                                     r["numeric_score"] and r["stop"] == "eog"
                                 ),
@@ -251,6 +253,9 @@ def web_data(data):
         "numeric_score",
         "finished_hit",
         "target_token",
+        "field_value",
+        "replay_tokens",
+        "field_correct",
         "cache_bytes",
     )
     return {

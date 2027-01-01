@@ -1,5 +1,30 @@
 # Release notes
 
+## v1.15.0 · 1 January 2027 UTC
+
+[Compare 4B and 8B](https://dmoliveira.github.io/kv-cache-atlas/#move?mode=tq42&fact=2&model=vl4) · [Protocol and answers](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.15.0/checks/reuse/MOVE.md) · [CSV](https://dmoliveira.github.io/kv-cache-atlas/data/move.csv)
+
+### Does the smaller cache work the same way on both models?
+
+**The 4B model recovered two correct answers with the smaller cache. The 8B model lost six completions.** We ran 81 new generations on Qwen3-VL 4B Instruct and matched them to the previous 81 on 8B. Each cache answered nine questions at three positions. A finished hit requires the right first number and a natural stop before 32 tokens.
+
+| Model | Cache | Correct | Correct and finished | Output tokens | Replayed stop |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 4B | BF16 · 512 B | 27 | 27 | 297 | 270 |
+| 4B | Uniform · 100 B | 25 | 21 | 378 | 264 |
+| 4B | Split · 92 B | 27 | 22 | 399 | 265 |
+| 8B | BF16 · 512 B | 27 | 27 | 274 | 247 |
+| 8B | Uniform · 100 B | 27 | 16 | 512 | 245 |
+| 8B | Split · 92 B | 27 | 10 | 644 | 243 |
+
+Both 4B misses involved [the same fact](https://dmoliveira.github.io/kv-cache-atlas/#move?model=vl4&mode=tq42&fact=2). Uniform four-bit keys returned `2488285` at the beginning and middle, then `2485285` at the end. The split layout kept four-bit keys in the first half and three-bit keys in the second. It retrieved `2485285` at every position. Both compressed layouts used two-bit values and TurboQuant seed 0.
+
+### How much output follows the number?
+
+Replaying a stop at the closing bold marker would have reduced the 8B split output from 644 to 243 tokens. This is a simulation on saved tokens. The rule also accepted both wrong 4B answers. Across [16 earlier cache layouts](https://dmoliveira.github.io/kv-cache-atlas/#move?model=vl4&study=tq32), 209 of 1,019 matched fields were wrong.
+
+All 54 repeat controls matched earlier output tokens. The study uses three synthetic documents, one retrieval task and two 4-bit checkpoints on a 64 GiB M5 Pro. The comparison does not establish a speed ranking.
+
 ## v1.14.0 · 1 January 2027 UTC
 
 [🔬 Move one fact](https://dmoliveira.github.io/kv-cache-atlas/#move?mode=first-92&fact=2) · [📚 Search papers with GitHub links](https://dmoliveira.github.io/kv-cache-atlas/#papers?withCode=1) · [📥 Download the 81 answers](https://dmoliveira.github.io/kv-cache-atlas/data/move.csv)

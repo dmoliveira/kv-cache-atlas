@@ -147,3 +147,14 @@ button.mvSummary:hover,button.mvSummary[aria-pressed=true]{background:#effaf7;bo
 .mvTrack{position:relative;margin:13px 0 6px;height:7px;background:linear-gradient(90deg,#dce4ec 33%,transparent 33% 34%,#dce4ec 34% 66%,transparent 66% 67%,#dce4ec 67%);border-radius:6px}
 .mvTrack:after{content:"";position:absolute;left:var(--pct);top:50%;transform:translate(-50%,-50%);width:11px;height:11px;border-radius:50%;background:#6947ac;box-shadow:0 0 0 2px white}
 @media(max-width:580px){.mvSummary{font-size:12px;gap:3px;padding:7px 4px}.mvBoard .depthDetail{scroll-margin-top:85px}}
+.mvBoard .depthTop{margin-bottom:12px}
+.mvBoard .depthTop h3{margin:0}
+.mvReplay h3{margin:26px 0 6px}
+#mvFilter{max-width:340px;margin:14px 0}
+#mvCost,#mvStress{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0;font-size:14px}
+#mvCost>div,#mvStress>div{background:#f4f8fa;border:1px solid var(--edge);padding:16px;border-radius:12px;overflow-wrap:anywhere}
+#mvCost b,#mvStress b{color:#076756}
+#mvCost strong{font-size:21px;display:block;letter-spacing:-.03em;margin-top:8px}
+.mvBar{height:9px;border-radius:6px;background:linear-gradient(to right,#087765 var(--pct),#d5e1e6 var(--pct));margin:9px 0}
+#mvStress a{display:inline-block;margin-top:8px}
+@media(max-width:670px){#mvCost,#mvStress{grid-template-columns:minmax(0,1fr)}}

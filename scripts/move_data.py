@@ -5,20 +5,46 @@ import io
 import json
 
 from depth_data import ROOT, rows_from, validate
+from field_stop import replay
 from move import MODES
 
 
 def move_data(depth):
+    rows = []
+    prompts = {}
+    for model in ("vl8", "vl4"):
+        for r in model_rows(depth, model):
+            case = (r["index"], r["shift"], r["asked"])
+            identity = tuple(
+                r[f]
+                for f in (
+                    "prefix_sha256",
+                    "input_sha256",
+                    "key",
+                    "target",
+                    "target_token",
+                    "prefix",
+                    "question",
+                )
+            )
+            assert prompts.setdefault(case, identity) == identity
+            r.update(replay(r))
+            rows.append(r)
+    assert len(prompts) == 27
+    return rows
+
+
+def model_rows(depth, model):
     old = {
         (r["index"], r["mode"], r["asked"] - 1): r
         for r in depth["rows"]
-        if r["model"] == "vl8"
+        if r["model"] == model
         and r["index"] >= 3
         and r["mode"] in MODES
         and 1 <= r["asked"] <= 3
     }
     assert len(old) == 27
-    rows = rows_from(ROOT, "vl8-move")
+    rows = rows_from(ROOT, model + "-move")
     assert len(rows) == 81
     seq = iter(rows)
     prefixes, inputs, offsets = {}, {}, {}
@@ -94,6 +120,11 @@ def move_csv(rows):
 
 def move_pairs(rows):
     """Compare caches on identical inputs. Rotation changes the prompt digest."""
+    for model in sorted({r["model"] for r in rows}):
+        yield from model_pairs([r for r in rows if r["model"] == model], model)
+
+
+def model_pairs(rows, model):
     for grade in ("numeric_score", "finished_hit"):
         for label, third in (("all", None), ("early", 0), ("middle", 1), ("late", 2)):
             for base, candidate in (
@@ -102,7 +133,7 @@ def move_pairs(rows):
                 ("tq42", "first-92"),
             ):
                 meta = {
-                    "model": "vl8",
+                    "model": model,
                     "panel": f"{grade}-{label}",
                     "baseline": base,
                     "candidate": candidate,

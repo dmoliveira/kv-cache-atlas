@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://dmoliveira.github.io/kv-cache-atlas/"><img alt="Explore the atlas on GitHub Pages" src="docs/assets/badge-pages.svg"></a>
-  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.14.0"><img alt="Release v1.14.0" src="docs/assets/badge-release.svg"></a>
+  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.15.0"><img alt="Release v1.15.0" src="docs/assets/badge-release.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#timeline?kind=Technique"><img alt="235 techniques" src="docs/assets/badge-techniques.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#engines"><img alt="429 reviewed technique and project pairs" src="docs/assets/badge-matrix.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#papers"><img alt="1,192 indexed papers" src="docs/assets/badge-papers.svg"></a>
@@ -64,19 +64,24 @@ A language model saves keys and values from earlier tokens so it can continue a 
 
 ## 🔬 Does moving a fact change the answer?
 
-[Move one fact](https://dmoliveira.github.io/kv-cache-atlas/#move?mode=first-92&fact=2) · [Protocol and findings](checks/reuse/MOVE.md) · [81 answers](docs/data/move.csv)
+[Inspect one fact at three positions](https://dmoliveira.github.io/kv-cache-atlas/#move?mode=tq42&fact=2&model=vl4) · [Protocol and findings](checks/reuse/MOVE.md) · [162 answers](docs/data/move.csv)
 
-**All 81 responses gave the correct first number.** The same nine questions were asked at three positions with each cache. Here is how often Qwen3-VL 8B also stopped before the 32-token limit.
+**The 4B model recovered two correct answers with the smaller cache. The 8B model lost six completions.** We ran 81 new generations on Qwen3-VL 4B Instruct and matched them to the previous 81 on 8B. Each cache answered nine questions at three positions. A finished hit requires the right first number and a natural stop before 32 tokens.
 
-| Cache per KV head and position | First | Middle | Last | Total finished | Output tokens |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| BF16 · 512 B | 9/9 | 9/9 | 9/9 | 27/27 | 274 |
-| Uniform four-bit keys · 100 B | 7/9 | 4/9 | 5/9 | 16/27 | 512 |
-| Four-bit then three-bit keys · 92 B | 6/9 | 2/9 | 2/9 | 10/27 | 644 |
+| Model | Cache | Correct | Correct and finished | Output tokens | Replayed stop |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 4B | BF16 · 512 B | 27 | 27 | 297 | 270 |
+| 4B | Uniform · 100 B | 25 | 21 | 378 | 264 |
+| 4B | Split · 92 B | 27 | 22 | 399 | 265 |
+| 8B | BF16 · 512 B | 27 | 27 | 274 | 247 |
+| 8B | Uniform · 100 B | 27 | 16 | 512 | 245 |
+| 8B | Split · 92 B | 27 | 10 | 644 | 243 |
 
-At 92 bytes, four of nine facts produced a finished answer only at the earliest position. All three documents contributed to that pattern. Three facts never finished and two finished everywhere. The two compressed layouts share two-bit values and seed 0. The smaller layout spends four bits on keys in the first 18 layers and three in the rest.
+Both 4B misses involved [the same fact](https://dmoliveira.github.io/kv-cache-atlas/#move?model=vl4&mode=tq42&fact=2). Uniform four-bit keys returned `2488285` at the beginning and middle, then `2485285` at the end. The split layout kept four-bit keys in the first half and three-bit keys in the second. It retrieved `2485285` at every position. Both compressed layouts used two-bit values and TurboQuant seed 0.
 
-[![Qwen3-VL completion by position and the same key with three model responses](research/move.png)](https://dmoliveira.github.io/kv-cache-atlas/#move?mode=first-92&fact=2)
+Cache sizes are bytes per position per KV head, averaged over the layers. **Replayed stop** counts the tokens a number-only caller would read through the closing bold marker. This simulation also accepted both wrong 4B numbers. [Check where the rule fails](checks/reuse/MOVE.md#replay-a-stop-after-the-number).
+
+[![Qwen3-VL completion by position and the same key with three model responses](research/move.png)](https://dmoliveira.github.io/kv-cache-atlas/#move?mode=tq42&fact=2&model=vl4)
 
 ## 🧭 Which layers need four-bit keys?
 
@@ -445,6 +450,6 @@ python3 tests/verify.py
 
 ## 📦 Releases and credits
 
-[Release notes](CHANGELOG.md) · [Download v1.14.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.14.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
+[Release notes](CHANGELOG.md) · [Download v1.15.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.15.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
 
 Thanks to the researchers and maintainers whose work is linked throughout the atlas. [Third-party notices](NOTICES.md) document the bundled fonts and external research materials.

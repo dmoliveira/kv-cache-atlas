@@ -40,7 +40,7 @@ async function main(){
     await page.waitForSelector('#deltas')
     await page.evaluate(()=>document.fonts.ready)
     await page.locator('.studyLayout').screenshot({path:path.resolve(__dirname,'../research/results.png')})
-    await page.goto(local+'#move?mode=first-92&fact=2')
+    await page.goto(local+'#move?mode=tq42&fact=2&model=vl4')
     await page.waitForSelector('#mvDetail article')
     await page.evaluate(()=>document.fonts.ready)
     await page.locator('.mvBoard').screenshot({path:path.resolve(__dirname,'../research/move.png')})

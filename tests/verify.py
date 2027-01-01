@@ -262,6 +262,7 @@ def check_data():
     check_seeds(data)
     check_depth(data["depth"])
     check_move(data["move"])
+    check_replay(data)
     mac = data["mac"]
     assert len(mac) == len(load("mac")) == 360
     assert Counter(r["model"] for r in mac) == {"vl4": 120, "vl8": 120, "phi": 120}
@@ -297,6 +298,36 @@ def check_data():
     )
 
 
+def check_replay(data):
+    import csv
+
+    from field_stop import boundary
+
+    assert boundary(" **1234567", [1]) == (None, 1)
+    assert boundary(" **12345678**", [1]) == (None, 1)
+    assert boundary(" **12,34,567**", [1]) == (None, 1)
+    assert boundary(" **1234567**", [3070, 16, 17, 18, 19, 20, 21, 22, 334]) == (
+        "1234567",
+        9,
+    )
+    for name, rows in (("depth", data["depth"]["rows"]), ("move", data["move"])):
+        with (ROOT / f"docs/data/{name}.csv").open() as f:
+            for r, c in zip(rows, csv.DictReader(f), strict=True):
+                assert 0 <= int(c["replay_tokens"]) <= len(r["tokens"])
+                assert bool(int(c["replay_tokens"])) == bool(r["tokens"])
+                assert int(c["field_correct"]) == (c["field_value"] == r["target"])
+                assert (
+                    not c["field_value"]
+                    or int(c["field_correct"]) == r["numeric_score"]
+                )
+                if not c["field_value"]:
+                    assert int(c["replay_tokens"]) == len(r["tokens"])
+    depth = data["depth"]["rows"]
+    assert sum(not r["tokens"] for r in depth) == 82
+    assert sum(r["field_value"] is not None for r in depth) == 1019
+    assert sum(r["field_correct"] for r in depth) == 810
+
+
 def check_move(rows):
     import csv
     import json
@@ -305,7 +336,7 @@ def check_move(rows):
 
     with (ROOT / "docs/data/move.csv").open() as f:
         records = list(csv.DictReader(f))
-    assert len(records) == len(rows) == 81
+    assert len(records) == len(rows) == 162
     groups = {}
     for r, c in zip(rows, records, strict=True):
         assert json.loads(c["tokens"]) == r["tokens"]
@@ -314,21 +345,26 @@ def check_move(rows):
         assert int(c["numeric_score"]) == hit
         assert int(c["finished_hit"]) == (hit and len(r["tokens"]) < 32)
         assert int(c["output_tokens"]) == len(r["tokens"])
-        key = r["key"], r["target"], r["mode"]
+        key = r["model"], r["key"], r["target"], r["mode"]
         groups.setdefault(key, []).append(r)
-    assert len(groups) == 27
+    assert len(groups) == 54
     for group in groups.values():
         assert sorted(r["third"] for r in group) == [0, 1, 2]
         assert len({r["input_sha256"] for r in group}) == 3
         assert len({r["prefix"] for r in group}) == 1
-    assert sum(r["repeat_match"] is True for r in rows) == 27
-    for mode, hits, tokens in (
-        ("full", [9, 9, 9], 274),
-        ("tq42", [7, 4, 5], 512),
-        ("first-92", [6, 2, 2], 644),
+    assert sum(r["repeat_match"] is True for r in rows) == 54
+    for model, mode, hits, correct, tokens, replay in (
+        ("vl4", "full", [9, 9, 9], 27, 297, 270),
+        ("vl4", "tq42", [7, 5, 9], 25, 378, 264),
+        ("vl4", "first-92", [8, 6, 8], 27, 399, 265),
+        ("vl8", "full", [9, 9, 9], 27, 274, 247),
+        ("vl8", "tq42", [7, 4, 5], 27, 512, 245),
+        ("vl8", "first-92", [6, 2, 2], 27, 644, 243),
     ):
-        sample = [r for r in rows if r["mode"] == mode]
-        assert all(r["numeric_score"] for r in sample)
+        sample = [r for r in rows if r["model"] == model and r["mode"] == mode]
+        assert sum(r["numeric_score"] for r in sample) == correct
+        assert sum(r["field_correct"] for r in sample) == correct
+        assert sum(r["replay_tokens"] for r in sample) == replay
         assert [
             sum(r["finished_hit"] for r in sample if r["third"] == t) for t in range(3)
         ] == hits

@@ -56,5 +56,5 @@ if __name__ == "__main__":
     p.add_argument("model", type=Path)
     p.add_argument("prompts", type=Path)
     p.add_argument("output", type=Path)
-    p.set_defaults(key="vl8")
+    p.add_argument("--key", choices=("vl4", "vl8"), default="vl8")
     run(p.parse_args(), measure, input_hash=INPUT, documents=6)
