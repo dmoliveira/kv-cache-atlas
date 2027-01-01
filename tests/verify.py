@@ -318,7 +318,20 @@ def check_depth(data):
             r["numeric_score"] and r["stop"] == "eog"
         )
         assert int(rec["completion_tokens"]) == len(r["tokens"])
+        assert int(rec["target_token"]) == r["target_token"] < r["prefix"]
         assert int(rec["cache_bytes"]) == r["bytes_per_head"] * r["prefix"] * 288
+    for model in ("vl4", "vl8"):
+        for m in data["modes"]:
+            subset = [
+                r
+                for r in rs
+                if r["model"] == model and r["mode"] == m and r["split"] == "new"
+            ]
+            assert Counter(3 * r["target_token"] // r["prefix"] for r in subset) == {
+                0: 9,
+                1: 8,
+                2: 7,
+            }
         assert r["split"] == ("original" if r["index"] < 3 else "new")
         assert (rec["selected"] == "True") == (
             r["mode"] in data["chosen"][r["model"]].values()

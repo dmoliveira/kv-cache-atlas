@@ -22,7 +22,7 @@ function depthResults(q){
   const label=m=>modes[m].name+' · '+modes[m].size+' B'
   const switcher=(key,title,choices)=>`<div><span>${title}</span><div class="taskSwitch" role="group" aria-label="${title}">
     ${choices.map(([v,t])=>`<button type="button" data-${key}="${v}">${t}</button>`).join('')}</div></div>`
-  const repo='https://github.com/dmoliveira/kv-cache-atlas/blob/v1.12.0/checks/reuse/'
+  const repo='https://github.com/dmoliveira/kv-cache-atlas/blob/v1.13.0/checks/reuse/'
   main.innerHTML=`<div class="wrap page resultsPage reusePage">
     ${resultHeader('reuse','Move four-bit keys across the model, then test the same layout on three new documents.','depth','CSV · '+count(rows.length)+' answers')}
     ${reuseTabs('depth')}
@@ -49,6 +49,8 @@ function depthResults(q){
           <div class="depthTop"><h3>Check the answers</h3>${switcher('panel','Questions',[['original','Original'],['new','New']])}</div>
           <div id="depthTally" aria-live="polite"></div>
           <div id="depthVs"></div>
+          <div class="reuseHint">Target position · baseline → layout<br>Tap a third to step through its questions.</div>
+          <div id="depthThirds"></div>
           <div id="depthGrid"></div>
           <div class="depthKey"><span class="gain">+ Gained</span><span class="loss">− Lost</span><span class="hit">✓ Both right</span><span class="miss">× Both missed</span></div>
           <div class="depthFact" id="depthFact" aria-live="polite"></div>
@@ -72,14 +74,17 @@ function depthResults(q){
   </div>`
   const mark=(key,value)=>all('.depthBoard [data-'+key+']').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset[key]===String(value))))
   const state=(r,b)=>grade(r)?(grade(b)?['hit','✓','Both right']:['gain','+','Gained']):(grade(b)?['loss','−','Lost']:['miss','×','Both missed'])
+  const third=r=>Math.floor(3*r.target_token/r.prefix)
   function detail(){
     const i=splits[split][doc], r=row(mode,i,ask), other=row(base,i,ask)
     const answer=(m,x)=>`<div><strong>${safe(label(m))}</strong><code>${safe(x.response)||'∅'}</code><small>${grade(x)?'Correct':rule==='finished'&&x.numeric_score?'Hit, cut off':'Miss'} · ${x.length} token${x.length===1?'':'s'}${x.stop==='cap'?' · limit':''}</small></div>`
     $('#depthFact').innerHTML=`<p>Doc ${i+1} · ${letters[ask]} · ${safe(r.key)} <b>${safe(r.target)}</b></p>
       <div>${answer(base,other)}${answer(mode,r)}</div>`
     const mib=r=>Number((r.cache_bytes/2**20).toFixed(1))
-    $('#depthFact').insertAdjacentHTML('beforeend',`<small>${count(r.prefix)} prefix tokens · ${mib(other)} → ${mib(r)} MiB stored</small>`)
+    $('#depthFact').insertAdjacentHTML('beforeend',`<small>Target at token ${count(r.target_token+1)} of ${count(r.prefix)} (${(100*r.target_token/r.prefix).toFixed(1)}%)<br>Prefix · ${mib(other)} → ${mib(r)} MiB stored</small>`)
     mark('case',doc*8+ask)
+    mark('third',third(r))
+    all('#depthGrid button').forEach((el,k)=>el.classList.toggle('inThird',third(row(mode,splits[split][Math.floor(k/8)],k%8))===third(r)))
     sync('depth',{model,budget,mode,base,split,doc:String(doc),asked:String(ask),grade:rule==='numeric'?'':rule})
   }
   function display(){
@@ -120,6 +125,20 @@ function depthResults(q){
     $('#depthVs').innerHTML=select('depthBase','Compare with',Object.keys(modes).filter(m=>m!==mode).map(m=>[m, label(m)+' · '+score(m,split)+'/24']))
     $('#depthBase').value=base
     $('#depthBase').onchange=()=>{base=val('depthBase');display();$('#depthBase').focus({preventScroll:true})}
+    const bins=[0,1,2].map(t=>set.map((r,k)=>third(r)===t?k:-1).filter(k=>k>=0))
+    $('#depthThirds').innerHTML=bins.map((indices,t)=>{
+      const n=indices.length
+      const hits=rows=>sum(indices,k=>grade(rows[k]))
+      const bar=x=>`<i aria-hidden="true"><i style="width:${100*x/n}%"></i></i>`
+      return `<button type="button" data-third="${t}">${['First','Middle','Last'][t]}
+        <strong>${hits(before)} → ${hits(set)}/${n}</strong>${bar(hits(before))}${bar(hits(set))}</button>`
+    }).join('')
+    all('#depthThirds button').forEach((btn,t)=>btn.onclick=()=>{
+      const indices=bins[t], k=indices[(indices.indexOf(doc*8+ask)+1)%indices.length]
+      doc=Math.floor(k/8)
+      ask=k%8
+      detail()
+    })
     $('#depthGrid').innerHTML=`<span></span>${Array.from(letters,l=>`<b>${l}</b>`).join('')}`+splits[split].map((i,d)=>
       `<b>Doc ${i+1}</b>`+Array.from(letters,(l,j)=>{
         const [cls,symbol,meaning]=state(row(mode,i,j),row(base,i,j))
@@ -141,6 +160,7 @@ function depthResults(q){
       <p><strong>What to check first.</strong> The first 18 layers won the original selection at both budgets for both models. On the new 8B questions, moving four-bit keys into the first half at 84 B ${link('depth?model=vl8&budget=84&doc=2&asked=4','gained seven answers and lost one')}. At 92 B, 8B matched uniform K4/V2 on numeric hits but ${link('depth?model=vl8&budget=92&grade=finished','finished only 9 of 24 correctly')} before the limit. Uniform K4/V2 finished 19.</p>
       <p><strong>What the bytes cover.</strong> Each strip runs left to right from layer 0 to 35. One KV head holds a 128-dimensional key and value per position, plus two 16-bit norms when compressed. The ${budget} B layout averages ${(low+4)/2} key bits and uses ${(budget/512*100).toFixed(2)}% of BF16 storage. ${budget===84?'Uniform K3/V2 is an exact storage match.':'Uniform K4/V2 costs 100 B. There is no uniform 3.5-bit setting in this test.'} A smaller stored prefix can still require a large peak during prefill.</p>
       <p><strong>How to read a score.</strong> Each document has eight questions. Numeric scoring accepts grouped commas in the first number. Strict scoring stops at the first break in its digits. Finished requires a numeric hit and a natural stop before the 32-token limit. The response cards show the baseline first. Click a cell to inspect both outputs. All three views use the same responses. Questions sharing one document are correlated.</p>
+      <p><strong>Target position.</strong> We locate the first digit of the unique answer in the cached prefix and divide the prefix into equal token spans. Dots mark questions in the selected third. Counts vary by span. Different keys occur at different positions, so these exploratory slices cannot isolate a position effect. See ${out('https://arxiv.org/abs/2307.03172','Lost in the Middle')} and the ${out(repo+'DEPTH.md#target-position','offset audit')}.</p>
       <p><strong>What can transfer.</strong> Use the star to evaluate the original choice on new documents. Browsing other placements is exploratory. These schedules are fixed by layer, with one seed on one RULER task. Compare the calibration methods in ${item(byId.kvmix)}, ${item(byId.ratequant)} and ${item(byId.multialloc)} separately.</p>
       <div class="links">${link('allocation?model='+model,'Uniform bit pairs →')}${link('seeds?panel=lookups&model='+model,'Three seeds →')}${link('model/'+model,'Model files →')}</div>`
     detail()

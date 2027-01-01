@@ -60,6 +60,36 @@ We evaluated all 96 exported comparisons with strict per-question checks. None p
 
 All pairs used the same uncached input tokens and one turn per question. Thirty-nine of the 58 candidates with equal or better total accuracy generated more output tokens. Timing varied with background activity, so this audit cannot establish a speed ranking. The [pair table](../../docs/data/depth-pairs.csv) reports the raw totals, gains and losses. The last two columns count prompts where output tokens or elapsed time increased, even when another question offset that cost.
 
+## Target position
+
+[Inspect the last third](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl8&budget=92&grade=finished&doc=1&asked=0) · [CSV](../../docs/data/depth.csv) · [Pinned offsets](positions.json)
+
+The same 24 new questions appear in every row. Cells show **correct first numbers / correct numbers with a stop before 32 tokens**. Column headings give the number of questions. The first-half layouts use four-bit keys in layers 0–17. Values use two bits throughout.
+
+| Model | Key bits by half | Bytes | First 9 | Middle 8 | Last 7 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 4B | 3 + 3 | 84 | 0 / 0 | 0 / 0 | 0 / 0 |
+| 4B | 4 + 2 | 84 | 8 / 7 | 6 / 3 | 6 / 4 |
+| 4B | 4 + 4 | 100 | 9 / 7 | 8 / 6 | 7 / 6 |
+| 4B | 4 + 3 | 92 | 9 / 8 | 8 / 7 | 7 / 5 |
+| 8B | 3 + 3 | 84 | 6 / 1 | 6 / 1 | 5 / 1 |
+| 8B | 4 + 2 | 84 | 8 / 5 | 8 / 5 | 7 / 4 |
+| 8B | 4 + 4 | 100 | 9 / 7 | 8 / 6 | 7 / 6 |
+| 8B | 4 + 3 | 92 | 9 / 4 | 8 / 4 | 7 / 1 |
+
+On 8B, five of the ten fewer finished hits at 92 bytes came from the final third. All five were in documents 4 and 5. Document 6 gave the same outcome on both late questions with either layout. The 4B model lost one late finish while gaining one in each earlier third.
+
+[Liu et al. (6 July 2023)](https://arxiv.org/abs/2307.03172) varied evidence position to investigate retrieval. Here we instead group existing [RULER](https://arxiv.org/abs/2404.06654) lookups by the position of the first digit in the cached document. Each key occurs in one location. Key identity, wording and document content can all affect outcomes. The three documents share a synthetic format. Treat these slices as exploratory. A controlled follow-up would move each same key and value through all thirds while holding prompt length and distractors fixed.
+
+The CSV field `target_token` is zero-based. The site counts from one. The bucket is `floor(3 × target_token / prefix)`. To verify the mapping after preparing the inputs below, run these CPU checks with the pinned tokenizers. Each run checks the prefix digest against every saved row, requires a unique target string and verifies a token boundary at its first character. No model inference is needed.
+
+```bash
+python3 checks/reuse/positions.py "$prompts" "$VL4_DIR" vl4 > dist/positions4.json
+python3 checks/reuse/positions.py "$prompts" "$VL8_DIR" vl8 > dist/positions8.json
+cmp dist/positions4.json dist/positions8.json
+cmp dist/positions4.json checks/reuse/positions.json
+```
+
 ## Reproduce and audit
 
 Use the same verified weights and Python environments as the [earlier experiment](README.md#reproduce). Set `VL4_DIR` and `VL8_DIR` to your two local checkpoints. The input preparation step needs DuckDB 1.4.4. The independent audit needs tokenizers 0.23.3 and CPU only.

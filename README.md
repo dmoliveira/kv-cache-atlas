@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://dmoliveira.github.io/kv-cache-atlas/"><img alt="Explore the atlas on GitHub Pages" src="docs/assets/badge-pages.svg"></a>
-  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.12.0"><img alt="Release v1.12.0" src="docs/assets/badge-release.svg"></a>
+  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.13.0"><img alt="Release v1.13.0" src="docs/assets/badge-release.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#timeline?kind=Technique"><img alt="235 techniques" src="docs/assets/badge-techniques.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#engines"><img alt="429 reviewed technique and project pairs" src="docs/assets/badge-matrix.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#papers"><img alt="1,187 indexed papers" src="docs/assets/badge-papers.svg"></a>
@@ -64,6 +64,8 @@ A language model saves keys and values from earlier tokens so it can continue a 
 ## 🧭 Which layers need four-bit keys?
 
 [Explore layer placement](https://dmoliveira.github.io/kv-cache-atlas/#depth) · [Check the 8B model](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl8&budget=84) · [Inspect a response that hit the cap](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl4&budget=84&grade=finished&doc=0&asked=6)
+
+**Where was the answer?** [Step through the last third](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl8&budget=92&grade=finished&doc=1&asked=0). On 8B, both layouts retrieved all seven late targets. Six answers finished before the cap with uniform four-bit keys, compared with one at 92 bytes. [Position breakdown and limitations](checks/reuse/DEPTH.md#target-position)
 
 **We selected a layout on 24 questions, then tested it on 24 new ones.** Each model answered eight questions about each of six documents using 16 cache policies. All compressed policies kept every position and used two-bit values. Only the key widths varied. We ran the text decoders of two 4-bit Qwen3-VL Instruct checkpoints on a 64 GiB Apple M5 Pro.
 
@@ -426,6 +428,6 @@ python3 tests/verify.py
 
 ## 📦 Releases and credits
 
-[Release notes](CHANGELOG.md) · [Download v1.12.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.12.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
+[Release notes](CHANGELOG.md) · [Download v1.13.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.13.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
 
 Thanks to the researchers and maintainers whose work is linked throughout the atlas. [Third-party notices](NOTICES.md) document the bundled fonts and external research materials.

@@ -117,3 +117,13 @@
   .depthUniform{padding:14px 10px}
   #depthUniformRows>*{gap:2px;font-size:12px;padding:8px 4px}
 }
+#depthThirds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+#depthThirds button{background:white;color:var(--ink);border:1px solid var(--edge);border-radius:9px;padding:8px 5px;font-size:13px;line-height:1.5}
+#depthThirds button[aria-pressed=true]{border-color:#087765;background:#e6faf4}
+#depthThirds strong{display:block}
+#depthThirds i{display:block;height:5px;border-radius:6px;background:#e3e9ed}
+#depthThirds button>i{margin-top:4px}
+#depthThirds i i{background:#6445a1}
+#depthThirds button>i:last-child i{background:#087765}
+#depthGrid .inThird{position:relative}
+#depthGrid .inThird:after{content:"";position:absolute;bottom:1px;width:4px;height:4px;border-radius:50%;background:currentColor;left:calc(50% - 2px)}

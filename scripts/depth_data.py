@@ -62,6 +62,8 @@ def validate(r, signs):
 
 
 def depth_data(allocation, seeds):
+    locations = json.loads((ROOT / "positions.json").read_text())
+    assert len(locations) == 48
     source = {
         tuple(r[f] for f in IDENTITY): r
         for r in allocation["rows"]
@@ -101,10 +103,14 @@ def depth_data(allocation, seeds):
                         assert bool(old) == (split == "original" and m in UNIFORM)
                         if old:
                             assert all(old[f] == r[f] for f in (*PROMPT, "cache_bytes"))
+                        digest, target, start = locations[r["input_sha256"]]
+                        assert (digest, target) == (r["prefix_sha256"], r["target"])
+                        assert type(start) is int and 0 <= start < r["prefix"]
                         rows.append(
                             dict(
                                 r,
                                 split=split,
+                                target_token=start,
                                 finished_hit=int(
                                     r["numeric_score"] and r["stop"] == "eog"
                                 ),
@@ -244,6 +250,7 @@ def web_data(data):
         "score",
         "numeric_score",
         "finished_hit",
+        "target_token",
         "cache_bytes",
     )
     return {

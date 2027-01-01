@@ -1,5 +1,15 @@
 # Release notes
 
+## v1.13.0 · 1 January 2027 UTC
+
+[Explore the 8B answers](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl8&budget=92&grade=finished&doc=1&asked=0) · [Download the CSV](https://dmoliveira.github.io/kv-cache-atlas/data/depth.csv)
+
+**Where was the answer in the document?** Pick the first, middle or last third to step through its questions. Compare scores and inspect both responses alongside the target’s token position.
+
+On three held-out documents, Qwen3-VL 8B retrieved all 24 numbers with either 100 or 92 bytes per KV head per position. Among the seven targets in the last third, **six answers finished correctly at 100 bytes and one at 92 bytes**. The shorter cache kept four-bit keys in the first 18 layers and used three bits in the rest. Both settings used two-bit values.
+
+This reanalysis adds verified positions to 1,536 existing responses. Both tokenizers agreed on all 48 locations. The groups contain different keys, so the result cannot establish that position caused the gap. [See the table and reproduce the audit](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.13.0/checks/reuse/DEPTH.md#target-position).
+
 ## v1.12.0 · 1 January 2027 UTC
 
 [🔬 Inspect all six layouts](https://dmoliveira.github.io/kv-cache-atlas/#depth) · [🍏 Compare 8B](https://dmoliveira.github.io/kv-cache-atlas/#depth?model=vl8) · [📊 Check numeric hits that also finished](https://dmoliveira.github.io/kv-cache-atlas/#depth?grade=finished)
