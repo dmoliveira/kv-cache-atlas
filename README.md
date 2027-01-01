@@ -6,10 +6,11 @@
 
 <p align="center">
   <a href="https://dmoliveira.github.io/kv-cache-atlas/"><img alt="Explore the atlas on GitHub Pages" src="docs/assets/badge-pages.svg"></a>
-  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.6.0"><img alt="Release v1.6.0" src="docs/assets/badge-release.svg"></a>
-  <a href="https://dmoliveira.github.io/kv-cache-atlas/#timeline?kind=Technique"><img alt="210 techniques" src="docs/assets/badge-techniques.svg"></a>
-  <a href="https://dmoliveira.github.io/kv-cache-atlas/#engines"><img alt="391 reviewed technique and project pairs" src="docs/assets/badge-matrix.svg"></a>
-  <a href="https://dmoliveira.github.io/kv-cache-atlas/#papers"><img alt="1,186 indexed papers" src="docs/assets/badge-papers.svg"></a>
+  <a href="https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.7.0"><img alt="Release v1.7.0" src="docs/assets/badge-release.svg"></a>
+  <a href="https://dmoliveira.github.io/kv-cache-atlas/#timeline?kind=Technique"><img alt="218 techniques" src="docs/assets/badge-techniques.svg"></a>
+  <a href="https://dmoliveira.github.io/kv-cache-atlas/#engines"><img alt="406 reviewed technique and project pairs" src="docs/assets/badge-matrix.svg"></a>
+  <a href="https://dmoliveira.github.io/kv-cache-atlas/#papers"><img alt="1,187 indexed papers" src="docs/assets/badge-papers.svg"></a>
+  <a href="https://dmoliveira.github.io/kv-cache-atlas/#reuse"><img alt="360 answers on shared documents" src="docs/assets/badge-reuse.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#visibility"><img alt="210 question visibility runs" src="docs/assets/badge-visibility.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#tasks"><img alt="252 answers on RULER and LongBench samples" src="docs/assets/badge-tasks.svg"></a>
   <a href="https://dmoliveira.github.io/kv-cache-atlas/#long"><img alt="252 pairs at 8K to 64K" src="docs/assets/badge-long.svg"></a>
@@ -36,18 +37,41 @@ A language model saves keys and values from earlier tokens so it can continue a 
 
 | Question | Explore |
 | --- | --- |
+| What if the next question asks for a different fact? | [Explore the answer grid](https://dmoliveira.github.io/kv-cache-atlas/#reuse) · [Compare scoring rules](https://dmoliveira.github.io/kv-cache-atlas/#reuse?model=vl8&source=a4&index=2&asked=2&grade=strict) |
 | What if the cache is built before the question arrives? | [Inspect retained positions](https://dmoliveira.github.io/kv-cache-atlas/#visibility) · [Find answers that changed](https://dmoliveira.github.io/kv-cache-atlas/#visibility?model=vl8&ref=other) · [Compare against TurboQuant](https://dmoliveira.github.io/kv-cache-atlas/#visibility?budget=4&ref=tq4) |
 | Which answers survive compression? | [Compare six policies on 4B and 8B](https://dmoliveira.github.io/kv-cache-atlas/#tasks) · [See what changes at 128 output tokens](https://dmoliveira.github.io/kv-cache-atlas/#tasks?mode=tq4&cap=128) · [Raw observations](checks/transfer/runs/) |
 | What changes as a prompt grows? | [8K–64K results on llama.cpp and MLX](https://dmoliveira.github.io/kv-cache-atlas/#long) · [Read the matched answers](docs/data/long-cases.csv) |
 | How well did three models retrieve details? | [M5 Pro results](https://dmoliveira.github.io/kv-cache-atlas/#mac) · [All 30 settings on GitHub](checks/RESULTS.md) · [Download 360 measurements](docs/data/mac.csv) |
-| Which files can I try? | [101 revisions from 99 repositories](https://dmoliveira.github.io/kv-cache-atlas/#checkpoints) · [Trained checkpoints](https://dmoliveira.github.io/kv-cache-atlas/#checkpoints?role=Trained+checkpoint) · [Independent experiments](https://dmoliveira.github.io/kv-cache-atlas/#checkpoints?role=Independent+experiment) |
-| What do the numbers show? | [39 published comparisons](https://dmoliveira.github.io/kv-cache-atlas/#results) · [20 layer checks](https://dmoliveira.github.io/kv-cache-atlas/#measurements) · [All 282 findings](https://dmoliveira.github.io/kv-cache-atlas/#findings) |
-| What changed between 2017 and 2026? | [282 chronological entries](https://dmoliveira.github.io/kv-cache-atlas/#timeline) · [24 essential reads](https://dmoliveira.github.io/kv-cache-atlas/#timeline?essential=1) |
-| Which engines actually include a method? | [48 matrix columns](https://dmoliveira.github.io/kv-cache-atlas/#engines) · [Native vLLM paths](https://dmoliveira.github.io/kv-cache-atlas/#engines?engine=vLLM&evidence=Upstream) · [59 projects including milestones](https://dmoliveira.github.io/kv-cache-atlas/#directory) |
+| Which files can I try? | [109 revisions from 107 repositories](https://dmoliveira.github.io/kv-cache-atlas/#checkpoints) · [Trained checkpoints](https://dmoliveira.github.io/kv-cache-atlas/#checkpoints?role=Trained+checkpoint) · [Independent experiments](https://dmoliveira.github.io/kv-cache-atlas/#checkpoints?role=Independent+experiment) |
+| What do the numbers show? | [47 published comparisons](https://dmoliveira.github.io/kv-cache-atlas/#results) · [20 layer checks](https://dmoliveira.github.io/kv-cache-atlas/#measurements) · [All 291 findings](https://dmoliveira.github.io/kv-cache-atlas/#findings) |
+| What changed between 2017 and 2026? | [291 chronological entries](https://dmoliveira.github.io/kv-cache-atlas/#timeline) · [24 essential reads](https://dmoliveira.github.io/kv-cache-atlas/#timeline?essential=1) |
+| Which engines actually include a method? | [49 matrix columns](https://dmoliveira.github.io/kv-cache-atlas/#engines) · [Native vLLM paths](https://dmoliveira.github.io/kv-cache-atlas/#engines?engine=vLLM&evidence=Upstream) · [59 projects including milestones](https://dmoliveira.github.io/kv-cache-atlas/#directory) |
 | How do two or three techniques differ? | [Low-bit caches](https://dmoliveira.github.io/kv-cache-atlas/#compare?a=tq&b=kivi&c=kvquant) · [Token eviction](https://dmoliveira.github.io/kv-cache-atlas/#compare?a=h2o&b=snap&c=stream) · [Serving](https://dmoliveira.github.io/kv-cache-atlas/#compare?a=paged&b=radix&c=blend) |
-| What did researchers evaluate? | [91 source model groups](https://dmoliveira.github.io/kv-cache-atlas/#sources) · [1,186 paper records](https://dmoliveira.github.io/kv-cache-atlas/#papers) |
+| What did researchers evaluate? | [92 source model groups](https://dmoliveira.github.io/kv-cache-atlas/#sources) · [1,187 paper records](https://dmoliveira.github.io/kv-cache-atlas/#papers) |
 | What could fit on a 64 GiB Mac? | [86 checkpoint records](https://dmoliveira.github.io/kv-cache-atlas/#models?ctx=16&budget=40) · [MLX adaptations](https://dmoliveira.github.io/kv-cache-atlas/#timeline?kind=Technique&route=MLX+adaptation) |
 | What should I measure next? | [Per-technique test plans](https://dmoliveira.github.io/kv-cache-atlas/#test) · [Missing evidence](https://dmoliveira.github.io/kv-cache-atlas/#gaps) · [Synthetic checks](checks/README.md) |
+
+## 🔁 Can one cache answer four questions?
+
+**A cache that answered the first question often lost the next fact.** We gave Qwen3-VL 4B and 8B the same three documents on a 64 GiB M5 Pro. Each contained about 350 key–number pairs. For each document, we used each of four questions to guide compression, then asked all four independently from that saved state.
+
+[![One document with four guiding questions and four requested answers. The highlighted cache kept the answer for A and lost the answer for B.](research/reuse.png)](https://dmoliveira.github.io/kv-cache-atlas/#reuse)
+
+| Cached before answering | Stored prefix vs BF16 | 4B correct | 8B correct |
+| --- | ---: | ---: | ---: |
+| Full KV | 100% | 12/12 | 12/12 |
+| [TurboQuant 4-bit](https://dmoliveira.github.io/kv-cache-atlas/#reuse?source=tq4) | 25.78% | 12/12 | 12/12 |
+| [Affine 4-bit](https://dmoliveira.github.io/kv-cache-atlas/#reuse?model=vl8&source=a4&index=2&asked=2) | 28.125% | 12/12 | 12/12 |
+| [Document tail only](https://dmoliveira.github.io/kv-cache-atlas/#reuse?source=tail) | ≈25% | 3/12 | 1/12 |
+| [All four questions known](https://dmoliveira.github.io/kv-cache-atlas/#reuse?source=pool) | ≈25% | 7/12 | 8/12 |
+| [Same question as the guide](https://dmoliveira.github.io/kv-cache-atlas/#reuse?source=q0&asked=0) | ≈25% | 11/12 | 11/12 |
+| [Different question from the guide](https://dmoliveira.github.io/kv-cache-atlas/#reuse?source=q0&asked=1) | ≈25% | 0/36 | 0/36 |
+
+Each question appears three times in the last row, once against each other guide. **For unknown follow-ups, test a cache that keeps every position first.** The two 4-bit encodings did that here. They also generated more tokens and took longer in these runs. System load varied, so repeat latency tests under controlled conditions.
+
+Scores use the first number, accepting grouped commas. Two 8B affine answers used thousands separators. Their [original strict score](https://dmoliveira.github.io/kv-cache-atlas/#reuse?model=vl8&index=2&source=a4&asked=2&grade=strict) was 10/12. The underlying logs are unchanged. This small text experiment uses a custom selector after full prefill. The percentages describe prefix storage alone.
+
+[Explore 6.25% retention](https://dmoliveira.github.io/kv-cache-atlas/#reuse?budget=16&model=vl8) · [All scores and output lengths](checks/reuse/RESULTS.md) · [Reproduce the test](checks/reuse/README.md) · [Download 360 answers](docs/data/reuse.csv)
 
 ## 🗺️ Does the selector need the question?
 
@@ -122,7 +146,7 @@ Across the four lengths, **84/84 short lookups** passed and **72/84 long lookups
 
 ## 🧩 Where can I test a technique?
 
-The [inference matrix](https://dmoliveira.github.io/kv-cache-atlas/#engines) covers **210 techniques and 48 projects**. Select any cell to see the evidence for that exact pairing, the test requirements and links to checkpoint files. Choose a column heading to focus on one project. [Download the matrix as CSV](https://dmoliveira.github.io/kv-cache-atlas/data/matrix.csv) for all 48 columns together.
+The [inference matrix](https://dmoliveira.github.io/kv-cache-atlas/#engines) covers **218 techniques and 49 projects**. Select any cell to see the evidence for that exact pairing, the test requirements and links to checkpoint files. Choose a column heading to focus on one project. [Download the matrix as CSV](https://dmoliveira.github.io/kv-cache-atlas/data/matrix.csv) for all 48 columns together.
 
 [![Inference matrix showing how support for TurboQuant, LastKV, KVBits and five other techniques varies by runtime](research/inference-matrix.png)](https://dmoliveira.github.io/kv-cache-atlas/#engines)
 
@@ -131,16 +155,18 @@ The [inference matrix](https://dmoliveira.github.io/kv-cache-atlas/#engines) cov
 | [Compare TurboQuant, LastKV and KVBits](https://dmoliveira.github.io/kv-cache-atlas/#compare) | Switch techniques and adjust the context and memory budget. Compare mechanisms, study models, results and limitations. Each result keeps its original baseline. |
 | [Try a visual cache on Apple silicon](https://dmoliveira.github.io/kv-cache-atlas/#test/tailkeep?engine=Metal) | [TailKeep](https://github.com/gpavlid/TailKeep) uses PyTorch MPS and custom Metal kernels on Qwen2.5-VL. The paper used FP32 on a 128 GB Mac. Leave room for the image encoder, attention and temporary arrays on 64 GB. |
 | [Check a vLLM plugin](https://dmoliveira.github.io/kv-cache-atlas/#test/gatesight?engine=vLLM) | [GateSight](https://github.com/hideinsewer/GateSight) requires matching hybrid layers and an estimator. The checkpoint browser separates its pinned Qwen3.8 revision from other releases. |
+| [Inspect the Tangram fork](https://dmoliveira.github.io/kv-cache-atlas/#engines?engine=Tangram+%28vLLM+fork%29) | Trace six selectors to pinned code in the [fork](https://github.com/aiha-lab/TANGRAM). FastKVzip also needs the gate checkpoint. |
+| [Compare RedKnot integrations](https://dmoliveira.github.io/kv-cache-atlas/#test/redknot?engine=SGLang) | The paper measures SGLang. The [vLLM plugin](https://dmoliveira.github.io/kv-cache-atlas/#test/redknot?engine=vLLM) lives on another branch. |
 | [Check DropKV in three projects](https://dmoliveira.github.io/kv-cache-atlas/#test/drop) | Compare the authors’ Triton kernels, the Transformers patch and KVpress. The [MLX-LM port notes](https://dmoliveira.github.io/kv-cache-atlas/#test/drop?engine=MLX-LM) identify the missing selection logic. |
 | [Find Apple Silicon experiments](https://dmoliveira.github.io/kv-cache-atlas/#engines?view=Mac&mac=1) | Inspect eight documented Mac paths, 30 adaptations and one experimental CPU option. [SnapKV with MLX-LM](https://dmoliveira.github.io/kv-cache-atlas/#test/snap?engine=MLX-LM) uses an external library. |
 | [Match a KVBits codec to a model](https://dmoliveira.github.io/kv-cache-atlas/#test/bits?engine=Transformers) | Check three base models and their corresponding codecs, then read the CUDA and Triton requirements. |
 | [Explore potential MLX-LM ports](https://dmoliveira.github.io/kv-cache-atlas/#engines?engine=MLX-LM&evidence=Port+candidate) | See the relevant code and the work still needed. A port idea is a hypothesis. A dash means the pairing is unverified. |
 
-Of **391 reviewed pairings**, some describe proposals or partial features. **182 techniques** have at least one named implementation including research code. The [remaining 28](https://dmoliveira.github.io/kv-cache-atlas/#gaps?gap=project) need more evidence for a specific project. The [source review](https://dmoliveira.github.io/kv-cache-atlas/#gaps) also flags missing files, missing code links and the [11 reported experiments](https://dmoliveira.github.io/kv-cache-atlas/#gaps?gap=reported) where we could verify a project mention but could not confirm public code.
+Of **406 reviewed pairings**, some describe proposals or partial features. **190 techniques** have at least one named implementation including research code. The [remaining 28](https://dmoliveira.github.io/kv-cache-atlas/#gaps?gap=project) need more evidence for a specific project. The [source review](https://dmoliveira.github.io/kv-cache-atlas/#gaps) also flags missing files, missing code links and the [11 reported experiments](https://dmoliveira.github.io/kv-cache-atlas/#gaps?gap=reported) where we could verify a project mention but could not confirm public code.
 
 ### 🔗 From a technique to a checkpoint
 
-All 210 techniques have a first choice and a second model to try or use as a control. The [reference browser](https://dmoliveira.github.io/kv-cache-atlas/#checkpoints) adds **364 links across 209 techniques**, with separate labels for paper models, family examples, codecs and independent experiments. The [original DepthWeave-KV model](https://dmoliveira.github.io/kv-cache-atlas/#test/depthweave) remains unresolved. For [140 techniques](https://dmoliveira.github.io/kv-cache-atlas/#gaps?gap=familyonly), only family examples are linked. Check the training revision and architecture before using one.
+All 218 techniques have a first choice and a second model to try or use as a control. The [reference browser](https://dmoliveira.github.io/kv-cache-atlas/#checkpoints) adds **384 links across 217 techniques**, with separate labels for paper models, family examples, codecs and independent experiments. The [original DepthWeave-KV model](https://dmoliveira.github.io/kv-cache-atlas/#test/depthweave) remains unresolved. For [140 techniques](https://dmoliveira.github.io/kv-cache-atlas/#gaps?gap=familyonly), only family examples are linked. Check the training revision and architecture before using one.
 
 **Lookahead Q-Cache and LookaheadKV use different predictors.** [LAQ](https://dmoliveira.github.io/kv-cache-atlas/#test/laq) generates example future queries. [Samsung’s LookaheadKV](https://dmoliveira.github.io/kv-cache-atlas/#entry/lookkv) offers learned modules for Qwen3 1.7B and Llama 3.2 1B. The [8B chart](https://dmoliveira.github.io/kv-cache-atlas/#results?study=lookaheadkv) requires a matching 8B predictor. [Compare the approaches](https://dmoliveira.github.io/kv-cache-atlas/#compare?a=laq&b=lookkv&c=foresight).
 
@@ -164,12 +190,15 @@ We replayed 20 fixed question tokens after a shared prefill and scored one of fo
 
 ## 📊 Published benchmark results
 
-[Explore the results](https://dmoliveira.github.io/kv-cache-atlas/#results) or [download the 425 rows](docs/data/benchmarks.csv). Search 97 settings by model, method or task. Choose a configuration to see how both metrics change against the same test’s baseline. Every chart includes the model, test conditions, limitations and primary source.
+[Explore the results](https://dmoliveira.github.io/kv-cache-atlas/#results) or [download the 493 rows](docs/data/benchmarks.csv). Search 112 settings by model, method or task. Choose a configuration to see how both metrics change against the same test’s baseline. Every chart includes the model, test conditions, limitations and primary source.
 
 [![TurboQuant in vLLM with paired bars for KV slot bytes and GSM8K accuracy across five configurations](research/results.png)](https://dmoliveira.github.io/kv-cache-atlas/#results)
 
 | Question | What the source reports |
 | --- | --- |
+| [Does multi-query retrieval transfer across tasks?](https://dmoliveira.github.io/kv-cache-atlas/#results?study=contrast) | At 20% KV, [ContrastKV Table 1](https://aclanthology.org/2026.acl-long.417.pdf#page=7) gives Qwen2.5-7B-Instruct-1M 62.0% on key retrieval and 27.2% on prefix–suffix retrieval. Compare against the full-cache scores of 67.8% and 51.4%. |
+| [What if two documents must be combined?](https://dmoliveira.github.io/kv-cache-atlas/#results?study=repurpose) | [KV-Repurpose Table 1](https://arxiv.org/html/2610.13060v1#S2.T1) matches full-prefill QASPER F1 at 0.42. On 2WikiMQA the score falls from 0.80 to 0.50. |
+| [Can recomputation recover coding performance?](https://dmoliveira.github.io/kv-cache-atlas/#results?study=daric) | In [DARIC Table 2](https://arxiv.org/html/2611.09109v1#S5.T2), full reuse passes 44.0% of 500 SWE-bench examples. Selective repair reaches 68.4%, near full recomputation at 68.6%. |
 | [What happens when the keys lose a bit?](https://dmoliveira.github.io/kv-cache-atlas/#results?study=tqmrcr) | On Qwen3 30B A3B Instruct 2507, [vLLM reports](https://vllm.ai/blog/2026-05-11-turboquant) 42.3% MRCR AUC for TurboQuant 4-bit NC and 33.5% for K3 V4 NC over the lengths tested through 256K. |
 | [How much of the serving gain comes from batching?](https://dmoliveira.github.io/kv-cache-atlas/#results?study=lastscale&set=3) | The [LastKV H100 table](https://github.com/Zefan-Cai/LastKV/blob/16481546c8b85acbe2e6f663ad0b69990330e0e4/README.md) reports 833.2 tokens/s at batch 11 versus 185.5 at batch 1 for Qwen4 at 1M context. Single-user latency requires a separate comparison. |
 | [What does the KVBits average hide?](https://dmoliveira.github.io/kv-cache-atlas/#results?study=bitsdetail&set=1) | Adding SnapKV to KVBits raises Qasper F1 and lowers GovReport ROUGE-L on all three [reported models](https://github.com/hashgrid-labs/kvbits/blob/fe2d9d756278b74b7946ec1fb474de5967cbaf86/README.md). The chart links each row to its source JSON. |
@@ -219,13 +248,14 @@ Each estimate uses the selected MLX conversion plus one 16-bit KV cache. The [Ma
 
 ## 🗂️ Data and methodology
 
-The **31 December 2026 UTC** snapshot includes 210 techniques and 72 related records. The timeline is curated. The project evidence review covers links checked on 1 January 2027 UTC. The paper index is broader and includes title matches for further reading. A model mentioned in an experiment may be a control, a derivative or a simulated layout.
+The **31 December 2026 UTC** snapshot includes 218 techniques and 73 related records. The timeline is curated. The project evidence review covers links checked on 1 January 2027 UTC. The paper index is broader and includes title matches for further reading. A model mentioned in an experiment may be a control, a derivative or a simulated layout.
 
+- [Shared documents and independent questions](docs/data/reuse.csv) · [Raw answers](checks/reuse/runs/) · [Grading rules](checks/reuse/panels.py) · [Paired comparisons](checks/reuse/paired.py)
 - [Question visibility and masks](docs/data/visibility.csv) · [Experiment design](checks/visibility/design.py) · [Map validation](scripts/visibility_data.py)
 - [RULER and LongBench answers](docs/data/task-runs.csv) · [Pinned input sources](checks/transfer/inputs.json) · [Scoring rules](checks/transfer/protocol.py)
 - [Long-context measurements](docs/data/long-summary.csv) · [Matched controls](docs/data/long-cases.csv) · [Runtime versions and GGUF hash](checks/long/manifest.json)
 - [M5 Pro measurements](docs/data/mac.csv) · [Published comparisons](docs/data/benchmarks.csv) · [File manifest](checks/manifest.json)
-- [Research timeline](docs/data/timeline.csv) · [Paper index](docs/data/papers.csv) · [666 GitHub references](docs/data/github.csv)
+- [Research timeline](docs/data/timeline.csv) · [Paper index](docs/data/papers.csv) · [710 GitHub references](docs/data/github.csv)
 - [Inference matrix](docs/data/matrix.csv) · [Project evidence](docs/data/engines.csv) · [Per-technique test choices](docs/data/experiments.csv)
 - [Additional models, trained weights and codecs](docs/data/targets.csv) · [Source gaps](https://dmoliveira.github.io/kv-cache-atlas/#gaps)
 - [Model sizes and revisions](docs/data/models.csv) · [Models by study](docs/data/source-models.csv)
@@ -249,6 +279,6 @@ python3 tests/verify.py
 
 ## 📦 Releases and credits
 
-[Release notes](CHANGELOG.md) · [Download v1.6.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.6.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
+[Release notes](CHANGELOG.md) · [Download v1.7.0](https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.7.0) · [Report an issue](https://github.com/dmoliveira/kv-cache-atlas/issues)
 
 Thanks to the researchers and maintainers whose work is linked throughout the atlas. [Third-party notices](NOTICES.md) document the bundled fonts and external research materials.

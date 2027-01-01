@@ -4,6 +4,7 @@
 function resultHeader(active, description, download, downloadLabel) {
   const nav = [
     ['results','Published',benchmarks.length,'M4 20V10m8 10V4m8 16v-6'],
+    ['reuse','Reuse',window.ATLAS.reuse.rows.length,'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
     ['visibility','Probes',window.ATLAS.visibility.rows.length,'M2 12q10-16 20 0-10 16-20 0ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0'],
     ['tasks','Tasks',window.ATLAS.transfer.rows.length+window.ATLAS.transfer.retest.length,'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
     ['long','8K–64K',window.ATLAS.long.pairs.length,'M3 3v18h18M6 15l5-6 4 3 6-8'],
@@ -24,13 +25,15 @@ function resultHeader(active, description, download, downloadLabel) {
 
 function relatedStudies(e) {
   const linked={
+    zip:['contrast'],scbench:['contrast'],epic:['daric','darictools'],blend:['daric','darictools','ordercheck'],duo:['baton'],
     ruler:['visibility','taskpress','spark','a2ats','fastkv','laq','lookaheadkv','grkv','dropkv'],
-    longbench:['reskv','recalkv','compresskv','grkv'],
-    knorm:['faithfulness'],bits:['bitsdetail'],tq:['tqmrcr'],snap:['bitsdetail','visibility','reskv','spark','dropkv','compresskv'],keydiff:['visibility'],adakv:['visibility','reskv'],expected:['visibility'],tova:['visibility'],zip:['taskpress'],think:['spark'],kivi:['faithfulness','lexico']
+    longbench:['repurpose','reskv','recalkv','compresskv','grkv'],
+    knorm:['faithfulness'],bits:['bitsdetail'],tq:['tqmrcr'],snap:['contrast','bitsdetail','visibility','reskv','spark','dropkv','compresskv'],keydiff:['visibility'],adakv:['visibility','reskv'],expected:['visibility'],tova:['visibility'],zip:['taskpress'],think:['spark'],kivi:['faithfulness','lexico']
   }
   return benchmarks.filter(b=>linked[e.id]?.includes(b.id)||b.entry===e.id || (e.id==='last' && b.entry==='lastq') || (e.id==='tq' && b.entry==='tqv'))
 }
 function localTaskLink(id) {
+  if(['contrast','zip','ordercheck','repurpose','tangram'].includes(id))return link('reuse','M5 Pro question pairs →')
   if(['visibility','snap','taskpress','reskv','proofkv'].includes(id))return link('visibility','M5 Pro selection maps →')
   const choice={longbench:'task=passage_retrieval_en',ruler:'task=niah_single_1',tq:'mode=tq4',knorm:'mode=norm',stream:'mode=sink',window:'mode=recent'}
   return choice[id]?link('tasks?'+choice[id],'M5 Pro task samples →'):''
@@ -181,7 +184,10 @@ function resultsView(q) {
     })
     const config=instrument ? select('setting',label,study.sets.map((s,i)=>[i,s.name])):''
     const doc=byId[study.entry]
-    const extraSources=study.id==='bitsdetail'?doc.links.filter(([label])=>label.startsWith(s.model+' · ')).map(([label,url])=>out(url,label.slice(s.model.length+3)+' JSON')).join(' '):
+    const extraSources=study.id==='recache'?out(study.source[1].split('#')[0]+'#S6.T4','Unseen tools · Table 4'):
+      study.id==='kvboost'?doc.links.filter(([name])=>name==='Benchmark caveat').map(([name,url])=>out(url,name)).join(''):
+      study.id==='contrast'?link('reuse','M5 Pro question pairs →'):
+      study.id==='bitsdetail'?doc.links.filter(([label])=>label.startsWith(s.model+' · ')).map(([label,url])=>out(url,label.slice(s.model.length+3)+' JSON')).join(' '):
       study.id==='lastscale'?doc.links.filter(([label])=>label==='Serving benchmark').map(([label,url])=>out(url,label)).join(' '):''
     $('#studyView').innerHTML=`<section class="panel plot" aria-labelledby="studyTitle">
       <div class="plotTop">
@@ -202,7 +208,7 @@ function resultsView(q) {
       <div class="plotNotes">
         <p class="findingNote"><strong>What to notice</strong> ${safe(s.note)}</p>
         <p><strong>Test setup</strong> ${safe(s.conditions)}</p>
-        <div class="links">${out(study.source[1],study.source[0])} ${extraSources} ${link('entry/'+doc.id,'Timeline entry →')} ${study.id==='grkv'?out(study.source[1].split('#')[0]+'#A6.T14','RULER table'):''} ${doc.id==='tqeval'||doc.id==='tqv'?link('visibility?budget=4&ref=tq4','Mac comparison →'):''} ${doc.id==='visibility'?link('visibility','Mac selection maps →'):doc.id==='faith'?link('tasks','Mac task samples →'):link(kitURL(byId[({tqeval:'tq',bitssnap:'bits',tqv:'tq',lastq:'last',peaktest:'tq'})[doc.id]||doc.id]),'Test plan →')} ${link('findings?search='+encodeURIComponent(doc.name.split(' · ')[0].split(' in ')[0]),'Related findings →')}<button type="button" class="copyResult">Copy link</button></div>
+        <div class="links">${out(study.source[1],study.source[0])} ${extraSources} ${link('entry/'+doc.id,'Timeline entry →')} ${study.id==='grkv'?out(study.source[1].split('#')[0]+'#A6.T14','RULER table'):''} ${doc.id==='tqeval'||doc.id==='tqv'?link('visibility?budget=4&ref=tq4','Mac comparison →'):''} ${doc.id==='ordercheck'?link('test/blend','CacheBlend test plan →'):doc.id==='visibility'?link('visibility','Mac selection maps →'):doc.id==='faith'?link('tasks','Mac task samples →'):link(kitURL(byId[({tqeval:'tq',bitssnap:'bits',tqv:'tq',lastq:'last',peaktest:'tq'})[doc.id]||doc.id]),'Test plan →')} ${link('findings?search='+encodeURIComponent(doc.name.split(' · ')[0].split(' in ')[0]),'Related findings →')}<button type="button" class="copyResult">Copy link</button></div>
       </div>
     </section><div id="across"></div>`
     $('.copyResult').onclick=async event=>{

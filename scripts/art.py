@@ -293,11 +293,12 @@ if __name__ == "__main__":
 def badges():
     for key, left, right, color in [
         ("pages", "GitHub Pages", "explore", "#117260"),
-        ("release", "release", "v1.6.0", "#504499"),
-        ("techniques", "techniques", "210", "#185f80"),
-        ("papers", "papers", "1,186", "#a45027"),
-        ("matrix", "project pairs", "391", "#096958"),
+        ("release", "release", "v1.7.0", "#504499"),
+        ("techniques", "techniques", "218", "#185f80"),
+        ("papers", "papers", "1,187", "#a45027"),
+        ("matrix", "project pairs", "406", "#096958"),
         ("checks", "M5 Pro", "360 lookups", "#117260"),
+        ("reuse", "cache reuse", "360 answers", "#117260"),
         ("visibility", "query visibility", "210 runs", "#5949a1"),
         ("long", "8K-64K", "252 pairs", "#6545a1"),
         ("tasks", "task pilot", "252 answers", "#086255"),

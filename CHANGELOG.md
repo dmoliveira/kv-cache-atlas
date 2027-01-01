@@ -1,5 +1,38 @@
 # Release notes
 
+## v1.7.0 · 1 January 2027 UTC
+
+[🔁 Try the four-question grid](https://dmoliveira.github.io/kv-cache-atlas/#reuse) · [📋 Inspect the protocol and raw outputs](https://github.com/dmoliveira/kv-cache-atlas/tree/v1.7.0/checks/reuse) · [📊 Compare published results](https://dmoliveira.github.io/kv-cache-atlas/#results?study=contrast)
+
+### Can a cache selected for one question answer another?
+
+We ran 360 greedy text generations on a 64 GiB Apple M5 Pro. Qwen3-VL 4B and 8B each saw three documents, with four independent questions per document. Each row in the grid reuses a cache across questions. Select any cell to inspect the target, model output, memory, timing and positions retained.
+
+| Prefix cache | 4B | 8B |
+| --- | ---: | ---: |
+| Full BF16 | 12/12 | 12/12 |
+| TurboQuant 4-bit | 12/12 | 12/12 |
+| Affine 4-bit | 12/12 | 12/12 |
+| Document tail, 25% | 3/12 | 1/12 |
+| Four known questions pooled, 25% | 7/12 | 8/12 |
+| Guided by the requested question, 25% | 11/12 | 11/12 |
+| Guided by a different question, 25% | 0/36 | 0/36 |
+
+The 36 outcomes reuse the same 12 questions under three other selections. The selector is a custom post-prefill experiment. The two 4-bit caches kept every position at roughly 26% and 28% of full prefix bytes. Both generated more tokens and took longer in these traces. The machine was under variable load.
+
+The original scoring rule took the first uninterrupted run of digits. On inspection, two 8B affine answers contained correctly grouped commas. Switch between [the original 10/12](https://dmoliveira.github.io/kv-cache-atlas/#reuse?model=vl8&index=2&source=a4&asked=2&grade=strict) and the comma-aware 12/12 above. The original logs are unchanged. [Tighter 6.25% results](https://dmoliveira.github.io/kv-cache-atlas/#reuse?model=vl8&budget=16) and [both grades in CSV](https://dmoliveira.github.io/kv-cache-atlas/data/reuse.csv) are included.
+
+### Published research and engine evidence
+
+- Nine dated entries cover KVBoost, RedKnot, Tangram, ContrastKV, ReCache, Request Order Matters, KV-Repurpose, DARIC and BatonKV. Each includes the measured claim, limitations, model choices, related work and source links.
+- Eight new comparisons add 15 settings and 68 measurements. Inspect [multi-hop QA](https://dmoliveira.github.io/kv-cache-atlas/#results?study=repurpose), [agentic coding](https://dmoliveira.github.io/kv-cache-atlas/#results?study=daric) and [visual follow-ups](https://dmoliveira.github.io/kv-cache-atlas/#results?study=baton).
+- The [Tangram fork](https://dmoliveira.github.io/kv-cache-atlas/#engines?engine=Tangram+%28vLLM+fork%29) has its own column for six selectors and the allocator. [RedKnot](https://dmoliveira.github.io/kv-cache-atlas/#test/redknot) separates its SGLang implementation from the vLLM plugin.
+- The atlas now covers 218 techniques, 73 other entries, 1,187 indexed papers, 710 GitHub links, 406 technique and project assessments, and 109 pinned reference revisions.
+
+### Offline edition
+
+Extract `kv-cache-atlas-v1.7.0.zip` and open `docs/index.html`. The archive includes the site, 18 CSV files, answer logs, reproduction scripts and research chapters. Model weights and complete evaluation documents are fetched separately. A SHA-256 file accompanies the download.
+
 ## v1.6.0 · 1 January 2027 UTC
 
 [🗺️ Inspect the retained tokens](https://dmoliveira.github.io/kv-cache-atlas/#visibility?model=vl8&ref=other) · [🧪 Compare with TurboQuant](https://dmoliveira.github.io/kv-cache-atlas/#visibility?model=vl4&budget=4&ref=tq4&task=niah_multivalue&index=1) · [📚 Research timeline](https://dmoliveira.github.io/kv-cache-atlas/#timeline)

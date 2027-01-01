@@ -6,7 +6,7 @@ const techniques=window.ATLAS.entries.filter(e=>e.kind==='Technique')
 const projectSets={
   'Popular':['vLLM','SGLang','llama.cpp','MLX-LM','Transformers','TensorRT-LLM'],
   'Mac':['MLX-LM','MLX Swift LM','MLX-VLM','oMLX','VeloxQuant-MLX','Basalt','Metal'],
-  'Research':['PyTorch','Transformers','Cold Compress','KVpress','Triton','G-KV'],
+  'Research':['PyTorch','Transformers','Cold Compress','KVpress','Triton','G-KV','Tangram (vLLM fork)'],
   'Libraries':['KVpress','KVCache-Factory','Transformers','VeloxQuant-MLX','FlashAttention','OpenVINO']
 }
 const levels={

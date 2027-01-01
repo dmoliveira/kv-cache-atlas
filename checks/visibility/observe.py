@@ -95,10 +95,10 @@ def probe_suffix(model, layers, ids):
 
 
 def ranking(q, layer):
-    # Each KV head gets votes from its own group of query heads. All 32 queries
+    # Each KV head gets votes from its own group of query heads. All query windows
     # can attend every candidate. Both the four sinks and the tail are protected.
     k = layer.keys_and_values()[0][0, :, SINKS:-WINDOW, :]
-    assert q.shape[2] == WINDOW and q.shape[1] % HEADS == 0
+    assert q.shape[2] >= WINDOW and q.shape[2] % WINDOW == q.shape[1] % HEADS == 0
     queries = q.reshape(HEADS, -1, WIDTH).astype(mx.float32)
     logits = queries @ k.astype(mx.float32).swapaxes(-2, -1) * WIDTH**-0.5
     mass = mx.mean(mx.softmax(logits, axis=-1, precise=True), axis=1)

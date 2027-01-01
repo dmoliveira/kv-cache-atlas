@@ -215,7 +215,7 @@ function visibilityResults(q){
         <p>${safe(task)} · source ${safe(r.source_id)} · question ${r.question} tokens · other question from example ${r.other_index+1} (${r.other_length} tokens)</p>
         <p>Input SHA-256 <code>${r.input_sha256}</code><br>Selected indices SHA-256 <code>${r.selection_sha256}</code></p>
       </details>
-      <div class="links">${link('model/'+model,checkpoints[model]+' files →')}${link(`tasks?model=${model}&mode=tq4&task=${task}&cap=128`,'Same task with TurboQuant →')}${out(repo.replace('/tree/','/blob/')+'/runs/'+model+'.jsonl','Source JSONL')}</div>`
+      <div class="links">${link('reuse?model='+model+'&budget='+budget+'&index='+index,'Try four questions on one document →')}${link('model/'+model,checkpoints[model]+' files →')}${link(`tasks?model=${model}&mode=tq4&task=${task}&cap=128`,'Same task with TurboQuant →')}${out(repo.replace('/tree/','/blob/')+'/runs/'+model+'.jsonl','Source JSONL')}</div>`
   }
   function render(){
     $('#probeTask').value=task

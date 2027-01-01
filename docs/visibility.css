@@ -1,14 +1,13 @@
-/* Seven views of the same results collection. */
+/* Eight views of the same results collection. */
 @media screen and (min-width:731px){
   .subnav{justify-content:space-between;gap:8px}
   .subnav a{gap:6px}
 }
-@media screen and (max-width:1160px){.subnav svg{display:none}.subnav a{font-size:14px}}
-@media screen and (max-width:890px){.subnav a span{display:none}}
+@media screen and (max-width:1280px){.subnav svg{display:none}.subnav a{font-size:14px}}
+@media screen and (max-width:1010px){.subnav a span{display:none}}
 @media screen and (max-width:730px){
   .subnav{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 5px}
   .subnav a{grid-column:span 3;font-size:13px;gap:3px}
-  .subnav a:nth-child(n+5){grid-column:span 4}
   .subnav a span{display:inline}
 }
 @media screen and (max-width:490px){.subnav a span{display:none}.subnav a{font-size:12px}}

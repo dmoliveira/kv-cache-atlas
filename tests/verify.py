@@ -24,24 +24,24 @@ def check_data():
     entries = data["entries"]
     assert [e["n"] for e in entries] == list(range(1, len(entries) + 1))
     techniques = [e for e in entries if e["kind"] == "Technique"]
-    assert len(techniques) == 210 and len(entries) == 282
-    assert sum(bool(e["alt"]) for e in techniques) == 210
+    assert len(techniques) == 218 and len(entries) == 291
+    assert sum(bool(e["alt"]) for e in techniques) == 218
     assert sum(e["essential"] for e in entries) == 24
-    assert sum(bool(p[6]) for p in data["papers"]) == 247
-    assert len(data["papers"]) == 1186 and len(data["models"]) == 86
-    assert len({r[2] for r in load("github")}) == 666
-    assert len(load("engines")) == 455
-    assert len({e[0] for item in entries for e in item["engines"]}) == 59
-    assert len(load("source-models")) == 631
-    assert len({k for g in data["groups"].values() for k in g}) == 267
+    assert sum(bool(p[6]) for p in data["papers"]) == 256
+    assert len(data["papers"]) == 1187 and len(data["models"]) == 86
+    assert len({r[2] for r in load("github")}) == 710
+    assert len(load("engines")) == 472
+    assert len({e[0] for item in entries for e in item["engines"]}) == 60
+    assert len(load("source-models")) == 653
+    assert len({k for g in data["groups"].values() for k in g}) == 276
     assert all(e["primary"] and data["models"][e["pick"]]["files"] for e in techniques)
     assert sum(e["status"] == "Paper only" for e in techniques) == 24
     assert sum(not e["github"] for e in techniques) == 23
-    assert len(data["paths"]) == 201
+    assert len(data["paths"]) == 209
     matrix = load("matrix")
-    assert len(matrix) == 210
-    assert sum(cell != "Unknown" for r in matrix for cell in r[10:58]) == 391
-    assert sum(bool(r[8]) for r in matrix) == 210
+    assert len(matrix) == 218
+    assert sum(cell != "Unknown" for r in matrix for cell in r[10:-7]) == 406
+    assert sum(bool(r[8]) for r in matrix) == 218
     assert all(
         r[6].startswith("https://huggingface.co/") and "/tree/" in r[6] for r in matrix
     )
@@ -50,18 +50,18 @@ def check_data():
             r[6].endswith(data["models"][e["pick"]]["rev"])
             for r, e in zip(matrix, techniques, strict=True)
         )
-        == 210
+        == 218
     )
     mapped = [
         (name, r) for paths in data["paths"].values() for name, r in paths.items()
     ]
-    assert len(mapped) == 391 and len({p for p, r in mapped}) == 48
+    assert len(mapped) == 406 and len({p for p, r in mapped}) == 49
     assert (
-        len(data["targets"]) == 209 and sum(map(len, data["targets"].values())) == 364
+        len(data["targets"]) == 217 and sum(map(len, data["targets"].values())) == 384
     )
     refs = [t for group in data["targets"].values() for t in group]
-    assert len({t["files"] for t in refs}) == 101
-    assert len({t["repo"] for t in refs}) == 99
+    assert len({t["files"] for t in refs}) == 109
+    assert len({t["repo"] for t in refs}) == 107
     assert data["targets"]["gatesight"][0]["files"].endswith(
         "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"
     )
@@ -93,7 +93,7 @@ def check_data():
     assert sum(r["status"] == "Reported experiment" for _, r in mapped) == 15
     assert data["paths"]["cardea"]["vLLM"]["status"] == "Reported experiment"
     assert data["paths"]["mla4"]["TensorRT-LLM"]["status"] == "Upstream"
-    assert sum(bool(e["altNote"]) for e in techniques) == 15
+    assert sum(bool(e["altNote"]) for e in techniques) == 23
     for row, e in zip(matrix, techniques, strict=True):
         assert row[8] == data["models"][e["alt"]]["files"]
         assert row[-1] == e["altNote"]
@@ -125,7 +125,7 @@ def check_data():
             any(r["status"] not in missing for r in paths.values())
             for paths in data["paths"].values()
         )
-        == 182
+        == 190
     )
     github_links = {r[2] for r in load("github")}
     for _, r in mapped:
@@ -134,8 +134,8 @@ def check_data():
                 assert link in github_links, link
     studies = {study["id"]: study for study in data["benchmarks"]}
     settings = [setting for study in studies.values() for setting in study["sets"]]
-    assert len(studies) == 39 and len(settings) == 97
-    assert sum(len(s["rows"]) for s in settings) == len(load("benchmarks")) == 425
+    assert len(studies) == 47 and len(settings) == 112
+    assert sum(len(s["rows"]) for s in settings) == len(load("benchmarks")) == 493
     assert studies["nvfp4mla"]["sets"][1]["rows"][-1] == ["NVFP4 MLA", "9072", "80.28"]
     assert studies["turboquant"]["sets"][0]["rows"][-1] == ["3-bit NC", "104", "72"]
     assert studies["lastkv"]["sets"][0]["rows"][-1] == ["LastKV", "2", "62.0"]
@@ -186,6 +186,43 @@ def check_data():
         "45.00",
         "16.83",
     ]
+    assert studies["contrast"]["sets"][0]["rows"][-1] == [
+        "ContrastKV",
+        "62.00",
+        "27.20",
+    ]
+    assert studies["baton"]["sets"][0]["rows"][-2] == [
+        "BatonKV 1R MaxPct",
+        "83.75",
+        "63.32",
+    ]
+    assert studies["daric"]["sets"][0]["rows"][-1] == ["DARIC", "1417.39", "68.40"]
+    assert studies["ordercheck"]["left"][2] == studies["kvboost"]["right"][2] == "lower"
+    assert studies["repurpose"]["sets"][0]["rows"][1][-1] == "0.50"
+    assert studies["recache"]["sets"][1]["rows"][-1][-2:] == ["60.8", "92.8"]
+    fork = "Tangram (vLLM fork)"
+    assert {k for k, v in data["paths"].items() if fork in v} == {
+        "tangram",
+        "snap",
+        "fastzip",
+        "keydiff",
+        "tova",
+        "expected",
+        "stream",
+    }
+    assert all(
+        p[fork]["status"] == "Research code"
+        for p in data["paths"].values()
+        if fork in p
+    )
+    assert data["paths"]["redknot"]["vLLM"]["status"] == "External integration"
+    assert (
+        data["paths"]["redknot"]["SGLang"]["source"]
+        != data["paths"]["redknot"]["vLLM"]["source"]
+    )
+    assert data["paths"]["daric"]["vLLM"]["status"] == "External integration"
+    assert "ordercheck" not in data["paths"]
+    check_reuse(data["reuse"])
     check_visibility(data["visibility"])
     check_long(data["long"])
     check_samples(data["transfer"])
@@ -222,6 +259,67 @@ def check_data():
     print(
         "Research counts, paired benchmarks, configuration limits and synthetic results passed."
     )
+
+
+def check_reuse(data):
+    from paired import pair
+    from panels import first_number, numeric_answer
+
+    assert first_number("9,646,460") == "9"
+    assert numeric_answer("9,646,460") == "9646460"
+    assert numeric_answer("9,64,6460 can also be 9646460") == ""
+    assert numeric_answer("3199059, correction 3190059") == "3199059"
+    assert numeric_answer("missing") == ""
+    rows = data["rows"]
+    assert len(rows) == len(load("reuse")) == 360
+    assert len({r["prefix_sha256"] for r in rows}) == 3
+    assert len({r["input_sha256"] for r in rows}) == 12
+    assert data["heads"] == 288
+    for model in ("vl4", "vl8"):
+        batch = [r for r in rows if r["model"] == model]
+        assert (
+            len(batch) == 180
+            and len({r["selection_sha256"] for r in batch if r["selection_sha256"]})
+            == 36
+        )
+        for d in (4, 16):
+            single = [
+                r
+                for r in batch
+                if r["mode"].startswith("q") and r["mode"].endswith(f"-{d}")
+            ]
+            same = [r for r in single if int(r["mode"][1]) == r["asked"]]
+            assert len(single) == 48 and len(same) == 12
+            assert sum(r["score"] for r in same) == (
+                11 if d == 4 else {"vl4": 10, "vl8": 9}[model]
+            )
+            assert sum(r["score"] for r in single if r not in same) == 0
+            assert (
+                sum(r["score"] for r in batch if r["mode"] == f"pool-{d}")
+                == {"vl4": {4: 7, 16: 1}, "vl8": {4: 8, 16: 4}}[model][d]
+            )
+            for label in ("different", "same", "pool", "a4", "tq4", "tail"):
+                comparison = pair(batch, label, d, numeric=True)
+                a, b = comparison["baseline"], comparison["candidate"]
+                assert len(b) == (36 if label == "different" else 12)
+                assert all(
+                    u["task_id"] == v["task_id"]
+                    and u["turns"] == v["turns"] == 1
+                    and u["passed"]
+                    for u, v in zip(a, b, strict=True)
+                )
+                extra = sum(
+                    v["prompt_tokens"] - u["prompt_tokens"]
+                    for u, v in zip(a, b, strict=True)
+                )
+                assert extra == (452 if label in ("same", "pool", "different") else 0)
+        assert all(
+            r["numeric_score"] for r in batch if r["mode"] in ("full", "a4", "tq4")
+        )
+        changed = [
+            (r["mode"], r["asked"]) for r in batch if r["score"] != r["numeric_score"]
+        ]
+        assert sorted(changed) == ([("a4", 2), ("a4", 3)] if model == "vl8" else [])
 
 
 def check_visibility(data):
@@ -384,6 +482,8 @@ def check_files():
         "checks/long/RESULTS.md",
         "checks/transfer/README.md",
         "checks/transfer/RESULTS.md",
+        "checks/reuse/README.md",
+        "checks/reuse/RESULTS.md",
         "checks/visibility/README.md",
         "checks/visibility/RESULTS.md",
         "research/README.md",
