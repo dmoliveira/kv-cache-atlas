@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 from bench_data import measurements, replay_csv, summary
 from long_data import markdown, sweep_data, tables
 from transfer_data import observations, task_data, task_report
+from visibility_data import visibility_csv, visibility_data, visibility_report
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "docs" / "data"
@@ -260,6 +261,7 @@ def build():
             ]
         )
     assert len({p[1] for p in papers}) == len(papers)
+    transfer = task_data(models)
     return {
         "updated": max(t[21] for t in timeline),
         "entries": entries,
@@ -272,7 +274,8 @@ def build():
         "benchmarks": comparisons(experiments),
         "mac": measurements(ROOT, models),
         "long": sweep_data(),
-        "transfer": task_data(models),
+        "transfer": transfer,
+        "visibility": visibility_data(transfer),
         "cache": load("cache-checks"),
         "layers": load("layer-checks"),
     }
@@ -360,6 +363,11 @@ if __name__ == "__main__":
         (DATA / "matrix.csv", matrix(data)),
         (DATA / "mac.csv", replay_csv(data)),
         (ROOT / "checks/RESULTS.md", summary(data)),
+        (DATA / "visibility.csv", visibility_csv(data["visibility"])),
+        (
+            ROOT / "checks/visibility/RESULTS.md",
+            visibility_report(data["visibility"], data["transfer"]),
+        ),
         (DATA / "task-runs.csv", observations(data["transfer"])),
         (ROOT / "checks/transfer/RESULTS.md", task_report(data["transfer"])),
         (DATA / "long-summary.csv", long_table),
@@ -377,6 +385,8 @@ if __name__ == "__main__":
             if key == "long"
             else len(value["rows"]) + len(value["retest"])
             if key == "transfer"
+            else len(value["rows"])
+            if key == "visibility"
             else len(value)
             for key, value in data.items()
             if isinstance(value, (list, dict))

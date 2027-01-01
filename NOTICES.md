@@ -8,6 +8,7 @@ The atlas links to work by its original researchers, publishers and software mai
 - The [GitHub reference table](docs/data/github.csv) includes code, pull requests and engineering documentation.
 - Model records draw on [Mac AI Model Atlas](https://github.com/dmoliveira/local-ai-model-catalog) and publicly visible Hugging Face metadata. The [model table](docs/data/models.csv) identifies repository revisions, and [test configuration metadata](checks/configs.json) records the model dimensions used for the five synthetic layer checks.
 - The [Mac sample protocol](checks/transfer/README.md) credits [NVIDIA RULER](https://github.com/NVIDIA/RULER), [lighteval’s Qwen generation](https://huggingface.co/datasets/lighteval/RULER-8192-Qwen-3) and [LongBench](https://github.com/THUDM/LongBench). Original datasets are fetched separately under their respective terms. The release includes identifiers, short reference answers, model continuations and measurements.
+- The [question visibility experiment](checks/visibility/README.md) uses a subset of the same tasks. Its design draws on [SnapKV](https://arxiv.org/abs/2404.14469) and the [matched-budget audit](https://arxiv.org/abs/2607.11942).
 - The GitHub mark links to the project on GitHub. Listing a project or organization does not imply endorsement.
 
 ## Fonts

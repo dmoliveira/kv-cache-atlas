@@ -24,24 +24,24 @@ def check_data():
     entries = data["entries"]
     assert [e["n"] for e in entries] == list(range(1, len(entries) + 1))
     techniques = [e for e in entries if e["kind"] == "Technique"]
-    assert len(techniques) == 200 and len(entries) == 271
-    assert sum(bool(e["alt"]) for e in techniques) == 200
+    assert len(techniques) == 210 and len(entries) == 282
+    assert sum(bool(e["alt"]) for e in techniques) == 210
     assert sum(e["essential"] for e in entries) == 24
-    assert sum(bool(p[6]) for p in data["papers"]) == 236
-    assert len(data["papers"]) == 1186 and len(data["models"]) == 85
-    assert len({r[2] for r in load("github")}) == 623
-    assert len(load("engines")) == 441
+    assert sum(bool(p[6]) for p in data["papers"]) == 247
+    assert len(data["papers"]) == 1186 and len(data["models"]) == 86
+    assert len({r[2] for r in load("github")}) == 666
+    assert len(load("engines")) == 455
     assert len({e[0] for item in entries for e in item["engines"]}) == 59
-    assert len(load("source-models")) == 605
-    assert len({k for g in data["groups"].values() for k in g}) == 256
+    assert len(load("source-models")) == 631
+    assert len({k for g in data["groups"].values() for k in g}) == 267
     assert all(e["primary"] and data["models"][e["pick"]]["files"] for e in techniques)
     assert sum(e["status"] == "Paper only" for e in techniques) == 24
-    assert sum(not e["github"] for e in techniques) == 20
-    assert len(data["paths"]) == 191
+    assert sum(not e["github"] for e in techniques) == 23
+    assert len(data["paths"]) == 201
     matrix = load("matrix")
-    assert len(matrix) == 200
-    assert sum(cell != "Unknown" for r in matrix for cell in r[10:58]) == 378
-    assert sum(bool(r[8]) for r in matrix) == 200
+    assert len(matrix) == 210
+    assert sum(cell != "Unknown" for r in matrix for cell in r[10:58]) == 391
+    assert sum(bool(r[8]) for r in matrix) == 210
     assert all(
         r[6].startswith("https://huggingface.co/") and "/tree/" in r[6] for r in matrix
     )
@@ -50,20 +50,36 @@ def check_data():
             r[6].endswith(data["models"][e["pick"]]["rev"])
             for r, e in zip(matrix, techniques, strict=True)
         )
-        == 200
+        == 210
     )
     mapped = [
         (name, r) for paths in data["paths"].values() for name, r in paths.items()
     ]
-    assert len(mapped) == 378 and len({p for p, r in mapped}) == 48
+    assert len(mapped) == 391 and len({p for p, r in mapped}) == 48
     assert (
-        len(data["targets"]) == 199 and sum(map(len, data["targets"].values())) == 331
+        len(data["targets"]) == 209 and sum(map(len, data["targets"].values())) == 364
     )
-    assert (
-        len({t["files"] for ts in data["targets"].values() for t in ts})
-        == len({t["repo"] for ts in data["targets"].values() for t in ts})
-        == 88
+    refs = [t for group in data["targets"].values() for t in group]
+    assert len({t["files"] for t in refs}) == 101
+    assert len({t["repo"] for t in refs}) == 99
+    assert data["targets"]["gatesight"][0]["files"].endswith(
+        "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"
     )
+    assert data["targets"]["proofkv"][-1]["role"] == "Trained checkpoint"
+    assert data["paths"]["tailkeep"]["Metal"]["status"] == "Research code"
+    assert data["paths"]["gatesight"]["vLLM"]["status"] == "External integration"
+    assert data["paths"]["memento"]["vLLM"]["status"] == "Reported experiment"
+    assert data["paths"]["snap"]["MLX-VLM"]["status"] == "Adaptation"
+    assert data["models"]["vl25"]["kv"] == [
+        0.109,
+        0.219,
+        0.438,
+        0.875,
+        1.75,
+        3.5,
+        None,
+        None,
+    ]
     assert {e["id"] for e in techniques if e["id"] not in data["targets"]} == {
         "depthweave"
     }
@@ -74,10 +90,10 @@ def check_data():
         )
         == 140
     )
-    assert sum(r["status"] == "Reported experiment" for _, r in mapped) == 11
+    assert sum(r["status"] == "Reported experiment" for _, r in mapped) == 15
     assert data["paths"]["cardea"]["vLLM"]["status"] == "Reported experiment"
     assert data["paths"]["mla4"]["TensorRT-LLM"]["status"] == "Upstream"
-    assert sum(bool(e["altNote"]) for e in techniques) == 12
+    assert sum(bool(e["altNote"]) for e in techniques) == 15
     for row, e in zip(matrix, techniques, strict=True):
         assert row[8] == data["models"][e["alt"]]["files"]
         assert row[-1] == e["altNote"]
@@ -109,7 +125,7 @@ def check_data():
             any(r["status"] not in missing for r in paths.values())
             for paths in data["paths"].values()
         )
-        == 175
+        == 182
     )
     github_links = {r[2] for r in load("github")}
     for _, r in mapped:
@@ -118,8 +134,8 @@ def check_data():
                 assert link in github_links, link
     studies = {study["id"]: study for study in data["benchmarks"]}
     settings = [setting for study in studies.values() for setting in study["sets"]]
-    assert len(studies) == 25 and len(settings) == 66
-    assert sum(len(s["rows"]) for s in settings) == len(load("benchmarks")) == 284
+    assert len(studies) == 39 and len(settings) == 97
+    assert sum(len(s["rows"]) for s in settings) == len(load("benchmarks")) == 425
     assert studies["nvfp4mla"]["sets"][1]["rows"][-1] == ["NVFP4 MLA", "9072", "80.28"]
     assert studies["turboquant"]["sets"][0]["rows"][-1] == ["3-bit NC", "104", "72"]
     assert studies["lastkv"]["sets"][0]["rows"][-1] == ["LastKV", "2", "62.0"]
@@ -159,6 +175,18 @@ def check_data():
                 assert (
                     kv > 0 and m["weight"] and (not m["cap"] or m["cap"] >= 2048 * 2**i)
                 )
+    assert studies["visibility"]["sets"][0]["rows"][0] == ["SnapKV", "13", "25"]
+    assert studies["taskpress"]["sets"][1]["rows"][-1] == ["TaskPress", "10.6", "68.4"]
+    assert studies["proofkv"]["sets"][2]["rows"][-1] == ["ProofKV", "69.3", "64.6"]
+    assert studies["tailkeep"]["sets"][2]["rows"][-1] == ["TailKeep", "50.60", "0.6802"]
+    assert studies["tqmrcr"]["sets"][0]["rows"][-1] == ["3-bit NC", "3", "31.2"]
+    assert studies["lastscale"]["sets"][3]["rows"][-1] == ["LastKV", "11", "833.2"]
+    assert studies["bitsdetail"]["sets"][1]["rows"][-1] == [
+        "KVBits + SnapKV",
+        "45.00",
+        "16.83",
+    ]
+    check_visibility(data["visibility"])
     check_long(data["long"])
     check_samples(data["transfer"])
     mac = data["mac"]
@@ -193,6 +221,49 @@ def check_data():
     assert next(e["route"] for e in techniques if e["id"] == "commvq") == "Port needed"
     print(
         "Research counts, paired benchmarks, configuration limits and synthetic results passed."
+    )
+
+
+def check_visibility(data):
+    rows = data["rows"]
+    assert len(rows) == len(load("visibility")) == 210
+    assert sum(r["mode"] == "full" for r in rows) == 30
+    assert all(r["replayed"] for r in rows if r["mode"] == "full")
+    eight = [r for r in rows if r["model"] == "vl8"]
+    assert Counter(r["mode"] for r in eight if r["score"] == 1) == {
+        "full": 15,
+        "tail4": 5,
+        "other4": 10,
+        "asked4": 13,
+        "tail16": 1,
+        "other16": 10,
+        "asked16": 10,
+    }
+    assert len({r["input_sha256"] for r in rows}) == 15
+    assert len({r["selection_sha256"] for r in rows if r["mode"] != "full"}) == 180
+    assert len({r["task"] for r in rows}) == 5
+    four = [r for r in rows if r["model"] == "vl4"]
+    assert Counter(r["mode"] for r in four if r["score"] == 1) == {
+        "full": 13,
+        "tail4": 5,
+        "other4": 11,
+        "asked4": 14,
+        "tail16": 1,
+        "other16": 9,
+        "asked16": 13,
+    }
+    assert (
+        sum(sum(c) > 0 for r in four if r["mode"] == "tail4" for c in r["complete"])
+        == 18
+    )
+    assert (
+        sum(
+            t in r["response"]
+            for r in four
+            if r["mode"] == "tail4" and r["spans"]
+            for t in r["targets"]
+        )
+        == 2
     )
 
 
@@ -313,6 +384,8 @@ def check_files():
         "checks/long/RESULTS.md",
         "checks/transfer/README.md",
         "checks/transfer/RESULTS.md",
+        "checks/visibility/README.md",
+        "checks/visibility/RESULTS.md",
         "research/README.md",
     ]:
         p = ROOT / file

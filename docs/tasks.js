@@ -61,7 +61,7 @@ function taskResults(q) {
       <p>Each cell covers the first three examples of one task. The same tokens go to both checkpoints. These small samples use a Qwen chat wrapper and a ${limit}-token answer limit. We repeated the four-value task at ${extended} tokens after seeing truncated answers. Only that column switches. Every repeat starts with the original generated tokens. The 36 repeats use the same prompts and stay separate from the 216 original answers.</p>
       <p><strong>RULER</strong> gives credit for each expected string found in the answer, ignoring case. <strong>LongBench</strong> scores the proportion of numbers in the answer equal to the target. Extra words can earn full credit. A capped response can still contain the answer.</p>
       <p>The active KV column measures stored cache bytes before asking the question. All branches share the dense prefill. The three eviction variants keep one quarter of the positions once and preserve absolute positions. These variants test selection rules without reproducing a full streaming system. Setup and answer timings reflect a shared Mac under varying load.</p>
-      <div class="links">${link('entry/ruler','RULER')}${link('entry/longbench','LongBench')}${link('results?study=fastkv','Published RULER curves →')}${link('results?study=compresskv','Published LongBench scores →')}${out(repo,'Protocol & raw runs')}</div>
+      <div class="links">${link('visibility','Test question visibility →')}${link('entry/ruler','RULER')}${link('entry/longbench','LongBench')}${link('results?study=fastkv','Published RULER curves →')}${link('results?study=compresskv','Published LongBench scores →')}${out(repo,'Protocol & raw runs')}</div>
     </section>
   </div>`
   function renderMatrix(){

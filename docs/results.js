@@ -4,6 +4,7 @@
 function resultHeader(active, description, download, downloadLabel) {
   const nav = [
     ['results','Published',benchmarks.length,'M4 20V10m8 10V4m8 16v-6'],
+    ['visibility','Probes',window.ATLAS.visibility.rows.length,'M2 12q10-16 20 0-10 16-20 0ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0'],
     ['tasks','Tasks',window.ATLAS.transfer.rows.length+window.ATLAS.transfer.retest.length,'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
     ['long','8K–64K',window.ATLAS.long.pairs.length,'M3 3v18h18M6 15l5-6 4 3 6-8'],
     ['mac','1K–4K',window.ATLAS.mac.length,'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3'],
@@ -23,13 +24,14 @@ function resultHeader(active, description, download, downloadLabel) {
 
 function relatedStudies(e) {
   const linked={
-    ruler:['fastkv','laq','lookaheadkv','grkv','dropkv'],
-    longbench:['recalkv','compresskv','grkv'],
-    knorm:['faithfulness'],snap:['dropkv','compresskv'],kivi:['faithfulness','lexico']
+    ruler:['visibility','taskpress','spark','a2ats','fastkv','laq','lookaheadkv','grkv','dropkv'],
+    longbench:['reskv','recalkv','compresskv','grkv'],
+    knorm:['faithfulness'],bits:['bitsdetail'],tq:['tqmrcr'],snap:['bitsdetail','visibility','reskv','spark','dropkv','compresskv'],keydiff:['visibility'],adakv:['visibility','reskv'],expected:['visibility'],tova:['visibility'],zip:['taskpress'],think:['spark'],kivi:['faithfulness','lexico']
   }
   return benchmarks.filter(b=>linked[e.id]?.includes(b.id)||b.entry===e.id || (e.id==='last' && b.entry==='lastq') || (e.id==='tq' && b.entry==='tqv'))
 }
 function localTaskLink(id) {
+  if(['visibility','snap','taskpress','reskv','proofkv'].includes(id))return link('visibility','M5 Pro selection maps →')
   const choice={longbench:'task=passage_retrieval_en',ruler:'task=niah_single_1',tq:'mode=tq4',knorm:'mode=norm',stream:'mode=sink',window:'mode=recent'}
   return choice[id]?link('tasks?'+choice[id],'M5 Pro task samples →'):''
 }
@@ -47,24 +49,24 @@ function reading(raw, unit) {
 
 function differenceFrom(unit,reference,value){
   const difference=+value-reference
-  const relative=!['%','PPL','points'].includes(unit)
+  const relative=!['%','PPL','points','cells'].includes(unit)
   const decimals=relative?1:Math.max(...[reference,value].map(v=>String(v).split('.')[1]?.length||0))
   const raw=relative?difference/reference*100:difference
   const magnitude=Number(Math.abs(raw).toFixed(decimals))
-  const suffix=relative?'%':unit==='%'?' pp':unit==='points'?' pts':''
+  const suffix=relative?'%':unit==='%'?' pp':unit==='points'?' pts':unit==='cells'?' cells':''
   const sign=raw<0?'−':raw>0?'+':''
   return {raw,text:sign+magnitude+suffix,relative}
 }
 function change([label,unit], reference, value) {
   const {text,relative}=differenceFrom(unit,reference,value)
-  const details=relative?'relative change':unit==='%'?'percentage points':unit==='points'?'score difference':'perplexity difference'
+  const details=relative?'relative change':unit==='%'?'percentage points':unit==='points'?'score difference':unit==='cells'?'change in cells won':'perplexity difference'
   return `<div class="delta"><span>${safe(label)}</span><strong>${text}</strong>
     <small>${safe(reading(reference,unit==='%'?'%':''))} → ${safe(reading(value,unit))}</small>
     <span class="srOnly">${details}</span></div>`
 }
 
 function headerUnit(unit){
-  return ['KB/token','KiB/token','tokens','tok/s','points','bits','sequences'].includes(unit)
+  return ['KB/token','KiB/token','tokens','tok/s','points','bits','sequences','cells'].includes(unit)
 }
 function metricHead([label,unit,preferred]){
   return `<span>${safe(label)}<small>${preferred==='higher'?'↑ Higher':'↓ Lower'} is better${headerUnit(unit)?' · '+safe(unit):''}</small></span>`
@@ -169,16 +171,18 @@ function resultsView(q) {
     all('[data-study]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.study===study.id)))
     const s=study.sets[setting]
     const instrument=study.sets.length>1
-    const label=({peak:'Context',decode:'Hardware',speed:'Workload',fastkv:'Context',laq:'Budget',recalkv:'Compression',compresskv:'KV slots',foresightkv:'Length',grkv:'Selector'})[study.id]||'Model'
+    const label=({lastscale:'Length',spark:'Selector',taskpress:'Eviction',tailkeep:'Visual eviction',proofkv:'Length',peak:'Context',decode:'Hardware',speed:'Workload',fastkv:'Context',laq:'Budget',recalkv:'Compression',compresskv:'KV slots',foresightkv:'Length',grkv:'Selector'})[study.id]||'Model'
     const subtext=s.model===s.name && instrument ? study.focus : s.model
     const metrics=[study.left,study.right]
-    const extent=metrics.map(([,unit],i)=>unit==='%'?100:Math.max(...s.rows.map(row=>+row[i+1])))
+    const extent=metrics.map(([,unit],i)=>unit==='%'?100:unit==='cells'?36:Math.max(...s.rows.map(row=>+row[i+1])))
     const columns=metrics.map(([,unit],i)=>{
       const labels=s.rows.map(row=>reading(row[i+1],headerUnit(unit)?'':unit))
       return {labels,width:Math.max(...labels.map(value=>value.length))}
     })
     const config=instrument ? select('setting',label,study.sets.map((s,i)=>[i,s.name])):''
     const doc=byId[study.entry]
+    const extraSources=study.id==='bitsdetail'?doc.links.filter(([label])=>label.startsWith(s.model+' · ')).map(([label,url])=>out(url,label.slice(s.model.length+3)+' JSON')).join(' '):
+      study.id==='lastscale'?doc.links.filter(([label])=>label==='Serving benchmark').map(([label,url])=>out(url,label)).join(' '):''
     $('#studyView').innerHTML=`<section class="panel plot" aria-labelledby="studyTitle">
       <div class="plotTop">
         <div class="chartTitle"><div><h2 id="studyTitle">${safe(study.name)}</h2><p>${safe(subtext)}</p></div>
@@ -193,12 +197,12 @@ function resultsView(q) {
           return index===0 ? `<div class="chartGrid chartRow reference"><span class="method">${safe(name)}<small>Baseline</small></span>${bars}</div>`
           : `<button class="chartGrid chartRow" type="button" data-variant="${index}" aria-controls="deltas" aria-label="Compare ${safe(name)} with ${safe(s.rows[0][0])}, ${safe(text)}"><span class="method">${safe(name)}</span>${bars}</button>`
         }).join('')}
-        <p class="scaleNote">Each scale starts at zero. ${study.right[1]==='%'?'The difference between two percentages is in percentage points (pp).':study.right[1]==='points'?'Scores change in points.':study.right[1]==='PPL'?'PPL is perplexity.':'Changes are relative to the baseline.'}</p>
+        <p class="scaleNote">Each scale starts at zero. ${study.right[1]==='cells'?'Each bar spans 36 possible wins.':study.right[1]==='%'?'The difference between two percentages is in percentage points (pp).':study.right[1]==='points'?'Scores change in points.':study.right[1]==='PPL'?'PPL is perplexity.':'Changes are relative to the baseline.'}</p>
       </div>
       <div class="plotNotes">
         <p class="findingNote"><strong>What to notice</strong> ${safe(s.note)}</p>
         <p><strong>Test setup</strong> ${safe(s.conditions)}</p>
-        <div class="links">${out(study.source[1],study.source[0])} ${link('entry/'+doc.id,'Timeline entry →')} ${study.id==='grkv'?out(study.source[1].split('#')[0]+'#A6.T14','RULER table'):''} ${doc.id==='faith'?link('tasks','Mac task samples →'):link(kitURL(byId[({tqv:'tq',lastq:'last',peaktest:'tq'})[doc.id]||doc.id]),'Test plan →')} ${link('findings?search='+encodeURIComponent(doc.name.split(' · ')[0].split(' in ')[0]),'Related findings →')}<button type="button" class="copyResult">Copy link</button></div>
+        <div class="links">${out(study.source[1],study.source[0])} ${extraSources} ${link('entry/'+doc.id,'Timeline entry →')} ${study.id==='grkv'?out(study.source[1].split('#')[0]+'#A6.T14','RULER table'):''} ${doc.id==='tqeval'||doc.id==='tqv'?link('visibility?budget=4&ref=tq4','Mac comparison →'):''} ${doc.id==='visibility'?link('visibility','Mac selection maps →'):doc.id==='faith'?link('tasks','Mac task samples →'):link(kitURL(byId[({tqeval:'tq',bitssnap:'bits',tqv:'tq',lastq:'last',peaktest:'tq'})[doc.id]||doc.id]),'Test plan →')} ${link('findings?search='+encodeURIComponent(doc.name.split(' · ')[0].split(' in ')[0]),'Related findings →')}<button type="button" class="copyResult">Copy link</button></div>
       </div>
     </section><div id="across"></div>`
     $('.copyResult').onclick=async event=>{

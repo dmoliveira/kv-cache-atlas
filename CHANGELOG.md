@@ -1,5 +1,35 @@
 # Release notes
 
+## v1.6.0 · 1 January 2027 UTC
+
+[🗺️ Inspect the retained tokens](https://dmoliveira.github.io/kv-cache-atlas/#visibility?model=vl8&ref=other) · [🧪 Compare with TurboQuant](https://dmoliveira.github.io/kv-cache-atlas/#visibility?model=vl4&budget=4&ref=tq4&task=niah_multivalue&index=1) · [📚 Research timeline](https://dmoliveira.github.io/kv-cache-atlas/#timeline)
+
+### Does the cache selector need the question?
+
+On a 64 GiB M5 Pro, two Qwen3-VL text decoders answered 15 prompts with full KV and six smaller caches. The selector ranked the same document using the document alone, another question from the same task or the actual question. Every branch answered the actual question.
+
+| Model | Retained | Document only | Other question | Actual question | Full KV |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 4B | 25% | 5/15 | 11/15 | 14/15 | 13/15 |
+| 4B | 6.25% | 1/15 | 9/15 | 13/15 | 13/15 |
+| 8B | 25% | 5/15 | 10/15 | 13/15 | 15/15 |
+| 8B | 6.25% | 1/15 | 10/15 | 10/15 | 15/15 |
+
+- **A tie hid six changed answers.** At 6.25% on 8B, switching from another question to the actual question gained three full-credit answers and lost three others. Click a plus or minus to inspect the answers and retained positions.
+- **At similar storage on 4B**, TurboQuant and actual-question selection both reached 14/15. They missed different prompts. TurboQuant used 25.8% of full KV bytes. The selector used about 25% and needed an extra pass over the question with the full document available.
+- **Scope.** Each task has three examples. The four-value task allows 128 output tokens, the rest allow 32. The SnapKV-inspired experiment measures active prefix bytes after full prefill. It does not establish a lower memory peak or a serving speedup.
+
+[Download 210 observations](https://dmoliveira.github.io/kv-cache-atlas/data/visibility.csv) · [Read the protocol](https://github.com/dmoliveira/kv-cache-atlas/tree/v1.6.0/checks/visibility) · [Inspect the matched comparisons](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.6.0/checks/visibility/RESULTS.md)
+
+### New research and reproduction links
+
+- **210 techniques and 72 related entries.** Added A²ATS, SparK, MixKVQ, C²KV, ResKV, TaskPress, GateSight, MEMENTO, ProofKV, TailKeep and a [matched-budget evaluation](https://dmoliveira.github.io/kv-cache-atlas/#results?study=visibility).
+- **39 published comparisons across 97 settings.** New views include [TurboQuant retrieval through 256K](https://dmoliveira.github.io/kv-cache-atlas/#results?study=tqmrcr), [LastKV batch size and throughput through 1M](https://dmoliveira.github.io/kv-cache-atlas/#results?study=lastscale&set=3) and [KVBits task scores](https://dmoliveira.github.io/kv-cache-atlas/#results?study=bitsdetail&set=1) with links to all 12 result files.
+- **391 reviewed technique and project pairs.** The [matrix](https://dmoliveira.github.io/kv-cache-atlas/#engines) distinguishes external plugins, research code and paper-reported engine experiments. The [checkpoint browser](https://dmoliveira.github.io/kv-cache-atlas/#checkpoints) now separates 101 revisions from 99 repositories.
+- **86 model records.** The [TailKeep test plan](https://dmoliveira.github.io/kv-cache-atlas/#test/tailkeep?engine=Metal) links the Apple silicon code and Qwen2.5-VL weights. Its authors used FP32 on a 128 GB M1 Ultra. The 64 GB fit remains untested.
+
+The ZIP contains the offline site, research chapters, input manifests, raw Mac observations and checks. Compare its SHA-256 with the attached checksum, extract it and open `docs/index.html`.
+
 ## v1.5.0 · 1 January 2027 UTC
 
 [🔎 Compare the Mac answers](https://dmoliveira.github.io/kv-cache-atlas/#tasks) · [📊 Search published results](https://dmoliveira.github.io/kv-cache-atlas/#results) · [🧩 Check engine support](https://dmoliveira.github.io/kv-cache-atlas/#engines)

@@ -1,0 +1,172 @@
+/* Seven views of the same results collection. */
+@media screen and (min-width:731px){
+  .subnav{justify-content:space-between;gap:8px}
+  .subnav a{gap:6px}
+}
+@media screen and (max-width:1160px){.subnav svg{display:none}.subnav a{font-size:14px}}
+@media screen and (max-width:890px){.subnav a span{display:none}}
+@media screen and (max-width:730px){
+  .subnav{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 5px}
+  .subnav a{grid-column:span 3;font-size:13px;gap:3px}
+  .subnav a:nth-child(n+5){grid-column:span 4}
+  .subnav a span{display:inline}
+}
+@media screen and (max-width:490px){.subnav a span{display:none}.subnav a{font-size:12px}}
+
+.visibilityBoard{padding:0;margin:0 0 24px;overflow:hidden}
+.probePage{--accent:#6247ab;--wash:#f1eefa}
+.probePage h3{margin:0}
+.probeControls,.probeInputs,.probeLabel,.probeHeading,.probePick,.probePick>div,.probeShift,.probeResponse header,.mapHeader,.mapHeader span,.axisTicks{display:flex;align-items:center;gap:12px}
+.probeLabel,.probeHeading,.probePick,.probeResponse header,.mapHeader,.axisTicks{justify-content:space-between}
+.probeControls .taskSwitch button{padding-inline:12px;flex:auto;white-space:nowrap}
+.probeBody{padding:22px 30px 25px}
+.probeLabel b{font-size:18px;letter-spacing:-.025em}
+.probeLabel span,.probeExplain,.probeTrace small,.probeCost p,.probePick>span{font-size:14px;color:var(--soft)}
+.probeTable,.probeCost table{border:0;border-spacing:5px;border-collapse:separate;margin:5px -5px 6px;width:calc(100% + 10px);table-layout:fixed;font-size:14px;line-height:1.35}
+.probeTable th,.probeTable td,.probeCost th,.probeCost td{padding:0;border:none;text-align:center;vertical-align:middle;color:var(--ink);white-space:normal}
+.probeTable thead th,.probeCost thead th{background:none;position:static;vertical-align:bottom;color:var(--soft);text-transform:none;font-size:13px;letter-spacing:0;padding:2px 0}
+.probeTable tr>*:first-child,.probeCost tr>*:first-child{text-align:left;width:16%}
+.probeTable tr>*:nth-last-child(-n+2){width:9%}
+.probeTable tbody th{background:transparent;font-weight:750}
+.probeTable th span{display:block;font:10px var(--mono);letter-spacing:.08em;color:#62737d;text-transform:uppercase;margin-bottom:4px}
+.probeTable td{font:14px var(--mono)}
+.probeTable .probeMean{background:#eff3f3;border-radius:6px;font-weight:600}
+.probeCell,.baseScore{display:block;padding:10px 3px;line-height:1.25;width:100%;font:inherit;border:none;background:color-mix(in srgb,#67e0b8 var(--tile),#edf3f1);border-radius:6px;color:#043e36}
+.baseScore{background:#e0e7eb;color:#29424f}
+.probeCell:hover,.probeCell[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
+.probeCell[aria-pressed=true]{background:var(--accent);color:white}
+.probeShift{font-size:13px;color:#503d88;padding:8px 12px;border-radius:7px;background:var(--wash)}
+.probeShift{justify-content:space-between;flex-wrap:wrap;gap:10px}
+.probeShift>div{display:flex;align-items:center;gap:8px}
+.probeShift .sel span{display:none}
+.probeShift select{height:34px;padding:4px 28px 4px 9px;font-size:13px;background-color:white;color:#372b62}
+.probeShift>span{font-weight:800}
+.probeShift .pairMarks{gap:4px}
+.pairMarks button{width:22px;height:25px;padding:0;border:none;border-radius:5px;background:#dedbeb;color:#524b70;font:15px var(--mono);line-height:1}
+.pairMarks button:nth-child(3n+4){margin-left:6px}
+.pairMarks .pairGained{color:white;background:#06715f}
+.pairMarks .pairLost{color:white;background:#b34a21}
+.pairMarks button[aria-pressed=true],.pairMarks button:hover{outline:2px solid #35225f;outline-offset:1px}
+.pairKey{margin:7px 0 0;font-size:13px;color:var(--soft)}
+.probeHeading{margin:20px 0 11px;flex-wrap:wrap}
+.probeHeading h3{font-size:22px;letter-spacing:-.04em}
+.probeInputs .sel{display:flex;flex-direction:row;gap:8px;align-items:center}
+.probeInputs .sel span{white-space:nowrap}
+.probeInputs select{width:auto;font-size:14px;padding-block:7px;height:40px}
+.probeInputs .taskSwitch{gap:3px}
+.probeInputs button{font:14px var(--mono);padding:7px 14px}
+.probePick{border-top:1px solid var(--edge);padding-top:13px}
+.probePick>div{gap:5px}
+.probePick button{font-size:13px;color:#435961;border:1px solid #d5dfdd;background:white;padding:6px 11px;border-radius:7px;font-weight:750}
+.probePick button:hover,.probePick button[aria-pressed=true]{background:var(--wash);border-color:var(--accent);color:#4c3583}
+.probePick>span{font:12px var(--mono)}
+.probeExplain{margin:7px 0 15px}
+.probeDisplay{display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,29%);gap:20px;align-items:stretch}
+.probeMap{min-width:0;--indent:54px;background:#f6f8f7;border:1px solid var(--edge);padding:12px 16px;border-radius:10px}
+.mapHeader,.axisTicks,.probeLine span{font:11px var(--mono);color:#466065}
+.mapHeader{gap:6px}
+.mapHeader span{gap:6px}
+.mapHeader i{display:block;width:68px;height:9px;background:linear-gradient(90deg,#e0eae7,#80b5ab,#086656);border-radius:4px}
+.mapTicks,.axisTicks{margin-left:var(--indent)}
+.mapTicks{height:13px;position:relative}
+.mapTicks i{position:absolute;bottom:1px;transform:translateX(-50%);border:5px solid transparent;border-top:7px solid #cb5225;border-bottom:0}
+.probeLine{display:grid;grid-template-columns:var(--indent) 1fr;align-items:center}
+.probeLine+.probeLine{margin-top:2px}
+.probeLine>div{display:grid;grid-template-columns:repeat(32,minmax(0,1fr));gap:2px}
+.probeLine button{display:block;min-width:0;height:18px;border-radius:2px;padding:0;border:none;background:color-mix(in srgb,#086656 var(--heat),#e0eae7)}
+.probeLine button:is(:hover,:focus-visible){outline:2px solid var(--accent);outline-offset:0;z-index:1}
+.axisTicks{margin-top:5px}
+#mapReading{font-size:12px;color:var(--soft);margin-top:5px;min-height:20px;line-height:1.4}
+.probeTrace{padding:18px;border-radius:10px;background:#0d2935;color:white;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.probeTrace b{font-size:16px;letter-spacing:-.02em}
+.probeTarget{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;font:13px var(--mono)}
+.probeTarget code,.probeTrace p{color:#ffbf8f;font:14px var(--mono)}
+.probeTarget strong{font:750 12px Manrope,sans-serif}
+.probeTarget .foundNumber{color:var(--mint)}
+.probeTarget .missedNumber{color:#ffb9ae}
+.probeTrace small{display:block;font-size:13px;line-height:1.5;color:#c4dadd}
+.probeResponses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.probeResponse{background:#f5f7f7;border-radius:9px;padding:14px;display:flex;flex-direction:column;border:1px solid var(--edge)}
+.probeResponse.referenceAnswer{border-color:var(--sea);background:#f0faf7}
+@media(min-width:1100px){.probeResponses.withReference{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.probeResponse.active{background:var(--wash);border-color:var(--accent)}
+.probeResponse header{position:static;background:none;height:auto;box-shadow:none;border:none;font-size:14px;flex-wrap:wrap;gap:4px}
+.probeResponse h3{font-size:14px}
+.probeResponse header b{font:14px var(--mono);color:var(--teal)}
+.probeResponse p{margin:10px 0;font:13px/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+.probeResponse small{margin-top:auto;font-size:12px;color:var(--soft)}
+.probeCost{margin:15px 0;font-size:14px;overflow-wrap:anywhere}
+.probeCost summary{font-weight:750;color:var(--teal);cursor:pointer}
+.probeCost p{margin:8px 0}
+.probeCost table{margin:12px 0;border-spacing:1px;font-variant-numeric:tabular-nums;width:100%}
+.probeCost td{padding:6px 0;background:#f2f6f5}
+.probeCost code{font:12px var(--mono)}
+@media(max-width:1020px){
+  .probeBody{padding:18px}
+  .probeControls{flex-direction:column;align-items:end;gap:6px}
+  .probeDisplay{gap:12px}
+  .probePick{flex-wrap:wrap}
+  .probeMap{padding-inline:12px;--indent:44px}
+  .probeResponses{grid-template-columns:1fr 1fr}
+  .probeTable thead th{font-size:12px}
+  .probeTable td,.probeTable th{font-size:13px}
+}
+@media(max-width:810px){
+  .probeDisplay{grid-template-columns:minmax(0,1fr)}
+  .probeTrace{padding:15px;gap:5px}
+  .probeTarget{max-width:340px}
+  .probeLabel{display:block}
+  .probeLabel span,.probeShift span{display:block}
+  .probePage .taskHero{flex-direction:column;align-items:stretch;gap:12px}
+  .probeControls{flex-direction:row;justify-content:space-between}
+  .probeControls .taskSwitch{width:auto}
+  .probeHeading{gap:8px;align-items:stretch}
+  .probeBody{padding:14px}
+}
+@media(max-width:1070px){
+  .probeShift .pairMarks{order:3;flex-basis:100%}
+  .pairMarks button{width:auto;flex:1;height:30px}
+}
+@media(max-width:680px){
+  .probeShift{padding:9px}
+  .probeShift>div:first-child{width:100%;justify-content:space-between}
+  .probeShift .pairMarks{gap:2px}
+  .probeShift select{max-width:43vw;font-size:12px}
+  .probeShift .pairMarks button:nth-child(3n+4){margin-left:2px}
+  .pairMarks button[aria-pressed=true]{outline-offset:0}
+  .pairKey{font-size:12px}
+  .probeControls .taskSwitch button{padding:8px}
+  .probeTable,.probeTable thead,.probeTable tbody,.probeTable tr,.probeTable td,.probeTable th{display:block;width:auto;margin:0}
+  .probeTable{display:grid;grid-template-columns:1.25fr repeat(4,minmax(0,1fr));gap:3px;margin:10px 0}
+  .probeTable thead tr,.probeTable tbody tr{display:grid;grid-template-rows:44px repeat(5,40px) 33px 33px;gap:3px}
+  .probeTable tbody{display:contents}
+  .probeTable th span{display:none}
+  .probeTable tr>*:nth-child(n){width:auto;text-align:center;font-size:11px;padding:0;line-height:1.18;letter-spacing:-.02em;align-self:center}
+  .probeTable td:nth-child(n){font:11px var(--mono);letter-spacing:-.07em}
+  .probeTable thead tr>*:nth-child(n){text-align:left}
+  .probeTable .probeMean:nth-child(n){line-height:30px}
+  .probeCell,.baseScore{height:39px;display:grid;place-items:center;padding:0}
+  .probeInputs{justify-content:space-between;width:100%;gap:6px}
+  .probeInputs .sel{min-width:0;gap:5px}
+  .probeInputs .sel span{display:none}
+  .probeInputs .taskSwitch{width:auto}
+  .probeInputs button{padding-inline:10px}
+  .probePick>div{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
+  .probePick button{height:100%;line-height:1.3;font-size:12px;padding:7px 5px}
+  .probePick>span{font-size:11px;line-height:1.5}
+  .probeMap{--indent:35px;padding-inline:8px}
+  .mapHeader,.axisTicks,.probeLine span{font-size:9px}
+  .probeLine>div{gap:1px}
+  .mapHeader i{width:36px}
+  .mapHeader b{display:none}
+  #mapReading{min-height:34px}
+  .probeResponses{grid-template-columns:1fr}
+  .probeCost td:nth-child(n),.probeCost th:nth-child(n){font-size:10px;overflow-wrap:anywhere}
+  .probeCost tr>*:first-child{width:20%}
+}
+@media(max-width:370px){
+  .probeBody{padding:10px}
+  .probeControls .taskSwitch button{font-size:11px;padding-inline:5px}
+  .probeTable tr>*:nth-child(n),.probeTable td:nth-child(n){font-size:10px}
+}
+@media print{.probeMap,.probeTable{print-color-adjust:exact}.probeCost{display:none}}

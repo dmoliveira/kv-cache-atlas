@@ -2,6 +2,8 @@
 
 [Interactive M5 Pro results](https://dmoliveira.github.io/kv-cache-atlas/#mac) · [All 30 comparisons](RESULTS.md) · [360 rows of CSV](../docs/data/mac.csv) · [Raw JSONL](runs/) · [File manifest](manifest.json)
 
+For **question visibility**, see the [three selection rules](visibility/README.md), [paired answer changes](visibility/RESULTS.md) and [layer and position maps](https://dmoliveira.github.io/kv-cache-atlas/#visibility).
+
 For **RULER and LongBench samples**, see the [six-policy experiment](transfer/README.md), [scores and answer costs](transfer/RESULTS.md) and [interactive task comparison](https://dmoliveira.github.io/kv-cache-atlas/#tasks).
 
 For **greedy generation over 8K–64K tokens**, see the [paired llama.cpp and MLX protocol](long/README.md), [all 28 configurations](long/RESULTS.md) and [interactive answers](https://dmoliveira.github.io/kv-cache-atlas/#long).

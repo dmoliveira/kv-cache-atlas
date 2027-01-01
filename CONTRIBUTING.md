@@ -33,13 +33,15 @@ For [long-context runs](checks/long/README.md), retain the original JSONL, model
 
 For the [sampled RULER and LongBench tasks](checks/transfer/README.md), preserve source revisions, file digests, indices and the original token sequences. Keep any changes to the answer limit in a separate cohort. The [validator](scripts/transfer_data.py) checks the shared prefix, retained bytes, policy order and generated tokens before combining results in [task-runs.csv](docs/data/task-runs.csv). The `output_limit` field distinguishes the repeat from the original observation.
 
+For [question visibility](checks/visibility/README.md), keep the next-question pairing within each task and store both budgets from one ranking. The [validator](scripts/visibility_data.py) checks mask totals, position bounds, target counts and the paired input identity. Regenerate the CSV and report with the standard build. A new probe or model needs its own source rows. Keep different revisions of a checkpoint separate in the reference browser.
+
 ### Benchmark comparisons
 
 Edit [benchmarks.csv](docs/data/benchmarks.csv) to add a comparison. Use one study ID per pair of metrics and a timeline ID for the underlying work. Include the exact paper table or project report. State whether values are measured, nominal or estimated and describe what the reported unit includes.
 
 Start each setting with exactly one reference row marked `yes`, followed by the alternatives marked `no`. Rows in a setting share a model, conditions and interpretation. Keep the published number of decimals. Name equivalent variants consistently across settings so that changing the model preserves the selection. Keep the study, setting and variant order stable for existing shared URLs.
 
-Verify both the individual values and the change from the reference. The charts show absolute differences for percentage scores, points and perplexity and relative changes for other units. Keep synthetic local results in the separate cache and layer datasets.
+Verify both the individual values and the change from the reference. The charts show absolute differences for percentage scores, points, cells won and perplexity and relative changes for other units. Keep synthetic local results in the separate cache and layer datasets.
 
 ## Build and test
 

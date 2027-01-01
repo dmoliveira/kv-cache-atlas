@@ -5,7 +5,7 @@ const {paths, targets, githubCount}=window.ATLAS
 const techniques=window.ATLAS.entries.filter(e=>e.kind==='Technique')
 const projectSets={
   'Popular':['vLLM','SGLang','llama.cpp','MLX-LM','Transformers','TensorRT-LLM'],
-  'Mac':['MLX-LM','MLX Swift LM','MLX-VLM','oMLX','VeloxQuant-MLX','Basalt'],
+  'Mac':['MLX-LM','MLX Swift LM','MLX-VLM','oMLX','VeloxQuant-MLX','Basalt','Metal'],
   'Research':['PyTorch','Transformers','Cold Compress','KVpress','Triton','G-KV'],
   'Libraries':['KVpress','KVCache-Factory','Transformers','VeloxQuant-MLX','FlashAttention','OpenVINO']
 }
@@ -78,7 +78,7 @@ function matrixView(q){
   $('.matrixToggle').onclick=()=>toggleFilters(!$('.matrixFilters').classList.contains('expanded'))
   toggleFilters(ids.slice(1).some(id=>q.get(id)))
   const saved=new Map(techniques.map(e=>[e.id,techniqueSearch(e)]))
-  const spotlight=['tq','last','bits','snap','kivi','kvquant','stream','h2o','paged','radix','gqa','mla','quest','dsa','cam','rkv','lazy','jolt','slim','melt','pageevict']
+  const spotlight=['tq','last','bits','snap','tailkeep','kivi','kvquant','stream','h2o','paged','radix','gqa','mla','quest','dsa','cam','rkv','lazy','jolt','slim','melt','pageevict']
   const order=e=>spotlight.includes(e.id)?spotlight.indexOf(e.id):1000-e.n
   function draw(page=1){
     const f=filterValues(ids)
@@ -328,32 +328,33 @@ function gapsView(q){
 function checkpointView(q){
   const items=Object.entries(targets).flatMap(([id,refs])=>refs.map(t=>({...t,e:byId[id]})))
   const repos=new Set(items.map(t=>t.repo))
+  const revisions=new Set(items.map(t=>t.files))
   main.innerHTML=`<section class="wrap page explore">
-    <div class="exploreHeading"><div><h1>Reference checkpoints</h1><p>${repos.size} repositories linked to ${Object.keys(targets).length} techniques. Select a technique for the source and file requirements.</p></div>
+    <div class="exploreHeading"><div><h1>Reference checkpoints</h1><p>${revisions.size} revisions from ${repos.size} repositories linked to ${Object.keys(targets).length} techniques. Select a technique for the source and file requirements.</p></div>
       <a class="button" download href="data/targets.csv">References CSV ↓</a></div>
-    <div class="pills">${link('models','Mac memory planner →')}${link('tasks','RULER & LongBench →')}${link('long','8K–64K tests →')}${link('mac','1K–4K lookups →')}${link('sources','Study families →')}${link('gaps?gap=familyonly','Family references only →')}${link('gaps?gap=files','Missing files →')}</div>
+    <div class="pills">${link('models','Mac memory planner →')}${link('visibility','Question visibility →')}${link('tasks','RULER & LongBench →')}${link('long','8K–64K tests →')}${link('mac','1K–4K lookups →')}${link('sources','Study families →')}${link('gaps?gap=familyonly','Family references only →')}${link('gaps?gap=files','Missing files →')}</div>
     <div class="filters panel">
       <div class="fields">${search('Search by model or technique')}${select('tech','Linked to technique',techOptions().filter(([id])=>targets[id]),'All techniques')}${select('role','File role',sorted(items.map(t=>t.role)),'All roles')}${select('access','Access',['Public','Gated'],'Any access')}</div>
-      <div class="quick"><span class="key">A technique filter shows every study using the selected repositories. Check variants and revisions before replicating a paper.</span>${reset}</div>
+      <div class="quick"><span class="key">Each result pins one revision. A technique filter also shows other studies using those exact files.</span>${reset}</div>
     </div>${results}</section>`
   const ids=['search','tech','role','access']
   function hits(){
     const f=filterValues(ids), group=new Map()
-    const selected=new Set((targets[f.tech]||[]).map(t=>t.repo))
+    const selected=new Set((targets[f.tech]||[]).map(t=>t.files))
     for(const t of items){
-      if(f.tech&&!selected.has(t.repo))continue
-      if(f.access&&t.access!==f.access||f.role&&t.role!==f.role||!match(norm([t.repo,t.e.name,t.e.id,t.role].join(' ')),f.search))continue
-      if(!group.has(t.repo))group.set(t.repo,[])
-      group.get(t.repo).push(t)
+      if(f.tech&&!selected.has(t.files))continue
+      if(f.access&&t.access!==f.access||f.role&&t.role!==f.role||!match(norm([t.repo,t.e.name,t.e.id,t.role,t.files.split('/').at(-1)].join(' ')),f.search))continue
+      if(!group.has(t.files))group.set(t.files,[])
+      group.get(t.files).push(t)
     }
     return [...group.values()].sort((a,b)=>b.length-a.length||a[0].repo.localeCompare(b[0].repo))
   }
   function draw(rows){
     const {repo,files,access}=rows[0]
-    return `<article class="gapRow repoRow"><div><div class="label">${access} · ${rows.length} ${rows.length===1?'technique':'techniques'}</div>
+    return `<article class="gapRow repoRow"><div><div class="label">${access} · ${safe(files.split("/").at(-1).slice(0,10))} · ${rows.length} ${rows.length===1?'technique':'techniques'}</div>
       <h2>${safe(repo)}</h2>
       ${sorted(rows.map(t=>t.role)).map(role=>`<div class="row">${badge(role)}${rows.filter(t=>t.role===role).map(t=>t.e.id===val('tech')?`<b>${link(kitURL(t.e),t.e.name)}</b>`:link(kitURL(t.e),t.e.name)).join('')}</div>`).join('')}
       </div><div>${out(files,'Pinned files')}${out('https://huggingface.co/'+repo,'Model card')}</div></article>`
   }
-  runFilters('checkpoints',q,ids,hits,draw,'repositories',10)
+  runFilters('checkpoints',q,ids,hits,draw,'revisions',10)
 }
