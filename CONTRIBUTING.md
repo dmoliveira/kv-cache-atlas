@@ -29,6 +29,8 @@ For each new reference file, identify its role. A related family, independent ex
 
 The [replay guide](checks/README.md) documents the procedure and limitations. Keep fresh runs in `dist/` until reviewed. Preserve the published [JSONL](checks/runs/) and [checkpoint manifest](checks/manifest.json) when adding a new cohort. Extend [the validator](scripts/bench_data.py) for new shapes or modes. Record hardware, runtime versions and adapters. Require matched token digests, the complete order of policies and all misses. Separate prefill, conversion and decode costs. Never add local paths or model weights to the repository.
 
+For [long-context runs](checks/long/README.md), retain the original JSONL, model manifest, reservation evidence and alignment report. Check both lengths for every pair and record changes in the task generator separately from new measurements. Keep raw responses, including formatting failures. The build verifies token digests across policies, grades each answer again and derives `docs/data/long-summary.csv`, `docs/data/long-cases.csv`, the web data and `checks/long/RESULTS.md`. The generated files should always match the raw observations.
+
 ### Benchmark comparisons
 
 Edit [benchmarks.csv](docs/data/benchmarks.csv) to add a comparison. Use one study ID per pair of metrics and a timeline ID for the underlying work. Include the exact paper table or project report. State whether values are measured, nominal or estimated and describe what the reported unit includes.

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 135 24" width="135" height="24" role="img"><title>8K-64K 252 pairs</title>
+<rect width="135" height="24" rx="5" fill="#172e39"/>
+<path d="M57,0h73q5,0 5,5v14q0,5 -5,5h-73z" fill="#6545a1"/>
+<text x="28.5" y="16" font-family="Verdana,Arial,sans-serif" font-size="12" fill="white" text-anchor="middle">8K-64K</text>
+<text x="96.0" y="16" font-family="Verdana,Arial,sans-serif" font-size="12" fill="white" text-anchor="middle">252 pairs</text>
+</svg>

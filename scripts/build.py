@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from bench_data import measurements, replay_csv, summary
+from long_data import markdown, sweep_data, tables
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "docs" / "data"
@@ -269,6 +270,7 @@ def build():
         "groups": source_models,
         "benchmarks": comparisons(experiments),
         "mac": measurements(ROOT, models),
+        "long": sweep_data(),
         "cache": load("cache-checks"),
         "layers": load("layer-checks"),
     }
@@ -343,8 +345,9 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     data = build()
+    long_table, long_answers = tables(data["long"])
     content = (
-        "// Generated from data/*.csv and checks/runs/*.jsonl by scripts/build.py\nwindow.ATLAS = "
+        "// Generated from data/*.csv and checks/**/runs/*.jsonl by scripts/build.py\nwindow.ATLAS = "
         + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace(
             "<", r"\u003c"
         )
@@ -355,6 +358,9 @@ if __name__ == "__main__":
         (DATA / "matrix.csv", matrix(data)),
         (DATA / "mac.csv", replay_csv(data)),
         (ROOT / "checks/RESULTS.md", summary(data)),
+        (DATA / "long-summary.csv", long_table),
+        (DATA / "long-cases.csv", long_answers),
+        (ROOT / "checks/long/RESULTS.md", markdown(data["long"])),
     ]:
         if args.check:
             if path.read_text(encoding="utf-8") != text:
@@ -363,7 +369,7 @@ if __name__ == "__main__":
             path.write_text(text, encoding="utf-8")
     print(
         {
-            key: len(value)
+            key: len(value["pairs"]) if key == "long" else len(value)
             for key, value in data.items()
             if isinstance(value, (list, dict))
         }

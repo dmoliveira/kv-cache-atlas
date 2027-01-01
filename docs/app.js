@@ -177,7 +177,7 @@ const sizes=contexts.map(n=>[String(n),n+'K tokens'])
 const pickCounts=k=>entries.filter(e=>e.pick===k&&e.kind==='Technique').length
 function modelView(q) {
   main.innerHTML=`<div class="wrap page">${title('03 / Checkpoints','Models & memory','Compare 85 checkpoint records against a memory budget. Totals include the selected weight files and the estimated 16-bit KV cache for one sequence. Activations, workspace and recurrent state cost extra.')}
-  <div class="pills">${link('test','Find a model by technique →')}${link('mac','Measured on M5 Pro →')}${link('checkpoints','Pinned reference files →')}${link('sources','Study families →')}${link('lab','Open the memory lab →')}${link('about','How estimates work')}</div>
+  <div class="pills">${link('test','Find a model by technique →')}${link('long','8K–64K tests →')}${link('mac','1K–4K lookups →')}${link('checkpoints','Pinned reference files →')}${link('sources','Study families →')}${link('lab','Open the memory lab →')}${link('about','How estimates work')}</div>
   <div class="filters panel"><div class="fields">${search('Model, architecture or repository')}${select('ctx','Total context',sizes)}${select('budget','Budget',['8','12','16','24','32','40','48','64','96','128'].map(n=>[n,n+' GiB']))}${select('order','Order',['Suggested','Lowest total','Most techniques','Hub update'])}</div>
   <div class="quick">${toggle('fits','Fits this budget by estimate')}${toggle('primary','Proposed for a technique')}${reset}</div></div>
   <div class="bar key"><div class="keys"><span>Weight files</span><span>16-bit KV</span></div><span>1K = 1,024 positions, including generated output</span></div>${results}</div>`
@@ -291,6 +291,8 @@ function compare(){
 
 const datasets=[
   ['benchmarks','Published comparisons','109','Matched baselines, metric pairs, model settings, caveats and primary sources.'],
+  ['long-summary','8K–64K cache comparison',String(window.ATLAS.long.pairs.length),'Active KV, prefill, conversion, three decode trials, warm first token and paired scores.'],
+  ['long-cases','Matched 1K and long answers',String(window.ATLAS.long.pairs.length*9),'Questions, reference answers, generated text, stop reasons and timings for both lengths.'],
   ['mac','M5 Pro benchmarks',String(window.ATLAS.mac.length),'Text lookups with five cache policies, timings, memory, four logits and pinned weights.'],
   ['timeline','Dated research entries','256','Researchers, mechanisms, reported claims, limitations and source links.'],
   ['experiments','Per-entry test matrix','256','Reference models, proposed checkpoints, tools and blockers.'],
@@ -318,13 +320,13 @@ function about(downloads=false) {
   <p>The model table adds selected weight-file sizes to the 16-bit KV estimate. Its default 40 GiB budget leaves 24 GiB on a 64 GiB machine for the OS, apps and runtime. This is a planning assumption. Actual peaks vary with prefill, batching, temporary allocations, recurrent state and vision inputs. Unknown sizes stay unmodeled.</p>
   <p>Checkpoint selection draws on the public ${out('https://github.com/dmoliveira/local-ai-model-catalog','Mac AI Model Atlas')} and pinned Hugging Face revisions. The 85 records include alternative formats, controls and options that exceed the default budget.</p>
   <h3>How to read the <a href="#results">benchmark charts</a></h3><p>Each chart pairs two measures from one paper or project report. The first row sets the baseline for that setting. Relative changes divide the difference by the baseline. Accuracy and percentage scores use percentage points, while other scores and perplexity use absolute differences. Every bar starts at zero and runs to the largest value in its column, or 100 for percentage scales. A change of setup resets the scales. Small differences can reflect rounding or trial variation.</p>
-  <p>The <a href="#findings">findings index</a> also covers milestones with qualitative evidence. The <a href="#mac">M5 Pro benchmark</a> replays 20 question tokens on five cache policies after a shared prefill. It measures constrained retrieval at three depths. The separate <a href="#measurements">layer checks</a> use synthetic tensors. They cannot establish speed or quality on a pretrained model.</p>
+  <p>The <a href="#findings">findings index</a> also covers milestones with qualitative evidence. The <a href="#mac">M5 Pro benchmark</a> replays 20 question tokens on five cache policies after a shared prefill. It measures constrained retrieval at three depths. The <a href="#long">8K–64K sweep</a> uses one Llama GGUF on llama.cpp and MLX. It times fixed token replays separately from greedy generation and pairs each task with a 1K control. The separate <a href="#measurements">layer checks</a> use synthetic tensors. They cannot establish speed or quality on a pretrained model.</p>
   <h3>How to compare fairly</h3><p>Fix the model revision, weights, tokenizer, engine, prompt, output budget and sampling. Measure a full-cache run first. Test at 4K, 16K and 32K where supported. Pair early, middle and late retrieval with reasoning and multi-turn workloads. Warm up, then repeat measurements. Report answer quality alongside actual cache bytes, peak memory, latency and generation rate.</p>
   </section></div>`
   main.innerHTML=`<div class="wrap page">${title('06 / Project',downloads?'Download the data':'About the atlas','Research through 31 December 2026 UTC. Project links reviewed on 1 January 2027 UTC. Read the primary sources for the authors’ exact conditions and trade-offs.')}
   <div class="pills">${downloads?link('about','Methodology'):link('downloads','Downloads')}${link('results','Benchmark results')}${link('gaps','Check missing references')}${link('checks','20 synthetic checks')}${out('https://github.com/dmoliveira/kv-cache-atlas/releases','Releases')}${out('https://github.com/dmoliveira/kv-cache-atlas/issues','Report a correction')}</div>
   ${downloads?'':detail}
-  <section class="downloads"><h2>Public datasets</h2><p>Download CSV files individually or get the ${out('https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.3.0','complete release')}. All fields use UTF-8.</p>
+  <section class="downloads"><h2>Public datasets</h2><p>Download CSV files individually or get the ${out('https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.4.0','complete release')}. All fields use UTF-8.</p>
   <div class="trio">${datasets.map(([fn,title,n,note])=>`<a class="tile" download href="data/${fn}.csv"><div class="row split"><span class="label">CSV · ${n} rows</span><span>↓</span></div><h3>${title}</h3><p>${note}</p></a>`).join('')}</div></section></div>`
 }
 function checks(){
@@ -349,7 +351,7 @@ function route(){
   const [routeName,query='']=location.hash.slice(1).split('?')
   const [view,key]=routeName.split('/')
   const q=new URLSearchParams(query)
-  const section=({entry:'timeline',techniques:'timeline',model:'models',sources:'models',checkpoints:'models',mac:'results',findings:'results',measurements:'results',checks:'results',downloads:'about',compare:'engines',test:'engines',matrix:'engines',gaps:'engines',directory:'engines',featured:'engines'})[view]||view
+  const section=({entry:'timeline',techniques:'timeline',model:'models',sources:'models',checkpoints:'models',long:'results',mac:'results',findings:'results',measurements:'results',checks:'results',downloads:'about',compare:'engines',test:'engines',matrix:'engines',gaps:'engines',directory:'engines',featured:'engines'})[view]||view
   for(const a of all('#nav a')){
     const active=a.hash==='#'+section
     a.classList.toggle('current',active)
@@ -361,6 +363,7 @@ function route(){
     case 'timeline':timelineView(q);break
     case 'techniques':q.set('kind','Technique');timelineView(q);break
     case 'entry':detail(byId[key]);break
+    case 'long':longResults(q);break
     case 'mac':macResults(q);break
     case 'checkpoints':checkpointView(q);break
     case 'models':modelView(q);break

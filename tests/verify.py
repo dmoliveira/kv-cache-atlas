@@ -10,6 +10,7 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from build import build, load
+from long_data import outcomes, tasks
 
 
 def check_data():
@@ -143,6 +144,7 @@ def check_data():
                 assert (
                     kv > 0 and m["weight"] and (not m["cap"] or m["cap"] >= 2048 * 2**i)
                 )
+    check_long(data["long"])
     mac = data["mac"]
     assert len(mac) == len(load("mac")) == 360
     assert Counter(r["model"] for r in mac) == {"vl4": 120, "vl8": 120, "phi": 120}
@@ -176,6 +178,46 @@ def check_data():
     print(
         "Research counts, paired benchmarks, configuration limits and synthetic results passed."
     )
+
+
+def check_long(data):
+    pairs = data["pairs"]
+    assert len(pairs) == len(load("long-summary")) == 28
+    assert len(load("long-cases")) == 252
+    assert len(data["profiles"]) == 7 and len(data["tasks"]) == 4
+    assert (
+        sum(
+            len(c["turns"])
+            for pair in pairs
+            for which in ("short", "long")
+            for c in pair[which]["cases"]
+        )
+        == 616
+    )
+    assert Counter(row[-1] for pair in pairs for row in outcomes(pair)) == {
+        "kept": 127,
+        "lost": 12,
+        "gained": 1,
+        "missed": 112,
+    }
+    for pair in pairs:
+        changes = Counter(row[-1] for row in outcomes(pair))
+        assert changes["kept"] + changes["gained"] == pair["long"]["score"]
+        assert changes["kept"] + changes["lost"] == pair["short"]["score"]
+        assert pair["short"]["prefix"] == 1024
+    held = {p["mode"]: p["long"] for p in pairs if p["size"] == 65536}
+    assert [held[m]["score"] for m in data["profiles"]] == [5, 4, 4, 5, 5, 4, 3]
+    assert held["tq4"]["cache_bytes"] == 544 * 2**20
+    assert held["cpp4"]["cases"][2]["turns"][0]["response"] == "370"
+    assert held["cpp8"]["cases"][1]["turns"][0]["response"] == "370"
+    assert held["cpp16"]["cases"][5]["turns"][0]["note"]
+    # The expression checker must reject syntax outside the small arithmetic grammar.
+    assert tasks.grade("x*x - 4*x + 4", "(x-2)**2", "Python")
+    assert tasks.grade("15.", "15", "Reasoning")
+    assert not tasks.grade("6*4 - 9 = 15", "15", "Reasoning")
+    for text in ("x=2*x+3", "abs(x)*2+3", "2*x-3", "x**999", "(2*x+3)//1"):
+        assert not tasks.grade(text, "2*x+3", "Python")
+    print("Matched long-context inputs, strict scores, memory and 616 turns passed.")
 
 
 def check_files():
@@ -213,6 +255,8 @@ def check_files():
         "CHANGELOG.md",
         "checks/README.md",
         "checks/RESULTS.md",
+        "checks/long/README.md",
+        "checks/long/RESULTS.md",
         "research/README.md",
     ]:
         p = ROOT / file

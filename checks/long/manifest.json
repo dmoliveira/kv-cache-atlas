@@ -1,0 +1,33 @@
+{
+  "model": "meta-llama/Llama-3.2-1B-Instruct",
+  "repo": "bartowski/Llama-3.2-1B-Instruct-GGUF",
+  "revision": "067b946cf014b7c697f3654f621d577a3e3afd1c",
+  "file": "Llama-3.2-1B-Instruct-Q4_0.gguf",
+  "bytes": 773025920,
+  "sha256": "fa0390e7c043f89ae1847bd6682d748041a99d4ef3de0e0b27d33b6af97a8be8",
+  "hardware": "Apple M5 Pro \u00b7 64 GiB",
+  "date_utc": "2027-01-01",
+  "llama_cpp": "1.2.0 (13368)",
+  "llama_commit": "7b923e60af99239b876f33c192b736623ab573cf",
+  "ggml": "1.3.0",
+  "mlx": "0.32.5",
+  "mlx_lm": "0.32.3.dev8+g0d4d3d04f",
+  "mlx_lm_commit": "0d4d3d04f8ab7ce4a51e7209e8615755a48ba94d",
+  "mlx_vlm": "0.8.1",
+  "omlx": "0.8.9",
+  "kv_heads": 8,
+  "layers": 16,
+  "head_dim": 64,
+  "positions": 131072,
+  "batch": 512,
+  "reserve": 66048,
+  "full_dtype": "float16",
+  "mlx_python": "3.11",
+  "native_python": "3.15.3",
+  "module_sha256": {
+    "mlx_lm/models/llama.py": "dfb656511e6740781cd0563f7994a78b3404c199b9aebaa2fbca28a19e280891",
+    "mlx_lm/models/cache.py": "c96cb169fd5e0ec4584a162dd61dc62ab08ccdca03a9850f8a491ce6809145e6",
+    "mlx_vlm/turboquant.py": "7ea10cdb828b44f52dc53dff61a93ae86e6e88e4df145b39a2e3b10b39ccf85c",
+    "mlx_vlm/models/base.py": "c75bf1f678270f33acae85a0ed7cbc6b656f51cac6664ecd8a4b23344f46a6cf"
+  }
+}

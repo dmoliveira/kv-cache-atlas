@@ -1,5 +1,30 @@
 # Release notes
 
+## v1.4.0 · 1 January 2027 UTC
+
+[🧭 Explore 8K–64K](https://dmoliveira.github.io/kv-cache-atlas/#long) · [📊 Download results](https://dmoliveira.github.io/kv-cache-atlas/data/long-summary.csv) · [🔎 Inspect 252 answer pairs](https://dmoliveira.github.io/kv-cache-atlas/data/long-cases.csv) · [🧪 Reproduce the run](https://github.com/dmoliveira/kv-cache-atlas/tree/v1.4.0/checks/long)
+
+### One GGUF, two runtimes, seven KV settings
+
+- Compare llama.cpp F16, Q8_0 and Q4_0 with MLX FP16, affine 8-bit, affine 4-bit and a TurboQuant adapter. The test used one Llama 3.2 1B Instruct GGUF on a 64 GiB M5 Pro.
+- Choose 8K, 16K, 32K or 64K. Inspect the prefix payload, prefill time, conversion cost, fixed-token decode rate and warm latency. The chart keeps the full-cache reference in the same runtime.
+- Open each lookup, arithmetic question, Python expression or conversation to see the 1K control and long answer together. The log preserves generated tokens, strict scores, formatting errors and stop reasons. Links retain the selected task, cache, length, chart metric and outcome filter.
+
+### Findings at 65,536 tokens
+
+- Both 16-bit caches used 2,048 MiB of active KV. Both passed all three lookups and both conversations. Neither passed the arithmetic or Python tasks under the requested formats, including on the short controls.
+- llama.cpp Q8_0 and Q4_0 scored 4/9 at 1,088 and 576 MiB. Q8_0 missed [the middle record](https://dmoliveira.github.io/kv-cache-atlas/#long?mode=cpp8&case=middle). Q4_0 missed [the late record](https://dmoliveira.github.io/kv-cache-atlas/#long?mode=cpp4&case=late).
+- [MLX with TurboQuant](https://dmoliveira.github.io/kv-cache-atlas/#long?mode=tq4&metric=kv) used 544 MiB and passed one of three lookups. MLX FP16 passed all three. Median fixed-token decode rate fell from 25.64 to 4.37 steps/s. The three trial times are available for each row.
+- This single sweep uses a small diagnostic workload on a working Mac. Timings vary. MLX compresses a shared FP16 prefix, while llama.cpp uses its selected format during prefill. Active KV omits reserved space, working buffers and weights.
+
+### Across all four lengths
+
+All 84 short lookups passed. Of 84 long lookups, 72 passed. The [same middle record at 16K](https://dmoliveira.github.io/kv-cache-atlas/#long?size=16384&mode=mlx16&case=middle) accounts for seven of the 12 misses. Each policy used 44 turns across 36 long tasks. MLX affine 8-bit matched its FP16 score but took longer. The other compressed settings each lost one or two tasks against their runtime’s 16-bit reference.
+
+### Offline edition
+
+Extract `kv-cache-atlas-v1.4.0.zip` and open `docs/index.html`. The archive includes all charts, tables, prompts, results, source code and verification scripts. Model weights and compiled libraries are excluded. The accompanying SHA-256 file verifies the download.
+
 ## v1.3.0 · 1 January 2027 UTC
 
 [🍎 M5 Pro results](https://dmoliveira.github.io/kv-cache-atlas/#mac) · [🧩 Inference matrix](https://dmoliveira.github.io/kv-cache-atlas/#engines) · [🔗 Reference checkpoints](https://dmoliveira.github.io/kv-cache-atlas/#checkpoints) · [📊 Published results](https://dmoliveira.github.io/kv-cache-atlas/#results)

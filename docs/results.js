@@ -4,7 +4,8 @@
 function resultHeader(active, description, download, downloadLabel) {
   const nav = [
     ['results','Published',benchmarks.length,'M4 20V10m8 10V4m8 16v-6'],
-    ['mac','M5 Pro',window.ATLAS.mac.length,'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3'],
+    ['long','8K–64K',window.ATLAS.long.pairs.length,'M3 3v18h18M6 15l5-6 4 3 6-8'],
+    ['mac','1K–4K',window.ATLAS.mac.length,'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3'],
     ['measurements','Layers',cache.length+layers.length,'M2 5h20v12H2zM8 21h8m-4-4v4'],
     ['findings','Findings',entries.length,'M4 6h16M4 12h16M4 18h16']
   ]
@@ -24,7 +25,7 @@ function relatedStudies(e) {
 }
 function benchmarkLinks(e) {
   const related=relatedStudies(e)
-  return related.length ? `<div class="links benchmarkLinks">${e.id==='tq'?link('mac','M5 Pro lookups →'):''}${related.map(s=>link('results?study='+s.id,s.name+' →')).join('')}</div>` : ''
+  return related.length ? `<div class="links benchmarkLinks">${e.id==='tq'?link('long?mode=tq4','64K on M5 Pro →')+link('mac','1K–4K lookups →'):''}${related.map(s=>link('results?study='+s.id,s.name+' →')).join('')}</div>` : ''
 }
 
 // Keep the precision used in the source, including trailing zeroes.

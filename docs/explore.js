@@ -187,7 +187,7 @@ function testPlan(key,q){
     <div class="planGrid"><div>
       <section class="panel planPanel">
         <div class="row split"><h2>Mac experiment</h2>${badge(e.route)}</div>
-        ${e.id==='tq'?'<div class="links"><a href="#mac">See measured results on the M5 Pro →</a></div>':''}
+        ${e.id==='tq'?'<div class="links"><a href="#long?mode=tq4">64K TurboQuant on M5 Pro →</a><a href="#mac">1K–4K lookups →</a></div>':''}
         <h3>${safe(e.tool)}</h3><p>${safe(e.test)}</p>
         ${e.requirement?`<div class="links">${out(e.requirement,'Check the requirements')}</div>`:''}
         <div class="capacity">
@@ -331,7 +331,7 @@ function checkpointView(q){
   main.innerHTML=`<section class="wrap page explore">
     <div class="exploreHeading"><div><h1>Reference checkpoints</h1><p>${repos.size} repositories linked to ${Object.keys(targets).length} techniques. Select a technique for the source and file requirements.</p></div>
       <a class="button" download href="data/targets.csv">References CSV ↓</a></div>
-    <div class="pills">${link('models','Mac memory planner →')}${link('mac','M5 Pro results →')}${link('sources','Study families →')}${link('gaps?gap=familyonly','Family references only →')}${link('gaps?gap=files','Missing files →')}</div>
+    <div class="pills">${link('models','Mac memory planner →')}${link('long','8K–64K tests →')}${link('mac','1K–4K lookups →')}${link('sources','Study families →')}${link('gaps?gap=familyonly','Family references only →')}${link('gaps?gap=files','Missing files →')}</div>
     <div class="filters panel">
       <div class="fields">${search('Search by model or technique')}${select('tech','Linked to technique',techOptions().filter(([id])=>targets[id]),'All techniques')}${select('role','File role',sorted(items.map(t=>t.role)),'All roles')}${select('access','Access',['Public','Gated'],'Any access')}</div>
       <div class="quick"><span class="key">A technique filter shows every study using the selected repositories. Check variants and revisions before replicating a paper.</span>${reset}</div>

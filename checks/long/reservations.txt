@@ -1,0 +1,3 @@
+llama_kv_cache: size = 1096.50 MiB ( 66048 cells,  16 layers,  1/1 seqs), K (q8_0):  548.25 MiB, V (q8_0):  548.25 MiB
+llama_kv_cache: size =  580.50 MiB ( 66048 cells,  16 layers,  1/1 seqs), K (q4_0):  290.25 MiB, V (q4_0):  290.25 MiB
+llama_kv_cache: size = 2064.00 MiB ( 66048 cells,  16 layers,  1/1 seqs), K (f16): 1032.00 MiB, V (f16): 1032.00 MiB

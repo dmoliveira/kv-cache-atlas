@@ -1,0 +1,20 @@
+[
+  {
+    "tokens": 128256,
+    "cpp_top": 220,
+    "mlx_top": 220,
+    "common_top10": 10,
+    "cosine": 0.9999976,
+    "mean_abs": 0.0063,
+    "max_abs": 0.024042
+  },
+  {
+    "tokens": 128256,
+    "cpp_top": 1419,
+    "mlx_top": 1419,
+    "common_top10": 10,
+    "cosine": 0.9999986,
+    "mean_abs": 0.006186,
+    "max_abs": 0.045093
+  }
+]

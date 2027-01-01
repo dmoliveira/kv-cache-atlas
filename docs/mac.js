@@ -89,7 +89,7 @@ function macResults(q) {
       </section>
     </div>
     <section class="panel probePanel">
-      <div class="row split"><div><div class="eyebrow">Probe log</div><h2>Which answers changed?</h2></div><div class="links">${out(baseURL+'blob/v1.3.0/checks/runs/'+model+'.jsonl','Raw JSONL')}${out(baseURL+'tree/v1.3.0/checks','Reproduce this test')}</div></div>
+      <div class="row split"><div><div class="eyebrow">Probe log</div><h2>Which answers changed?</h2></div><div class="links">${out(baseURL+'blob/v1.4.0/checks/runs/'+model+'.jsonl','Raw JSONL')}${out(baseURL+'tree/v1.3.0/checks','Reproduce this test')}</div></div>
       <p>We put a labeled item among distractors at 10%, 50% or 95% of the prefix. After 20 fixed question tokens, we chose the highest logit among A, B, C and D. Each position has one correct answer of each letter.</p>
       <div class="probeGrid">${depths.map((d,i)=>{
         const probes=tests.filter(r=>r.depth===d)
