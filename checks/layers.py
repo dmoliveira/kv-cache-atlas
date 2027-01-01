@@ -1,6 +1,8 @@
 """Exercise one random attention module per model config on the bundled MLX. No downloaded weights."""
 
-import os, sys, json
+import json
+import os
+import sys
 from pathlib import Path
 
 os.environ["HF_HUB_OFFLINE"] = "1"
@@ -9,7 +11,7 @@ sys.path.insert(
     "/Applications/oMLX.app/Contents/Resources/Python/framework-mlx-base/lib/python3.11/site-packages",
 )
 import mlx.core as mx
-from mlx_lm.models import deepseek_v2, kimi_linear, llama, qwen3, phi3
+from mlx_lm.models import deepseek_v2, kimi_linear, llama, phi3, qwen3
 from mlx_lm.models.cache import KVCache
 
 base = Path(__file__).resolve().parent
@@ -35,17 +37,17 @@ def run(m, attention, key):
         and z.shape == (1, 1, args.hidden_size)
         and kv.offset == 256
     )
-    return dict(
-        model=c["repo"],
-        source=c["commit"],
-        attention=m.__name__ + "." + attention.__name__,
-        positions=kv.offset,
-        bytes=kv.nbytes,
-        bytes_per_token_per_layer=kv.nbytes // kv.offset,
-        tensors=[list(t.shape) for t in (kv.keys, kv.values)],
-        dtype=[str(t.dtype) for t in (kv.keys, kv.values)],
-        finite=True,
-    )
+    return {
+        "model": c["repo"],
+        "source": c["commit"],
+        "attention": m.__name__ + "." + attention.__name__,
+        "positions": kv.offset,
+        "bytes": kv.nbytes,
+        "bytes_per_token_per_layer": kv.nbytes // kv.offset,
+        "tensors": [list(t.shape) for t in (kv.keys, kv.values)],
+        "dtype": [str(t.dtype) for t in (kv.keys, kv.values)],
+        "finite": True,
+    }
 
 
 for m, attention, key in [
@@ -57,8 +59,8 @@ for m, attention, key in [
 ]:
     try:
         r = run(m, attention, key)
-    except Exception as e:
-        r = dict(model=key, finite=False, error=repr(e)[:380])
+    except Exception as e:  # noqa: BLE001 - record each failing case before asserting the suite
+        r = {"model": key, "finite": False, "error": repr(e)[:380]}
     print(r, flush=True)
     res.append(r)
     mx.clear_cache()

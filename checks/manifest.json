@@ -1,0 +1,75 @@
+{
+  "vl4": {
+    "name": "Qwen3-VL-4B-Instruct-4bit",
+    "sha": "2fd8dacbdb8f1e54b8c005f081ec5bf79c56376b",
+    "files": {
+      "config.json": {
+        "bytes": 7137,
+        "sha256": null,
+        "git": "f16fd1e371d6d513f2864c8f357aa51758541f83"
+      },
+      "model.safetensors": {
+        "bytes": 3093767283,
+        "sha256": "90eeb02604181dbcccd0a30a1f550a4a8928ca7dcbee4aee1449239306cfdfca",
+        "git": "fd5592a4bc4c5078f67c65213552a03f814adcd4"
+      },
+      "tokenizer.json": {
+        "bytes": 11422654,
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+        "git": "cd71f61a15a522601badb3dc960d800d9cb3766c"
+      }
+    }
+  },
+  "vl8": {
+    "name": "Qwen3-VL-8B-Instruct-4bit",
+    "sha": "defcdea7cc7a4b0858fea563cbbce171d328e457",
+    "files": {
+      "config.json": {
+        "bytes": 7140,
+        "sha256": null,
+        "git": "58c3644a49cfca24347064001e5de92b7129a579"
+      },
+      "model-00001-of-00002.safetensors": {
+        "bytes": 5353972197,
+        "sha256": "7c637158b2203e321d83596d3661f33b7b98a72beddfaaaa0eddc512acbdd1fb",
+        "git": "e94d79736f8cdc9395573a585b9bf4a4da345fb7"
+      },
+      "model-00002-of-00002.safetensors": {
+        "bytes": 406693049,
+        "sha256": "77190cd1dcf244522869bf923558340112b26d7db2ef3692f88407dd9b33c25d",
+        "git": "7962fb5d6c648cd56be7ced93fd5eb9563b922e1"
+      },
+      "tokenizer.json": {
+        "bytes": 11422654,
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+        "git": "cd71f61a15a522601badb3dc960d800d9cb3766c"
+      }
+    }
+  },
+  "phi": {
+    "name": "Phi-4-reasoning-4bit",
+    "sha": "9af311f3374d0089c3803c4f072c2c5ae9fdd8ba",
+    "files": {
+      "config.json": {
+        "bytes": 1010,
+        "sha256": null,
+        "git": "6614ed812f2485d58237b923ec7050f78d4e373b"
+      },
+      "model-00001-of-00002.safetensors": {
+        "bytes": 5310466096,
+        "sha256": "b16293b22b8ac5aa67e4d142f5b92709d1c0442776937ca8a467533515dcb79b",
+        "git": "f8c64ee8317b4cf6caa456cd558fdb02036bfc4a"
+      },
+      "model-00002-of-00002.safetensors": {
+        "bytes": 2936168286,
+        "sha256": "165ae42c69eb3da8a1f0451c3418e9d1c2a187d0e51ec7ece2793fdb0762bd73",
+        "git": "062c35adcbff747b1755f86a25b03506bb88ddba"
+      },
+      "tokenizer.json": {
+        "bytes": 7153246,
+        "sha256": null,
+        "git": "5211a9a1945e82565fe560105e223210b883a0eb"
+      }
+    }
+  }
+}

@@ -1,6 +1,9 @@
 """No prompt or weights, only tiny synthetic attention tensors. Read-only oMLX runtime."""
 
-import sys, os, json, math
+import json
+import math
+import os
+import sys
 from pathlib import Path
 
 app = Path("/Applications/oMLX.app/Contents/Resources")
@@ -10,9 +13,9 @@ os.environ["HF_HUB_OFFLINE"] = "1"
 import mlx.core as mx
 
 print("device", mx.default_device(), mx.metal.is_available(), flush=True)
+from mlx_lm.models.base import scaled_dot_product_attention
 from mlx_lm.models.cache import KVCache, QuantizedKVCache, RotatingKVCache
 from mlx_vlm.turboquant import TurboQuantKVCache
-from mlx_lm.models.base import scaled_dot_product_attention
 
 res = []
 for name, hkv, hq, d in [
@@ -46,19 +49,21 @@ for name, hkv, hq, d in [
             assert y.shape == ref.shape and mx.all(mx.isfinite(y)).item()
             print(name, tag, c.offset, c.nbytes, flush=True)
             res.append(
-                dict(
-                    shape=name,
-                    mode=tag,
-                    n=c.offset,
-                    hkv=hkv,
-                    hq=hq,
-                    width=d,
-                    bytes=c.nbytes,
-                    finite=True,
-                )
+                {
+                    "shape": name,
+                    "mode": tag,
+                    "n": c.offset,
+                    "hkv": hkv,
+                    "hq": hq,
+                    "width": d,
+                    "bytes": c.nbytes,
+                    "finite": True,
+                }
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - record each failing case before asserting the suite
             print(type(e).__name__, str(e)[:176], flush=True)
-            res.append(dict(shape=name, mode=tag, finite=False, error=str(e)[:144]))
+            res.append(
+                {"shape": name, "mode": tag, "finite": False, "error": str(e)[:144]}
+            )
 (Path(__file__).parent / "smoke.json").write_text(json.dumps(res, indent=2))
 assert all(t["finite"] for t in res)

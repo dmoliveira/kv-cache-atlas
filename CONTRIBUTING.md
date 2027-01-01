@@ -12,15 +12,22 @@ Corrections and new entries are welcome. Start with a [GitHub issue](https://git
 
 ## Data structure
 
-Eleven CSV files in [docs/data](docs/data/) are editable sources. The build generates [matrix.csv](docs/data/matrix.csv) and [catalog.js](docs/catalog.js). Preserve the column order or update the corresponding parser. The permanent entry ID joins the timeline, experiments and source-model records. Timeline numbers are sequential and also connect the engine map and related entries. Model keys join the experiment rows to the model inventory. Store dates as YYYY-MM-DD.
+Eleven CSV files in [docs/data](docs/data/) are editable sources. The build generates [matrix.csv](docs/data/matrix.csv), [mac.csv](docs/data/mac.csv), [the Mac report](checks/RESULTS.md) and [catalog.js](docs/catalog.js). Preserve the column order or update the corresponding parser. The permanent entry ID joins the timeline, experiments and source-model records. Timeline numbers are sequential and also connect the engine map and related entries. Model keys join the experiment rows to the model inventory. Store dates as YYYY-MM-DD.
 
 ### Engine and model evidence
 
 - Add one row per project and timeline ID to [engines.csv](docs/data/engines.csv). Keep the timeline number, name and evidence summary in sync. For techniques, include a direct implementation or interface URL, review date and concrete test instructions or missing steps. Prefer a commit permalink. Add cited GitHub URLs to [github.csv](docs/data/github.csv).
 - Use **Upstream** for the project's own implementation, **Model support** for a model class or operator and **Library** for an exposed library method. Mark forks and plugins as **External integration**, modified methods as **Adaptation** and reference experiments as **Research code**. Explain any difference from the original paper.
+- Use **Reported experiment** when a paper names a project but the relevant public implementation has not been verified. Cite the primary report and explain the precise scope. This status does not count as an implementation.
 - Use **Related feature** for a component, **Unmerged proposal** for an unmerged request and **Port candidate** for a possible port with a documented interface and a specific missing step. Leave unreviewed pairs absent. The export fills these cells with **Unknown**. Evidence for one project cannot establish support in another.
 - Keep study models separate from proposed Mac choices. Link each choice in [experiments.csv](docs/data/experiments.csv) to a pinned [model](docs/data/models.csv). Identify controls explicitly. Add matching base models, codecs, trained weights and study checkpoints to [targets.csv](docs/data/targets.csv) with the exact revision, access conditions and evidence for the pairing.
 - Recheck the source gaps, filters, summary counts and screenshot previews after changing coverage. A single integration can appear under both the host runtime and the external library. Count unique techniques when reporting coverage.
+
+For each new reference file, identify its role. A related family, independent experiment or architecture reference can be valuable even if the exact original weights remain unknown. List access limits and include a revision link. Document control-only second choices in the last column of the experiments CSV.
+
+### M5 Pro measurements
+
+The [replay guide](checks/README.md) documents the procedure and limitations. Keep fresh runs in `dist/` until reviewed. Preserve the published [JSONL](checks/runs/) and [checkpoint manifest](checks/manifest.json) when adding a new cohort. Extend [the validator](scripts/bench_data.py) for new shapes or modes. Record hardware, runtime versions and adapters. Require matched token digests, the complete order of policies and all misses. Separate prefill, conversion and decode costs. Never add local paths or model weights to the repository.
 
 ### Benchmark comparisons
 

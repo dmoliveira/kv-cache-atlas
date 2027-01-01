@@ -41,7 +41,7 @@ const fold = (label,text) => `<details class="fold"><summary>${label}</summary><
 const number = n => String(n).padStart(3,'0')
 const noMatch = '<div class="empty">No matches. Clear a filter or try a shorter search.</div>'
 const reset = '<button class="button" id="reset">Reset</button>'
-const stats = (hits,unit) => `<output aria-live="polite"><b>${count(hits)}</b> ${unit}</output>`
+const stats = (hits,unit) => `<output aria-live="polite"><b>${count(hits)}</b> ${hits===1&&unit==='techniques'?'technique':unit}</output>`
 const toggle = (id,text) => `<label class="toggle"><input type="checkbox" id="${id}">${text}</label>`
 const methodNames = ['tq','last','bits']
 const listText = new Map(entries.map(e=>[e.id,norm([e.name,e.who,e.how,e.engine,e.arxiv,e.id,e.family,e.seen,e.tool,e.test,e.engines.flat().join(' '),e.links.map(p=>p[1]).join(' ')].join(' '))]))
@@ -138,7 +138,7 @@ function detail(e) {
   <section class="panel chapter">${block('How it works',e.how)}${block('What the authors report',e.claim)}${block('Impact and limits',e.impact)}${block('What followed',e.follow)}</section>
   <section class="panel chapter"><h2>Implementation</h2><div class="listLinks">${e.engines.map(([name,status])=>`<div>${e.kind==='Technique'?link(kitURL(e,name),name+' →'):timeline({engine:name,status},name)} ${badge(status)}</div>`).join('')}</div><p>${safe(e.engine)}</p></section>
   <section class="panel chapter"><h2>Models &amp; experiments</h2>
-  <dl>${[['Source models',safe(e.seen)],['Mac feasibility',badge(e.route)],['First choice',pick(e.pick)+' · '+safe(e.role)],['Second comparison',e.alt?pick(e.alt):'No second choice selected'],['Implementation or dependency',safe(e.tool)],['Test or limitation',safe(e.test)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
+  <dl>${[['Source models',safe(e.seen)],['Mac feasibility',badge(e.route)],['First choice',pick(e.pick)+' · '+safe(e.role)],['Second comparison',e.alt?pick(e.alt)+(e.altNote?' · '+safe(e.altNote):''):'No second choice selected'],['Implementation or dependency',safe(e.tool)],['Test or limitation',safe(e.test)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
   ${out(e.requirement,'Route evidence')}</section>
   </div><aside><section class="panel chapter"><h3>Primary sources</h3><div class="references">${e.links.map(([l,u])=>out(u,l)).join('')}</div></section>
   ${e.related.length?`<section class="panel chapter"><h3>Related work</h3><div class="references">${e.related.map(k=>item(byId[k])).join('')}</div></section>`:''}
@@ -148,7 +148,7 @@ function detail(e) {
 function engineView(){
   const choices=Object.keys(engines).sort((a,b)=>engines[b].length-engines[a].length)
   const categories=[...projectNames.slice(0,-1),'Retired']
-  main.innerHTML=`<div class="wrap page explore">${title('02 / Code','Engines & libraries','347 records across 52 projects, including milestones and proposals. Select a status for the underlying timeline records.')}${explorerNav('directory')}
+  main.innerHTML=`<div class="wrap page explore">${title('02 / Code','Engines & libraries','416 records across 57 projects, including milestones and proposals. Select a status for the underlying timeline records.')}${explorerNav('directory')}
   <div class="bar">${search('Find an engine or library')}<a href="data/engines.csv" download>Download engine map ↓</a></div><div id="engineGrid" class="trio"></div></div>`
   const draw=()=>$('#engineGrid').innerHTML=choices.filter(k=>match(norm(k),val('search'))).map(name=>{
     const list=engines[name]
@@ -177,7 +177,7 @@ const sizes=contexts.map(n=>[String(n),n+'K tokens'])
 const pickCounts=k=>entries.filter(e=>e.pick===k&&e.kind==='Technique').length
 function modelView(q) {
   main.innerHTML=`<div class="wrap page">${title('03 / Checkpoints','Models & memory','Compare 85 checkpoint records against a memory budget. Totals include the selected weight files and the estimated 16-bit KV cache for one sequence. Activations, workspace and recurrent state cost extra.')}
-  <div class="pills">${link('test','Find a model by technique →')}${link('sources','Find models used in the papers →')}${link('lab','Open the memory lab →')}${link('about','How estimates work')}</div>
+  <div class="pills">${link('test','Find a model by technique →')}${link('mac','Measured on M5 Pro →')}${link('checkpoints','Pinned reference files →')}${link('sources','Study families →')}${link('lab','Open the memory lab →')}${link('about','How estimates work')}</div>
   <div class="filters panel"><div class="fields">${search('Model, architecture or repository')}${select('ctx','Total context',sizes)}${select('budget','Budget',['8','12','16','24','32','40','48','64','96','128'].map(n=>[n,n+' GiB']))}${select('order','Order',['Suggested','Lowest total','Most techniques','Hub update'])}</div>
   <div class="quick">${toggle('fits','Fits this budget by estimate')}${toggle('primary','Proposed for a technique')}${reset}</div></div>
   <div class="bar key"><div class="keys"><span>Weight files</span><span>16-bit KV</span></div><span>1K = 1,024 positions, including generated output</span></div>${results}</div>`
@@ -214,6 +214,7 @@ function modelInfo(k) {
   main.innerHTML=`<div class="wrap page"><div class="crumb">${link('models','Models')} / ${safe(m.repo.split('/')[0]||'Catalog')}</div>
   ${title('Model record · '+(m.updated?'Updated '+when(m.updated):'No verified Mac release'),safe(m.name),safe(m.note))}
   <div class="layout"><section class="chapter panel"><h2>Memory by context</h2>
+  ${window.ATLAS.mac.some(r=>r.model===k)?`<div class="links">${link('mac?model='+k,'Compare five cache settings on this checkpoint →')}</div>`:''}
   <p>${safe(m.layout)} · ${m.cap?count(m.cap)+' positions in configuration or test cap':'Configuration limit unverified'}</p>
   ${table(['Context','16-bit KV','Weight files + KV'],contexts.map((n,i)=>[n+'K',unit(m.kv[i]),m.kv[i]!=null&&m.weight!=null?unit(m.kv[i]+m.weight):m.cap>0&&m.cap<1024*n?'Exceeds context':'Unmodeled']))}
   <p class="muted">One sequence. This calculation omits peak prefill allocations, draft models and other runtime state.</p></section>
@@ -226,7 +227,7 @@ function modelInfo(k) {
 }
 function sourceView(q){
   main.innerHTML=`<section class="wrap page">${title('03 / Models in the literature','Which studies used this model?','90 overlapping groups cover 187 of the 188 technique records and 54 additional entries. Models can be study subjects, controls or simulated layouts. Open a result for the exact context.')}
-  <div class="pills">${link('models','Choose a model to test →')}${link('timeline?route=Mac+path','Native and documented Mac paths →')}</div>
+  <div class="pills">${link('models','Choose a model to test →')}${link('checkpoints','Browse reference files →')}${link('timeline?route=Mac+path','Native and documented Mac paths →')}</div>
   <div class="filters panel"><div class="fields short">${search('Search model families')}${toggle('only','Techniques only')}${reset}</div></div>${results}</section>`
   function hits(){
     const list=Object.entries(groups).filter(([g])=>match(norm(g),val('search'))).map(([name,ids])=>({name,ids:ids.filter(id=>!$('#only').checked||byId[id].kind==='Technique')}))
@@ -289,14 +290,15 @@ function compare(){
 }
 
 const datasets=[
-  ['benchmarks','Published comparisons','103','Matched baselines, metric pairs, model settings, caveats and primary sources.'],
+  ['benchmarks','Published comparisons','109','Matched baselines, metric pairs, model settings, caveats and primary sources.'],
+  ['mac','M5 Pro benchmarks',String(window.ATLAS.mac.length),'Text lookups with five cache policies, timings, memory, four logits and pinned weights.'],
   ['timeline','Dated research entries','256','Researchers, mechanisms, reported claims, limitations and source links.'],
   ['experiments','Per-entry test matrix','256','Reference models, proposed checkpoints, tools and blockers.'],
   ['models','Checkpoint inventory','85','Pinned revisions, file sizes and estimates for eight context lengths.'],
   ['source-models','Source models','564','Overlapping links between model groups and studies.'],
-  ['matrix','Technique matrix','188','One row per technique, 42 project columns, pinned models and test plans.'],
-  ['engines','Project evidence','347','287 project assessments for techniques, plus 60 milestone records. Includes open gaps and proposals.'],
-  ['targets','Additional model links','39','Exact base models, codecs, trained weights and architecture examples across 29 techniques.'],
+  ['matrix','Technique matrix','188','One row per technique, 48 project columns, pinned models and test plans.'],
+  ['engines','Project evidence','416','356 project assessments for techniques, plus 60 milestone records. Includes open gaps and proposals.'],
+  ['targets','Additional model links','300','Pinned study families, codecs, checkpoints and architecture examples across 187 techniques.'],
   ['github','GitHub links',String(githubCount),'Repositories, commits, pull requests and documentation.'],
   ['papers','Research index','1,184','Dates, authors, identifiers, discovery context and links.'],
   ['cache-checks','Synthetic cache checks','15','Single-layer buffer sizes for five modes and three geometries.'],
@@ -306,23 +308,23 @@ function about(downloads=false) {
   const detail=`<div class="narrow prose"><section class="chapter panel"><h2>How to read the evidence</h2>
   <p>Each generated token can reuse keys and values computed for earlier tokens. This cache saves computation, but its size and the amount read on each step can grow with the context. The atlas separates stored bytes, memory traffic, peak memory, first-token time and decode throughput.</p>
   <h3>What makes the timeline?</h3><p>The 256 entries cover influential designs, follow-ups, counterexamples, model releases and implementation milestones. Dates use the event shown, such as an arXiv first submission, release or merge. Claims can draw on a later revision. An entry date can precede adoption by a specific engine.</p>
-  <p>The paper index includes 1,182 arXiv records and two other sources. Title matches are discovery leads. The timeline has a smaller, curated set of detailed reviews. The 24 essential reads are editorial selections. Counts describe this snapshot, not the total research literature.</p>
+  <p>The paper index includes 1,182 arXiv records and two other sources. Title matches are discovery leads. The timeline has a smaller, curated set of detailed reviews. The 24 essential reads are editorial selections. Counts describe this snapshot.</p>
   <h3>Which code actually runs?</h3><p>Upstream denotes evidence in the project's own implementation. External integration covers a fork, plugin or overlay. A research repository demonstrates a separate implementation. The engine index assigns a status per project, since the same method may have different support in different engines. Check the linked revision against your runtime before planning a benchmark.</p>
-  <h3>How to use the <a href="#engines">inference matrix</a></h3><p>The matrix covers techniques only. The project directory also includes dated milestones. A reviewed pairing may document a related feature, a proposal or a possible implementation approach. The implementation filter shows project, model, library, external and adaptation paths. Research prototypes have their own filter. No evidence is a gap in the review. A port idea is an editorial suggestion based on a cited interface and the missing work is listed in the test plan.</p>
-  <p>The <a href="#gaps">source gaps</a> view separates records without verified public code from records without a named runtime. A link can also point to a related feature or a successor. Engine and checkpoint references were reviewed on 1 January 2027 UTC. Model files use pinned revisions where available. A publicly visible model card can still require access approval.</p>
-  <h3>Study models and suggested tests</h3><p>The source model index records representative families, including controls and simulated layouts. The papers or model cards determine exact versions. The original base for ${item(byId.depthweave)} was unresolved. A suggested model is a candidate for replication, adaptation or an explicitly labeled control.</p>
+  <h3>How to use the <a href="#engines">inference matrix</a></h3><p>The matrix covers techniques only. The project directory also includes dated milestones. A reviewed pairing may document a related feature, a proposal or a possible implementation approach. The implementation filter shows project, model, library, external and adaptation paths. Research prototypes have their own filter. Reported experiments need independent implementation evidence before they count as a code path. No evidence is a gap in the review. A port idea is an editorial suggestion based on a cited interface and the missing work is listed in the test plan.</p>
+  <p>The <a href="#gaps">source gaps</a> view separates records without verified public code from records without a named runtime. A link can also point to a related feature or a successor. Engine and checkpoint references were reviewed on 1 January 2027 UTC. Model files use pinned revisions where available. A publicly visible model card can still require access approval. For <a href="#gaps?gap=familyonly">140 techniques</a>, the only reference links are family examples. The precise historical weights still need verification.</p>
+  <h3>Study models and suggested tests</h3><p>The <a href="#checkpoints">reference files</a> link pinned revisions to their purpose. The source model index records representative families, including controls and simulated layouts. The papers or model cards determine exact versions. The original base for ${item(byId.depthweave)} was unresolved. A suggested model is a candidate for replication, adaptation or an explicitly labeled control.</p>
   <p>Of 188 techniques, seven have a documented Mac path, 30 have an MLX adaptation and one has a tentative CPU path. Eight have a local control only. The other 142 need a port, trained weights or specialized infrastructure. The 30 adaptations include 29 matches in ${out('https://github.com/rajveer43/VeloxQuant-MLX','VeloxQuant-MLX')} and one ${out('https://github.com/ml-explore/mlx-swift-lm/pull/329','Swift KVarN-inspired implementation')}. Their algorithms can differ from the papers. The <a href="#test/commvq?engine=VeloxQuant-MLX">standalone CommVQ quantizer</a> still needs cache integration.</p>
   <h3>How much memory should I plan for?</h3><p>For each ordinary attention layer, multiply <b>2 buffers × 2 bytes × KV heads × head width × retained tokens</b>. Sum across layers with unique caches. Cap local windows and calculate global heads independently. The Gemma estimates count two buffers even when an implementation can share them. The Kimi and DeepSeek estimates follow the MLX layouts in the ${link('checks','synthetic checks')}.</p>
   <p>The model table adds selected weight-file sizes to the 16-bit KV estimate. Its default 40 GiB budget leaves 24 GiB on a 64 GiB machine for the OS, apps and runtime. This is a planning assumption. Actual peaks vary with prefill, batching, temporary allocations, recurrent state and vision inputs. Unknown sizes stay unmodeled.</p>
   <p>Checkpoint selection draws on the public ${out('https://github.com/dmoliveira/local-ai-model-catalog','Mac AI Model Atlas')} and pinned Hugging Face revisions. The 85 records include alternative formats, controls and options that exceed the default budget.</p>
   <h3>How to read the <a href="#results">benchmark charts</a></h3><p>Each chart pairs two measures from one paper or project report. The first row sets the baseline for that setting. Relative changes divide the difference by the baseline. Accuracy and percentage scores use percentage points, while other scores and perplexity use absolute differences. Every bar starts at zero and runs to the largest value in its column, or 100 for percentage scales. A change of setup resets the scales. Small differences can reflect rounding or trial variation.</p>
-  <p>The <a href="#findings">findings index</a> also covers milestones with qualitative evidence. The <a href="#measurements">Mac checks</a> use synthetic tensors. They cannot establish speed or quality on a pretrained model.</p>
+  <p>The <a href="#findings">findings index</a> also covers milestones with qualitative evidence. The <a href="#mac">M5 Pro benchmark</a> replays 20 question tokens on five cache policies after a shared prefill. It measures constrained retrieval at three depths. The separate <a href="#measurements">layer checks</a> use synthetic tensors. They cannot establish speed or quality on a pretrained model.</p>
   <h3>How to compare fairly</h3><p>Fix the model revision, weights, tokenizer, engine, prompt, output budget and sampling. Measure a full-cache run first. Test at 4K, 16K and 32K where supported. Pair early, middle and late retrieval with reasoning and multi-turn workloads. Warm up, then repeat measurements. Report answer quality alongside actual cache bytes, peak memory, latency and generation rate.</p>
   </section></div>`
   main.innerHTML=`<div class="wrap page">${title('06 / Project',downloads?'Download the data':'About the atlas','Research through 31 December 2026 UTC. Project links reviewed on 1 January 2027 UTC. Read the primary sources for the authors’ exact conditions and trade-offs.')}
   <div class="pills">${downloads?link('about','Methodology'):link('downloads','Downloads')}${link('results','Benchmark results')}${link('gaps','Check missing references')}${link('checks','20 synthetic checks')}${out('https://github.com/dmoliveira/kv-cache-atlas/releases','Releases')}${out('https://github.com/dmoliveira/kv-cache-atlas/issues','Report a correction')}</div>
   ${downloads?'':detail}
-  <section class="downloads"><h2>Public datasets</h2><p>Download CSV files individually or get the ${out('https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.2.0','complete release')}. All fields use UTF-8.</p>
+  <section class="downloads"><h2>Public datasets</h2><p>Download CSV files individually or get the ${out('https://github.com/dmoliveira/kv-cache-atlas/releases/tag/v1.3.0','complete release')}. All fields use UTF-8.</p>
   <div class="trio">${datasets.map(([fn,title,n,note])=>`<a class="tile" download href="data/${fn}.csv"><div class="row split"><span class="label">CSV · ${n} rows</span><span>↓</span></div><h3>${title}</h3><p>${note}</p></a>`).join('')}</div></section></div>`
 }
 function checks(){
@@ -347,7 +349,7 @@ function route(){
   const [routeName,query='']=location.hash.slice(1).split('?')
   const [view,key]=routeName.split('/')
   const q=new URLSearchParams(query)
-  const section=({entry:'timeline',techniques:'timeline',model:'models',sources:'models',findings:'results',measurements:'results',checks:'results',downloads:'about',compare:'engines',test:'engines',matrix:'engines',gaps:'engines',directory:'engines',featured:'engines'})[view]||view
+  const section=({entry:'timeline',techniques:'timeline',model:'models',sources:'models',checkpoints:'models',mac:'results',findings:'results',measurements:'results',checks:'results',downloads:'about',compare:'engines',test:'engines',matrix:'engines',gaps:'engines',directory:'engines',featured:'engines'})[view]||view
   for(const a of all('#nav a')){
     const active=a.hash==='#'+section
     a.classList.toggle('current',active)
@@ -359,6 +361,8 @@ function route(){
     case 'timeline':timelineView(q);break
     case 'techniques':q.set('kind','Technique');timelineView(q);break
     case 'entry':detail(byId[key]);break
+    case 'mac':macResults(q);break
+    case 'checkpoints':checkpointView(q);break
     case 'models':modelView(q);break
     case 'model':modelInfo(key);break
     case 'engines':case 'matrix':matrixView(q);break

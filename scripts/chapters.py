@@ -23,7 +23,7 @@ def pages():
     index = [
         "# 📚 Research archive",
         f"Browse {len(entries)} entries in chronological order. The dates refer to the named event. Results can come from a later revision. Follow a source to check the experiment, hardware and baseline.",
-        f"[Interactive timeline]({SITE}#timeline) · [Inference matrix]({SITE}#engines) · [Compare]({SITE}#compare) · [Study models]({SITE}#sources) · [Download the data](../docs/data/)",
+        f"[Interactive timeline]({SITE}#timeline) · [Inference matrix]({SITE}#engines) · [Compare]({SITE}#compare) · [Study models]({SITE}#sources) · [Reference files]({SITE}#checkpoints) · [M5 Pro results]({SITE}#mac) · [Download the data](../docs/data/)",
         "| Year | Entries | Techniques | Other milestones |",
         "| --- | ---: | ---: | ---: |",
     ]
@@ -60,8 +60,22 @@ def pages():
                 page.append(
                     f"[Test plan and models]({SITE}#test/{e['id']}) · [Compare techniques]({SITE}#compare?a={e['id']})"
                 )
+                if e["id"] == "tq":
+                    page.append(
+                        f"[M5 Pro results]({SITE}#mac) · [Reproduction guide](../checks/README.md)"
+                    )
+                for t in data["targets"].get(e["id"], []):
+                    page.append(
+                        f"- {t['role']} · [{escape(t['repo'])}]({t['files']}) · {t['access']} · {escape(t['note'])} [Source]({t['source']})"
+                    )
             if e["engines"]:
-                page.append(" · ".join(f"{a} ({b})" for a, b in e["engines"]))
+
+                def project(name, status, entry_id=e["id"]):
+                    citation = data["paths"].get(entry_id, {}).get(name)
+                    ref = f"[{name}]({citation['source']})" if citation else name
+                    return f"{ref} ({status})"
+
+                page.append(" · ".join(project(a, b) for a, b in e["engines"]))
             if e["pick"] in data["models"]:
                 m = data["models"][e["pick"]]
                 page.extend(
@@ -76,6 +90,8 @@ def pages():
                     page.append(
                         f"Follow-up or contrast · [{escape(other['name'])}]({other['files']})"
                     )
+                    if e["altNote"]:
+                        page.append(escape(e["altNote"]))
             page.extend(
                 [
                     f"[Full entry and links]({SITE}#entry/{e['id']}) · "

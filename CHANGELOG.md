@@ -1,5 +1,27 @@
 # Release notes
 
+## v1.3.0 · 1 January 2027 UTC
+
+[🍎 M5 Pro results](https://dmoliveira.github.io/kv-cache-atlas/#mac) · [🧩 Inference matrix](https://dmoliveira.github.io/kv-cache-atlas/#engines) · [🔗 Reference checkpoints](https://dmoliveira.github.io/kv-cache-atlas/#checkpoints) · [📊 Published results](https://dmoliveira.github.io/kv-cache-atlas/#results)
+
+### Measurements on Apple Silicon
+
+- Compare full, affine 8-bit, affine 4-bit, TurboQuant 4-bit and 512-slot rotating caches on a 64 GiB M5 Pro. View the stored bytes, setup cost, decode rate, timing percentiles and answers at three positions.
+- The [360 observations](https://dmoliveira.github.io/kv-cache-atlas/data/mac.csv) cover 72 matched cases at 1,024 and 4,096 tokens across Qwen3-VL 4B, Qwen3-VL 8B and Phi-4 Reasoning. Full KV and TurboQuant each scored 70/72. Affine 4-bit scored 72/72. Rotating KV retained all 24 late answers but only seven early ones.
+- On Qwen3-VL 4B at 4,096 tokens, TurboQuant reduced stored KV by 74.2% while median decode rate fell by 42.0%. All three quantized settings took longer than full KV in aggregate. Each run used 4-bit model weights.
+- Inspect the [protocol, raw logs, model revisions and replay script](https://github.com/dmoliveira/kv-cache-atlas/tree/v1.3.0/checks). Scores come from four-choice text retrieval with a shared prefill and fixed question tokens. The Phi experiment uses a local adapter for TurboQuant. Performance on open-ended generation remains unmeasured.
+
+### Research and implementation evidence
+
+- The [matrix](https://dmoliveira.github.io/kv-cache-atlas/#engines) now covers 356 reviewed pairs across 48 projects. Of 188 techniques, 163 have at least one named implementation including research code. The [remaining 25](https://dmoliveira.github.io/kv-cache-atlas/#gaps?gap=project) need implementation evidence.
+- Added 104 GitHub references, a research preset and a separate label for 11 reported experiments with unverified code. Linked HAPC’s probe sets and KVpress extension. Flagged the reviewed KV-Direct and KV-Distill repositories as awaiting code.
+- Added [NVFP4 MLA results](https://dmoliveira.github.io/kv-cache-atlas/#results?study=nvfp4mla) for DeepSeek-R1 and Kimi-K3, bringing the published comparisons to 109 rows in 31 settings.
+- Every technique now includes two proposed models or controls. Browse 300 reference links to 84 repositories across 187 techniques. [Family-only references](https://dmoliveira.github.io/kv-cache-atlas/#gaps?gap=familyonly) still need exact revision checks. [DepthWeave-KV](https://dmoliveira.github.io/kv-cache-atlas/#test/depthweave) has no verified reference files.
+
+### Offline edition
+
+Extract `kv-cache-atlas-v1.3.0.zip` and open `docs/index.html`. Charts, filters, the chronological archive and the data work offline. Model weights are excluded. A SHA-256 checksum accompanies the archive.
+
 ## v1.2.0 · 1 January 2027 UTC
 
 [🧩 Inference matrix](https://dmoliveira.github.io/kv-cache-atlas/#engines) · [⚖️ Compare techniques](https://dmoliveira.github.io/kv-cache-atlas/#compare) · [🍎 Mac options](https://dmoliveira.github.io/kv-cache-atlas/#engines?view=Mac&mac=1) · [🔎 Missing references](https://dmoliveira.github.io/kv-cache-atlas/#gaps)

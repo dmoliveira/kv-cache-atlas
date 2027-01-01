@@ -6,6 +6,7 @@ const techniques=window.ATLAS.entries.filter(e=>e.kind==='Technique')
 const projectSets={
   'Popular':['vLLM','SGLang','llama.cpp','MLX-LM','Transformers','TensorRT-LLM'],
   'Mac':['MLX-LM','MLX Swift LM','MLX-VLM','oMLX','VeloxQuant-MLX','Basalt'],
+  'Research':['PyTorch','Transformers','Cold Compress','KVpress','Triton','G-KV'],
   'Libraries':['KVpress','KVCache-Factory','Transformers','VeloxQuant-MLX','FlashAttention','OpenVINO']
 }
 const levels={
@@ -15,6 +16,7 @@ const levels={
   'External integration':['External','external','Requires a separate fork, overlay, plugin or integration.'],
   'Adaptation':['Adapted','adapted','An implementation changes part of the original method. Check what differs.'],
   'Research code':['Research','research','Experiment code or a reference runtime. Production integration remains unverified.'],
+  'Reported experiment':['Reported','reported','The authors describe an experiment involving this project. We could not verify public code for this pairing or upstream support.'],
   'Related feature':['Related','related','A related component or variant exists. This does not establish the full method.'],
   'Unmerged proposal':['Unmerged','unmerged','The cited proposal did not merge. Other work may exist.'],
   'Port candidate':['Port idea','port','A possible experiment based on a documented hook. Compatibility and implementation remain unverified.'],
@@ -185,6 +187,7 @@ function testPlan(key,q){
     <div class="planGrid"><div>
       <section class="panel planPanel">
         <div class="row split"><h2>Mac experiment</h2>${badge(e.route)}</div>
+        ${e.id==='tq'?'<div class="links"><a href="#mac">See measured results on the M5 Pro →</a></div>':''}
         <h3>${safe(e.tool)}</h3><p>${safe(e.test)}</p>
         ${e.requirement?`<div class="links">${out(e.requirement,'Check the requirements')}</div>`:''}
         <div class="capacity">
@@ -193,10 +196,10 @@ function testPlan(key,q){
         </div>
       </section>
       <section class="panel planPanel">
-        <h2>Models in the sources</h2><p>${safe(e.seen)}</p>
-        ${assets.length?`<p>These are separate reference files. Check access, weight format and the runtime before downloading.</p>
+        <h2>Study models and reference files</h2><p>${safe(e.seen)}</p>
+        ${assets.length?`<p>A family match can differ from the exact checkpoint used in the study. Check access, variant and runtime requirements.</p>
         ${assets.map(t=>`<div class="target"><div class="row split">${badge(t.role)}${t.access==='Gated'?badge('Gated'):''}</div><h3>${out(t.files,t.repo)}</h3><p>${safe(t.note)} ${out(t.source,'Evidence')}</p></div>`).join('')}`:'<p>The exact study checkpoint has no separate file link in this guide. Check the source before substituting a local model.</p>'}
-        ${assetLinks(e)}
+        ${assetLinks(e)}<div class="links">${assets.length?link('checkpoints?tech='+e.id,'Which studies share these models? →'):link('gaps?gap=files','See missing references →')}</div>
       </section>
     </div><div>
       <section class="panel planPanel">
@@ -219,7 +222,7 @@ function testPlan(key,q){
   $('#technique').onchange=()=>{location.hash='test/'+val('technique')+'?'+new URLSearchParams({ctx:val('ctx'),budget:val('budget')})}
   function update(){
     const ctx=+val('ctx'),budget=+val('budget')
-    $('#planCosts').innerHTML=planModel(e.pick,e.role,ctx,budget,true)+(e.alt?planModel(e.alt,'Follow-up or contrast',ctx,budget,true):'<p>No second checkpoint selected for this experiment.</p>')
+    $('#planCosts').innerHTML=planModel(e.pick,e.role,ctx,budget,true)+(e.alt?planModel(e.alt,'Follow-up or contrast',ctx,budget,true)+(e.altNote?`<p>${safe(e.altNote)}</p>`:''):'<p>No second checkpoint selected for this experiment.</p>')
     sync('test/'+e.id,{engine:project,ctx:ctx===16?'':ctx,budget:budget===40?'':budget})
   }
   restoreBudget(q)
@@ -261,7 +264,7 @@ function compareTechniques(q){
       ${row('How it works',e=>safe(e.how))}
       ${row('Mac route',e=>`${badge(e.route)}<p>${safe(e.tool)}</p>`)}
       ${row('First model',e=>planModel(e.pick,e.role,ctx,budget))}
-      ${row('Follow-up',e=>e.alt?`${pick(e.alt)}<p>${unit(modelCost(e.alt,ctx,budget).total)} at ${ctx}K · ${out(models[e.alt].files,'Pinned files')}</p>`:'No separate follow-up selected.')}
+      ${row('Follow-up',e=>e.alt?`${pick(e.alt)}<p>${unit(modelCost(e.alt,ctx,budget).total)} at ${ctx}K · ${out(models[e.alt].files,'Pinned files')}</p>${safe(e.altNote)}`:'No separate follow-up selected.')}
       ${row('Project paths',e=>{
         const list=projectsForRow(e)
         return list.length?`<div class="chipSet">${chips(e,list.slice(0,4))}</div>${list.length>4?link(kitURL(e),'All '+list.length+' paths →'):''}`:`<p>No mapped implementation. ${safe(e.engine)}</p>`
@@ -292,12 +295,14 @@ function gapsView(q){
     ['paper','Paper only',e=>e.status==='Paper only'],
     ['project','No implementation mapped',e=>!routed(e)],
     ['link','No GitHub citation',e=>!e.github.length],
-    ['alt','No second checkpoint',e=>!e.alt],
+    ['files','No separate reference files',e=>!targets[e.id]?.length],
+    ['familyonly','Family references only',e=>targets[e.id]?.every(t=>t.role==='Study family')],
+    ['reported','Reported experiment',e=>pathsFor(e).some(([,r])=>r.status==='Reported experiment')],
     ['port','Port idea or proposal',e=>pathsFor(e).some(([,r])=>['Port candidate','Unmerged proposal'].includes(r.status))]
   ]
   const counts=gaps.map(([key,label,predicate])=>[key,label+' ('+techniques.filter(predicate).length+')'])
   main.innerHTML=`<section class="wrap page explore">
-    <div class="exploreHeading"><div><h1>Source gaps</h1><p>All ${techniques.length} techniques have a primary source. Find where code, engine support or a second model still needs evidence.</p></div>
+    <div class="exploreHeading"><div><h1>Source gaps</h1><p>All ${techniques.length} techniques have a primary source. Find where code, engine support or study checkpoints still need evidence.</p></div>
     <a class="button" download href="data/github.csv">GitHub links ↓</a></div>
     ${explorerNav('gaps')}
     <div class="filters panel">
@@ -316,4 +321,39 @@ function gapsView(q){
     <div>${link(kitURL(e),'Review test plan →')}${out('https://github.com/dmoliveira/kv-cache-atlas/issues/new?'+new URLSearchParams({title:'Evidence for '+e.name,body:'Entry '+e.id+'\n\nPrimary link\n\nProject and version\n\nSupported method and limitations\n'}),'Suggest evidence')}</div>
   </article>`
   runFilters('gaps',q,ids,hits,draw,'techniques',12)
+}
+
+// A model can have a different role in each study. Filter the associations
+// before grouping so a codec never inherits a base model's evidence.
+function checkpointView(q){
+  const items=Object.entries(targets).flatMap(([id,refs])=>refs.map(t=>({...t,e:byId[id]})))
+  const repos=new Set(items.map(t=>t.repo))
+  main.innerHTML=`<section class="wrap page explore">
+    <div class="exploreHeading"><div><h1>Reference checkpoints</h1><p>${repos.size} repositories linked to ${Object.keys(targets).length} techniques. Select a technique for the source and file requirements.</p></div>
+      <a class="button" download href="data/targets.csv">References CSV ↓</a></div>
+    <div class="pills">${link('models','Mac memory planner →')}${link('mac','M5 Pro results →')}${link('sources','Study families →')}${link('gaps?gap=familyonly','Family references only →')}${link('gaps?gap=files','Missing files →')}</div>
+    <div class="filters panel">
+      <div class="fields">${search('Search by model or technique')}${select('tech','Linked to technique',techOptions().filter(([id])=>targets[id]),'All techniques')}${select('role','File role',sorted(items.map(t=>t.role)),'All roles')}${select('access','Access',['Public','Gated'],'Any access')}</div>
+      <div class="quick"><span class="key">A technique filter shows every study using the selected repositories. Check variants and revisions before replicating a paper.</span>${reset}</div>
+    </div>${results}</section>`
+  const ids=['search','tech','role','access']
+  function hits(){
+    const f=filterValues(ids), group=new Map()
+    const selected=new Set((targets[f.tech]||[]).map(t=>t.repo))
+    for(const t of items){
+      if(f.tech&&!selected.has(t.repo))continue
+      if(f.access&&t.access!==f.access||f.role&&t.role!==f.role||!match(norm([t.repo,t.e.name,t.e.id,t.role].join(' ')),f.search))continue
+      if(!group.has(t.repo))group.set(t.repo,[])
+      group.get(t.repo).push(t)
+    }
+    return [...group.values()].sort((a,b)=>b.length-a.length||a[0].repo.localeCompare(b[0].repo))
+  }
+  function draw(rows){
+    const {repo,files,access}=rows[0]
+    return `<article class="gapRow repoRow"><div><div class="label">${access} · ${rows.length} ${rows.length===1?'technique':'techniques'}</div>
+      <h2>${safe(repo)}</h2>
+      ${sorted(rows.map(t=>t.role)).map(role=>`<div class="row">${badge(role)}${rows.filter(t=>t.role===role).map(t=>t.e.id===val('tech')?`<b>${link(kitURL(t.e),t.e.name)}</b>`:link(kitURL(t.e),t.e.name)).join('')}</div>`).join('')}
+      </div><div>${out(files,'Pinned files')}${out('https://huggingface.co/'+repo,'Model card')}</div></article>`
+  }
+  runFilters('checkpoints',q,ids,hits,draw,'repositories',10)
 }

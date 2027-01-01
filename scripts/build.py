@@ -10,6 +10,8 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from bench_data import measurements, replay_csv, summary
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "docs" / "data"
 TARGET = ROOT / "docs" / "catalog.js"
@@ -150,6 +152,7 @@ def build():
                 "Adaptation",
                 "Research code",
                 "Related feature",
+                "Reported experiment",
                 "Unmerged proposal",
                 "Port candidate",
             }, (key, row[0], row[2])
@@ -226,6 +229,7 @@ def build():
                 "pick": x[8],
                 "role": x[10],
                 "alt": x[11],
+                "altNote": x[25],
                 "test": x[16],
                 "requirement": safe_url(x[20]),
                 "primary": safe_url(t[16]),
@@ -264,6 +268,7 @@ def build():
         "papers": papers,
         "groups": source_models,
         "benchmarks": comparisons(experiments),
+        "mac": measurements(ROOT, models),
         "cache": load("cache-checks"),
         "layers": load("layer-checks"),
     }
@@ -295,6 +300,7 @@ def matrix(data):
             "Primary source",
             "GitHub citations",
             "Test or blocker",
+            "Second checkpoint role and limits",
         ]
     )
     for e in data["entries"]:
@@ -324,6 +330,7 @@ def matrix(data):
                 e["primary"],
                 " | ".join(e["github"]),
                 e["test"],
+                e["altNote"],
             ]
         )
     return stream.getvalue()
@@ -337,13 +344,18 @@ if __name__ == "__main__":
     args = parser.parse_args()
     data = build()
     content = (
-        "// Generated from data/*.csv by scripts/build.py\nwindow.ATLAS = "
+        "// Generated from data/*.csv and checks/runs/*.jsonl by scripts/build.py\nwindow.ATLAS = "
         + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace(
             "<", r"\u003c"
         )
         + ";\n"
     )
-    for path, text in [(TARGET, content), (DATA / "matrix.csv", matrix(data))]:
+    for path, text in [
+        (TARGET, content),
+        (DATA / "matrix.csv", matrix(data)),
+        (DATA / "mac.csv", replay_csv(data)),
+        (ROOT / "checks/RESULTS.md", summary(data)),
+    ]:
         if args.check:
             if path.read_text(encoding="utf-8") != text:
                 raise SystemExit(f"Stale {path.name}. Run python3 scripts/build.py")

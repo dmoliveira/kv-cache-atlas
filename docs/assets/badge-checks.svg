@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 205 24" width="205" height="24" role="img"><title>synthetic checks 20 passed</title>
-<rect width="205" height="24" rx="5" fill="#172e39"/>
-<path d="M127,0h73q5,0 5,5v14q0,5 -5,5h-73z" fill="#117260"/>
-<text x="63.5" y="16" font-family="Verdana,Arial,sans-serif" font-size="12" fill="white" text-anchor="middle">synthetic checks</text>
-<text x="166.0" y="16" font-family="Verdana,Arial,sans-serif" font-size="12" fill="white" text-anchor="middle">20 passed</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 149 24" width="149" height="24" role="img"><title>M5 Pro 360 lookups</title>
+<rect width="149" height="24" rx="5" fill="#172e39"/>
+<path d="M57,0h87q5,0 5,5v14q0,5 -5,5h-87z" fill="#117260"/>
+<text x="28.5" y="16" font-family="Verdana,Arial,sans-serif" font-size="12" fill="white" text-anchor="middle">M5 Pro</text>
+<text x="103.0" y="16" font-family="Verdana,Arial,sans-serif" font-size="12" fill="white" text-anchor="middle">360 lookups</text>
 </svg>

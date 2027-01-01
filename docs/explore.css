@@ -251,3 +251,11 @@
   .matrixFilters .preset button{font-size:11px;padding:5px 3px}
   .matrixFilters.expanded .preset{flex-basis:100%;order:2}
 }
+
+.level.reported{background:#f6e9d4;color:#784116}
+.repoRow>div:first-child{min-width:0;overflow-wrap:anywhere}
+.repoRow .row{gap:7px 13px;font-size:14px;font-weight:650;margin-top:7px}
+@media(max-width:640px){
+  .matrixFilters .preset{flex-basis:100%;order:2}
+  .matrixFilters .quick{flex-wrap:wrap}
+}

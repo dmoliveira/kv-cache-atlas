@@ -24,23 +24,23 @@ def check_data():
     assert [e["n"] for e in entries] == list(range(1, len(entries) + 1))
     techniques = [e for e in entries if e["kind"] == "Technique"]
     assert len(techniques) == 188 and len(entries) == 256
-    assert sum(bool(e["alt"]) for e in techniques) == 176
+    assert sum(bool(e["alt"]) for e in techniques) == 188
     assert sum(e["essential"] for e in entries) == 24
     assert sum(bool(p[6]) for p in data["papers"]) == 221
     assert len(data["papers"]) == 1184 and len(data["models"]) == 85
-    assert len({r[2] for r in load("github")}) == 465
-    assert len(load("engines")) == 347
-    assert len({e[0] for item in entries for e in item["engines"]}) == 52
+    assert len({r[2] for r in load("github")}) == 569
+    assert len(load("engines")) == 416
+    assert len({e[0] for item in entries for e in item["engines"]}) == 57
     assert len(load("source-models")) == 564
     assert len({k for g in data["groups"].values() for k in g}) == 241
     assert all(e["primary"] and data["models"][e["pick"]]["files"] for e in techniques)
-    assert sum(e["status"] == "Paper only" for e in techniques) == 23
-    assert sum(not e["github"] for e in techniques) == 21
-    assert len(data["paths"]) == 119
+    assert sum(e["status"] == "Paper only" for e in techniques) == 24
+    assert sum(not e["github"] for e in techniques) == 20
+    assert len(data["paths"]) == 179
     matrix = load("matrix")
     assert len(matrix) == 188
-    assert sum(cell != "Unknown" for r in matrix for cell in r[10:52]) == 287
-    assert sum(bool(r[8]) for r in matrix) == 176
+    assert sum(cell != "Unknown" for r in matrix for cell in r[10:58]) == 356
+    assert sum(bool(r[8]) for r in matrix) == 188
     assert all(
         r[6].startswith("https://huggingface.co/") and "/tree/" in r[6] for r in matrix
     )
@@ -54,8 +54,32 @@ def check_data():
     mapped = [
         (name, r) for paths in data["paths"].values() for name, r in paths.items()
     ]
-    assert len(mapped) == 287 and len({p for p, r in mapped}) == 42
-    assert len(data["targets"]) == 29 and sum(map(len, data["targets"].values())) == 39
+    assert len(mapped) == 356 and len({p for p, r in mapped}) == 48
+    assert (
+        len(data["targets"]) == 187 and sum(map(len, data["targets"].values())) == 300
+    )
+    assert (
+        len({t["files"] for ts in data["targets"].values() for t in ts})
+        == len({t["repo"] for ts in data["targets"].values() for t in ts})
+        == 84
+    )
+    assert {e["id"] for e in techniques if e["id"] not in data["targets"]} == {
+        "depthweave"
+    }
+    assert (
+        sum(
+            all(r["role"] == "Study family" for r in refs)
+            for refs in data["targets"].values()
+        )
+        == 140
+    )
+    assert sum(r["status"] == "Reported experiment" for _, r in mapped) == 11
+    assert data["paths"]["cardea"]["vLLM"]["status"] == "Reported experiment"
+    assert data["paths"]["mla4"]["TensorRT-LLM"]["status"] == "Upstream"
+    assert sum(bool(e["altNote"]) for e in techniques) == 12
+    for row, e in zip(matrix, techniques, strict=True):
+        assert row[8] == data["models"][e["alt"]]["files"]
+        assert row[-1] == e["altNote"]
     assert len(data["targets"]["bits"]) == 6
     assert all(
         t["repo"].startswith("lucianbicsi/")
@@ -73,13 +97,18 @@ def check_data():
     assert data["paths"]["snap"]["VeloxQuant-MLX"]["status"] == "Adaptation"
     assert "MLX-LM" not in data["paths"]["commvq"]
     assert "vLLM" not in data["paths"]["bits"]
-    missing = {"Port candidate", "Unmerged proposal", "Related feature"}
+    missing = {
+        "Port candidate",
+        "Unmerged proposal",
+        "Related feature",
+        "Reported experiment",
+    }
     assert (
         sum(
             any(r["status"] not in missing for r in paths.values())
             for paths in data["paths"].values()
         )
-        == 113
+        == 163
     )
     github_links = {r[2] for r in load("github")}
     for _, r in mapped:
@@ -88,8 +117,9 @@ def check_data():
                 assert link in github_links, link
     studies = {study["id"]: study for study in data["benchmarks"]}
     settings = [setting for study in studies.values() for setting in study["sets"]]
-    assert len(studies) == 11 and len(settings) == 29
-    assert sum(len(s["rows"]) for s in settings) == len(load("benchmarks")) == 103
+    assert len(studies) == 12 and len(settings) == 31
+    assert sum(len(s["rows"]) for s in settings) == len(load("benchmarks")) == 109
+    assert studies["nvfp4mla"]["sets"][1]["rows"][-1] == ["NVFP4 MLA", "9072", "80.28"]
     assert studies["turboquant"]["sets"][0]["rows"][-1] == ["3-bit NC", "104", "72"]
     assert studies["lastkv"]["sets"][0]["rows"][-1] == ["LastKV", "2", "62.0"]
     assert studies["kvbits"]["sets"][2]["rows"][-1] == ["KVBits", "2.05", "49.62"]
@@ -113,6 +143,30 @@ def check_data():
                 assert (
                     kv > 0 and m["weight"] and (not m["cap"] or m["cap"] >= 2048 * 2**i)
                 )
+    mac = data["mac"]
+    assert len(mac) == len(load("mac")) == 360
+    assert Counter(r["model"] for r in mac) == {"vl4": 120, "vl8": 120, "phi": 120}
+    assert len({(r["model"], r["digest"]) for r in mac}) == 72
+    for key in ("vl4", "vl8", "phi"):
+        assert data["models"][key]["files"] in {
+            t["files"] for t in data["targets"]["tq"] if t["role"] == "Atlas benchmark"
+        }
+    held = [r for r in mac if r["model"] == "vl4" and r["prefix"] == 4096]
+    assert Counter(r["mode"] for r in held if r["answer"] == r["prediction"]) == {
+        "full": 12,
+        "a8": 12,
+        "a4": 12,
+        "tq4": 12,
+        "ring": 5,
+    }
+    assert {r["cache_bytes"] for r in held if r["mode"] == "tq4"} == {155713536}
+    assert Counter(r["mode"] for r in mac if r["answer"] == r["prediction"]) == {
+        "full": 70,
+        "a8": 70,
+        "a4": 72,
+        "tq4": 70,
+        "ring": 39,
+    }
     assert len(data["cache"]) == 15 and len(data["layers"]) == 5
     assert all(row[7] == "True" for row in data["cache"]) and all(
         row[8] == "True" for row in data["layers"]
@@ -134,7 +188,17 @@ def check_files():
     for p in files:
         if p.suffix == ".svg":
             ElementTree.parse(p)
-        if p.suffix not in (".csv", ".html", ".md", ".js", ".py", ".sh", ".css"):
+        if p.suffix not in (
+            ".csv",
+            ".json",
+            ".jsonl",
+            ".html",
+            ".md",
+            ".js",
+            ".py",
+            ".sh",
+            ".css",
+        ):
             continue
         s = p.read_text(encoding="utf-8")
         assert not re.search(
@@ -148,6 +212,7 @@ def check_files():
         "CONTRIBUTING.md",
         "CHANGELOG.md",
         "checks/README.md",
+        "checks/RESULTS.md",
         "research/README.md",
     ]:
         p = ROOT / file
