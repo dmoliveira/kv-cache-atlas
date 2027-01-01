@@ -36,10 +36,10 @@ async function verify(browser,width){
   }
   await page.click('#nav [href="#timeline"]')
   await page.waitForSelector('.entry')
-  assert.match(await text('output'),/291/)
+  assert.match(await text('output'),/301/)
   await check()
   await page.selectOption('#kind','Technique')
-  assert.match(await text('output'),/218/)
+  assert.match(await text('output'),/228/)
   await page.selectOption('#route','MLX adaptation')
   assert.match(await text('output'),/30/)
   await page.click('#reset')
@@ -67,7 +67,7 @@ async function verify(browser,width){
   }
   await go('compare','.compareGrid')
   assert.equal(await count('.compareTop h2'),3)
-  assert.equal(await count('#a option'),218)
+  assert.equal(await count('#a option'),228)
   await page.selectOption('#a','snap')
   await page.selectOption('#b','kivi')
   await page.selectOption('#c','none')
@@ -81,7 +81,7 @@ async function verify(browser,width){
   assert.equal(new Set(await page.locator('.compareTop h2').allTextContents()).size,3)
   await go('featured','.compare')
   await go('engines','.engineMatrix')
-  assert.match(await text('output'),/218/)
+  assert.match(await text('output'),/228/)
   assert.equal(await count('.engineMatrix tbody tr'),16)
   assert.equal(await text('.cellLink[href="#test/tq?engine=vLLM"]'),'Native')
   assert.equal(await text('.cellLink[href="#test/tq?engine=SGLang"]'),'Unmerged')
@@ -154,7 +154,7 @@ async function verify(browser,width){
   await go('test/daric?engine=vLLM','.focusEvidence')
   assert.match(await text('.focusEvidence'),/plugin/)
   await go('checkpoints','.repoRow')
-  assert.match(await text('output'),/109 revisions/)
+  assert.match(await text('output'),/115 revisions/)
   await page.fill('#search','Qwen/Qwen3.8-27B')
   assert.equal(await count('.repoRow'),2)
   await page.fill('#search','1d4bf0f2')
@@ -189,7 +189,7 @@ async function verify(browser,width){
   await page.fill('#search','Llama 3.1')
   await page.check('#only')
   await page.locator('summary').first().click()
-  assert.equal(await count('details[open] .association'),74)
+  assert.equal(await count('details[open] .association'),81)
   await check()
   await go('papers','.paper')
   assert.match(await text('output'),/1,187/)
@@ -212,7 +212,7 @@ async function verify(browser,width){
   assert.match(await text('#comparison'),/4\.92/)
   await go('results','#deltas')
   assert.equal(await count('.chartRow'),5)
-  assert.equal(await count('[data-study]'),47)
+  assert.equal(await count('[data-study]'),58)
   assert.match(await text('#deltas'),/−79\.7%/)
   assert.match(await text('#deltas'),/−18 pp/)
   await page.click('[data-variant="1"]')
@@ -256,7 +256,7 @@ async function verify(browser,width){
   await page.fill('#studySearch','lookaheadkv')
   assert.match(await text('#studyTitle'),/LookaheadKV/)
   await page.fill('#studySearch','')
-  assert.match(await text('#studyCount'),/47 of 47/)
+  assert.match(await text('#studyCount'),/58 of 58/)
   await page.click('.subnav [href="#tasks"]')
   await page.waitForSelector('.taskExample')
   assert.equal(await count('.cellScore'),36)
@@ -329,6 +329,41 @@ async function verify(browser,width){
   await go('reuse?model=constructor&source=toString&index=3&budget=0&asked=4','.reuseMatrix')
   assert.equal(await page.locator('.reuseCell[aria-pressed=true]').getAttribute('data-rule'),'q0')
   assert.equal(await page.locator('.reuseCell[aria-pressed=true]').getAttribute('data-ask'),'1')
+  await page.click('.guideTabs a[href^="#guides"]')
+  await page.waitForSelector('.guideGrid')
+  assert.equal(await count('.guideCell'),12)
+  assert.equal(await count('.guideGrid [data-key][aria-pressed=true]'),2)
+  assert.match(await text('#guideTotals'),/33\/36/)
+  assert.match(await text('#guideRoutes'),/10\/12/)
+  await page.click('.guideGrid [data-key="2"]')
+  await page.click('.guideCell[data-ask="3"][data-doc="2"]')
+  assert.match(page.url(),/keys=ABC&index=2&asked=3/)
+  assert.match(await text('#guideRead'),/Held out/i)
+  await page.click('.guideBoard [data-size="vl8"]')
+  await page.click('.guideBoard [data-keep="16"]')
+  await page.click('.guideGrid [data-key="3"]')
+  assert.equal(await count('.guideCell.hit'),4)
+  assert.match(await text('#guideEffects'),/72 checks/)
+  assert.match(await text('#guideRoutes'),/9\/12/)
+  assert.equal(await count('.routeAnswer'),3)
+  assert.match(await text('.routeAnswer'),/Lost.*8738351.*8735351/s)
+  await page.click('.routeAnswer a[href*="keys=C&index=0&asked=2"]')
+  await page.waitForSelector('.guideGrid [data-key="0"][aria-pressed=false]')
+  assert.match(await text('#guideRead'),/8735351/)
+  assert.equal(await count('.guideGrid [data-key][aria-pressed=true]'),1)
+  await check()
+  await go('guides?model=toString&keys=constructor&budget=5&index=-7&asked=7','.guideGrid')
+  assert.match(page.url(),/guides\?model=vl4&budget=4&keys=AB&index=0&asked=2/)
+  await page.click('.guideGrid [data-key="0"]')
+  await page.click('.guideGrid [data-key="1"]')
+  assert.match(await text('#guideRead'),/Document tail only/)
+  assert.equal(await count('.guideCell.hit'),3)
+  await check()
+  await go('results?study=defect','.plot')
+  assert.match(await text('.chartBody'),/TurboQuant/)
+  await go('test/nova?engine=SGLang','.focusEvidence')
+  assert.match(await text('.focusEvidence'),/fork/)
+  await check()
   await go('results?study=visibility','#deltas')
   assert.match(await text('#deltas'),/\+18 cells/)
   await page.click('.plotNotes a[href="#visibility"]')
@@ -443,7 +478,7 @@ async function verify(browser,width){
   await check()
   await page.click('.subnav [href="#findings"]')
   await page.waitForSelector('.findingRow')
-  assert.match(await text('output'),/291/)
+  assert.match(await text('output'),/301/)
   await page.fill('#search','2612.40502')
   assert.match(await text('.findingRow h2'),/KVBits/)
   await page.click('#reset')
@@ -480,7 +515,7 @@ async function verify(browser,width){
   assert.deepEqual(chartFaults,[])
   await go('about','.downloads')
   await go('downloads','.downloads')
-  assert.equal(await count('a[download]'),18)
+  assert.equal(await count('a[download]'),19)
   await go('checks','table')
   assert.equal(await count('tbody tr'),20)
   if(!process.env.ATLAS_URL && [320,1350].includes(width)){
@@ -499,7 +534,7 @@ async function verify(browser,width){
           if(!links.includes(pair.source)||pair.extra&&!links.includes(pair.extra))faults.push('source '+e.id+' '+project)
         }
       }
-      for(const page of Array.from({length:10},(_,i)=>i+1)){
+      for(const page of Array.from({length:12},(_,i)=>i+1)){
         checkpointView(new URLSearchParams({page}))
         if(document.documentElement.scrollWidth>innerWidth||!main.querySelector('.repoRow'))faults.push('checkpoints '+page)
       }
@@ -525,6 +560,26 @@ async function verify(browser,width){
           if(!row||button.getAttribute('aria-pressed')!=='true'||panel.querySelector('.reuseRaw code').textContent!==(row.response||'No output')||
              button.classList.contains('hit')!==Boolean(row.numeric_score)||panel.querySelector('.reuseNumbers strong').textContent!==row.target||
              document.documentElement.scrollWidth>innerWidth||panel.scrollWidth>panel.clientWidth+1)faults.push(['reuse',model,index,mode,ask].join('/'))
+        }
+      }
+      const reuse=window.ATLAS.reuse
+      const guideRows=[...reuse.rows,...reuse.subsets]
+      for(const model of ['vl4','vl8']) for(const budget of [4,16]) {
+        for(let mask=0;mask<16;mask++){
+          const keys=[...'ABCD'].filter((_,j)=>mask&(1<<j)).join('')
+          const src=keys.length===0?'tail':keys.length===4?'pool':keys.length===1?'q'+'ABCD'.indexOf(keys):keys.toLowerCase()
+          const mode=src+'-'+budget
+          guideResults(new URLSearchParams({model,budget,keys:keys||'none'}))
+          if(main.querySelectorAll('.guideCell').length!==12||main.querySelectorAll('.guideGrid [data-key][aria-pressed=true]').length!==keys.length)faults.push(['guide keys',mode])
+          for(const button of main.querySelectorAll('.guideCell')){
+            const {doc,ask}=button.dataset
+            const r=guideRows.find(row=>row.model===model&&row.index===+doc&&row.asked===+ask&&row.mode===mode)
+            button.click()
+            const panel=main.querySelector('#guideRead')
+            if(!r||panel.querySelector('code').textContent!==(r.response||'No output')||button.classList.contains('hit')!==Boolean(r.numeric_score)||
+                panel.querySelector('.guideNumbers b').textContent!==r.target||button.getAttribute('aria-pressed')!=='true'||
+                document.documentElement.scrollWidth>innerWidth||panel.scrollWidth>panel.clientWidth+1)faults.push(['guide',model,mode,doc,ask])
+          }
         }
       }
       for(const r of window.ATLAS.visibility.rows){

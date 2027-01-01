@@ -34,6 +34,7 @@ function reuseResults(q) {
   </aside>`
   main.innerHTML=`<div class="wrap page resultsPage reusePage">
     ${resultHeader('reuse','Choose a question to guide compression, then ask about another fact in the same document.','reuse','CSV · '+rows.length+' answers')}
+    ${reuseTabs("reuse")}
     <section class="panel reuseBoard">
       <div class="taskHero">
         <div><div class="eyebrow">Apple M5 Pro · 64 GiB · Text only</div>
@@ -133,6 +134,7 @@ function reuseResults(q) {
         <p>Input SHA-256 <code>${r.input_sha256}</code>${r.selection_sha256?`<br>Selection SHA-256 <code>${r.selection_sha256}</code>`:''}</p>
       </details>
       <div class="links">${link('model/'+model,'Model files →')} ${link('visibility?model='+model+'&budget='+budget+'&index='+index,'Original question maps →')} ${out(repo+'/runs/'+model+'.jsonl','Run log ↗')}</div>`
+    all('.guideTabs a')[1].href=`#guides?model=${model}&budget=${budget}&index=${index}&asked=${asked}`
     sync('reuse',{model,budget,index:String(index),source,asked:String(asked),grade:grading==='strict'?'strict':''})
   }
 

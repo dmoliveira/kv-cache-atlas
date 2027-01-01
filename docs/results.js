@@ -4,7 +4,7 @@
 function resultHeader(active, description, download, downloadLabel) {
   const nav = [
     ['results','Published',benchmarks.length,'M4 20V10m8 10V4m8 16v-6'],
-    ['reuse','Reuse',window.ATLAS.reuse.rows.length,'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
+    ['reuse','Reuse',window.ATLAS.reuse.rows.length+window.ATLAS.reuse.subsets.length,'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
     ['visibility','Probes',window.ATLAS.visibility.rows.length,'M2 12q10-16 20 0-10 16-20 0ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0'],
     ['tasks','Tasks',window.ATLAS.transfer.rows.length+window.ATLAS.transfer.retest.length,'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
     ['long','8K–64K',window.ATLAS.long.pairs.length,'M3 3v18h18M6 15l5-6 4 3 6-8'],
@@ -25,14 +25,15 @@ function resultHeader(active, description, download, downloadLabel) {
 
 function relatedStudies(e) {
   const linked={
-    zip:['contrast'],scbench:['contrast'],epic:['daric','darictools'],blend:['daric','darictools','ordercheck'],duo:['baton'],
+    zip:['contrast','taskpress','kvsquared'],scbench:['contrast'],epic:['daric','darictools'],blend:['daric','darictools','ordercheck'],duo:['baton'],
     ruler:['visibility','taskpress','spark','a2ats','fastkv','laq','lookaheadkv','grkv','dropkv'],
     longbench:['repurpose','reskv','recalkv','compresskv','grkv'],
-    knorm:['faithfulness'],bits:['bitsdetail'],tq:['tqmrcr'],snap:['contrast','bitsdetail','visibility','reskv','spark','dropkv','compresskv'],keydiff:['visibility'],adakv:['visibility','reskv'],expected:['visibility'],tova:['visibility'],zip:['taskpress'],think:['spark'],kivi:['faithfulness','lexico']
+    knorm:['faithfulness'],bits:['bitsdetail'],tq:['tqmrcr','defect'],snap:['contrast','bitsdetail','visibility','reskv','spark','dropkv','compresskv'],keydiff:['visibility','kvsquared','quill','quillada'],adakv:['visibility','reskv'],expected:['visibility'],tova:['visibility','quill'],think:['spark'],kivi:['faithfulness','lexico','defect'],oscar:['nova'],qfilter:['fasprojection'],laq:['lore']
   }
   return benchmarks.filter(b=>linked[e.id]?.includes(b.id)||b.entry===e.id || (e.id==='last' && b.entry==='lastq') || (e.id==='tq' && b.entry==='tqv'))
 }
 function localTaskLink(id) {
+  if(['kvsquared','spill','fas','quill','kvp','defect'].includes(id))return link('guides','M5 Pro question sets →')
   if(['contrast','zip','ordercheck','repurpose','tangram'].includes(id))return link('reuse','M5 Pro question pairs →')
   if(['visibility','snap','taskpress','reskv','proofkv'].includes(id))return link('visibility','M5 Pro selection maps →')
   const choice={longbench:'task=passage_retrieval_en',ruler:'task=niah_single_1',tq:'mode=tq4',knorm:'mode=norm',stream:'mode=sink',window:'mode=recent'}
@@ -186,6 +187,7 @@ function resultsView(q) {
     const doc=byId[study.entry]
     const extraSources=study.id==='recache'?out(study.source[1].split('#')[0]+'#S6.T4','Unseen tools · Table 4'):
       study.id==='kvboost'?doc.links.filter(([name])=>name==='Benchmark caveat').map(([name,url])=>out(url,name)).join(''):
+      ['kvsquared','fas','quill','defect','spill'].includes(doc.id)?link('guides','M5 Pro question sets →'):
       study.id==='contrast'?link('reuse','M5 Pro question pairs →'):
       study.id==='bitsdetail'?doc.links.filter(([label])=>label.startsWith(s.model+' · ')).map(([label,url])=>out(url,label.slice(s.model.length+3)+' JSON')).join(' '):
       study.id==='lastscale'?doc.links.filter(([label])=>label==='Serving benchmark').map(([label,url])=>out(url,label)).join(' '):''

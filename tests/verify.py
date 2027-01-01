@@ -24,24 +24,24 @@ def check_data():
     entries = data["entries"]
     assert [e["n"] for e in entries] == list(range(1, len(entries) + 1))
     techniques = [e for e in entries if e["kind"] == "Technique"]
-    assert len(techniques) == 218 and len(entries) == 291
-    assert sum(bool(e["alt"]) for e in techniques) == 218
+    assert len(techniques) == 228 and len(entries) == 301
+    assert sum(bool(e["alt"]) for e in techniques) == 228
     assert sum(e["essential"] for e in entries) == 24
-    assert sum(bool(p[6]) for p in data["papers"]) == 256
+    assert sum(bool(p[6]) for p in data["papers"]) == 266
     assert len(data["papers"]) == 1187 and len(data["models"]) == 86
-    assert len({r[2] for r in load("github")}) == 710
-    assert len(load("engines")) == 472
+    assert len({r[2] for r in load("github")}) == 750
+    assert len(load("engines")) == 485
     assert len({e[0] for item in entries for e in item["engines"]}) == 60
-    assert len(load("source-models")) == 653
-    assert len({k for g in data["groups"].values() for k in g}) == 276
+    assert len(load("source-models")) == 691
+    assert len({k for g in data["groups"].values() for k in g}) == 286
     assert all(e["primary"] and data["models"][e["pick"]]["files"] for e in techniques)
     assert sum(e["status"] == "Paper only" for e in techniques) == 24
     assert sum(not e["github"] for e in techniques) == 23
-    assert len(data["paths"]) == 209
+    assert len(data["paths"]) == 219
     matrix = load("matrix")
-    assert len(matrix) == 218
-    assert sum(cell != "Unknown" for r in matrix for cell in r[10:-7]) == 406
-    assert sum(bool(r[8]) for r in matrix) == 218
+    assert len(matrix) == 228
+    assert sum(cell != "Unknown" for r in matrix for cell in r[10:-7]) == 419
+    assert sum(bool(r[8]) for r in matrix) == 228
     assert all(
         r[6].startswith("https://huggingface.co/") and "/tree/" in r[6] for r in matrix
     )
@@ -50,18 +50,18 @@ def check_data():
             r[6].endswith(data["models"][e["pick"]]["rev"])
             for r, e in zip(matrix, techniques, strict=True)
         )
-        == 218
+        == 228
     )
     mapped = [
         (name, r) for paths in data["paths"].values() for name, r in paths.items()
     ]
-    assert len(mapped) == 406 and len({p for p, r in mapped}) == 49
+    assert len(mapped) == 419 and len({p for p, r in mapped}) == 49
     assert (
-        len(data["targets"]) == 217 and sum(map(len, data["targets"].values())) == 384
+        len(data["targets"]) == 227 and sum(map(len, data["targets"].values())) == 424
     )
     refs = [t for group in data["targets"].values() for t in group]
-    assert len({t["files"] for t in refs}) == 109
-    assert len({t["repo"] for t in refs}) == 107
+    assert len({t["files"] for t in refs}) == 115
+    assert len({t["repo"] for t in refs}) == 113
     assert data["targets"]["gatesight"][0]["files"].endswith(
         "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"
     )
@@ -125,7 +125,7 @@ def check_data():
             any(r["status"] not in missing for r in paths.values())
             for paths in data["paths"].values()
         )
-        == 190
+        == 200
     )
     github_links = {r[2] for r in load("github")}
     for _, r in mapped:
@@ -134,8 +134,14 @@ def check_data():
                 assert link in github_links, link
     studies = {study["id"]: study for study in data["benchmarks"]}
     settings = [setting for study in studies.values() for setting in study["sets"]]
-    assert len(studies) == 47 and len(settings) == 112
-    assert sum(len(s["rows"]) for s in settings) == len(load("benchmarks")) == 493
+    assert len(studies) == 58 and len(settings) == 145
+    assert sum(len(s["rows"]) for s in settings) == len(load("benchmarks")) == 648
+    assert studies["defect"]["sets"][0]["rows"][2] == ["TurboQuant", "4.61", "68.19"]
+    assert studies["spill"]["sets"][1]["rows"][0] == ["Window + search", "22.2", "33.3"]
+    assert studies["quill"]["sets"][1]["rows"][1] == ["KeyDiff", "35.53", "37.56"]
+    assert data["paths"]["nova"]["SGLang"]["status"] == "Research code"
+    assert data["paths"]["fas"]["KVpress"]["status"] == "External integration"
+    assert data["targets"]["spill"][-1]["role"] == "Trained checkpoint"
     assert studies["nvfp4mla"]["sets"][1]["rows"][-1] == ["NVFP4 MLA", "9072", "80.28"]
     assert studies["turboquant"]["sets"][0]["rows"][-1] == ["3-bit NC", "104", "72"]
     assert studies["lastkv"]["sets"][0]["rows"][-1] == ["LastKV", "2", "62.0"]
@@ -223,6 +229,7 @@ def check_data():
     assert data["paths"]["daric"]["vLLM"]["status"] == "External integration"
     assert "ordercheck" not in data["paths"]
     check_reuse(data["reuse"])
+    check_guides(data["reuse"])
     check_visibility(data["visibility"])
     check_long(data["long"])
     check_samples(data["transfer"])
@@ -320,6 +327,75 @@ def check_reuse(data):
             (r["mode"], r["asked"]) for r in batch if r["score"] != r["numeric_score"]
         ]
         assert sorted(changed) == ([("a4", 2), ("a4", 3)] if model == "vl8" else [])
+
+
+def check_guides(data):
+    from guide_data import by_count, changes, routes
+    from paired import pair
+    from panels import SUBSETS
+
+    assert len(data["subsets"]) == 480
+    csv_rows = load("guides")
+    assert len(csv_rows) == 840
+    assert Counter(r[-1] for r in csv_rows) == {
+        "known": 384,
+        "held out": 384,
+        "control": 72,
+    }
+    assert len({r["input_sha256"] for r in data["subsets"]}) == 12
+    for model in ("vl4", "vl8"):
+        rows, extra = (
+            [r for r in data[f] if r["model"] == model] for f in ("rows", "subsets")
+        )
+        t = {(r["index"], r["mode"], r["asked"]): r for r in rows + extra}
+        assert len(t) == 420
+        assert len({r["selection_sha256"] for r in extra}) == 60
+        for d in (4, 16):
+            for n, expected in enumerate(
+                [(0, 12), (12, 36), (36, 36), (36, 12), (12, 0)]
+            ):
+                a, b = by_count(t, d, n)
+                assert (len(a), len(b)) == expected
+                if 0 < n < 4:
+                    assert not any(r["numeric_score"] for r in b)
+                if n in (2, 3):
+                    counts = {
+                        ("vl4", 4): (33, 27),
+                        ("vl4", 16): (12, 4),
+                        ("vl8", 4): (30, 27),
+                        ("vl8", 16): (15, 14),
+                    }
+                    assert sum(r["numeric_score"] for r in a) == counts[model, d][n - 2]
+            for n, totals in enumerate([(36, 36), (36, 72), (12, 36)], 1):
+                assert tuple(sum(c.values()) for c in changes(t, d, n)) == totals
+            for group in SUBSETS:
+                runs = pair(rows, group, d, True, extra)
+                for a, b in zip(runs["baseline"], runs["candidate"], strict=True):
+                    i, j, _ = map(int, a["task_id"].split("-"))
+                    r = t[i, group + "-" + str(d), j]
+                    assert (
+                        a["task_id"] == b["task_id"] and a["turns"] == b["turns"] == 1
+                    )
+                    assert a["passed"] and b["passed"] == bool(r["numeric_score"])
+                    assert b["prompt_tokens"] - a["prompt_tokens"] == (
+                        r["question"] if "abcd"[j] in group else 0
+                    )
+        shared, private, tq, affine, full = list(routes(t))
+        assert (shared[1], private[1]) == (1, 4)
+        assert (private[-1][1], private[-1][-1]) == {"vl4": (3, 0), "vl8": (2, 1)}[
+            model
+        ]
+        assert (
+            sum(r["stop"] == "cap" for r in private[3]) == {"vl4": 2, "vl8": 12}[model]
+        )
+        assert 0.249 < private[2] <= shared[2] <= 0.25
+        assert tq[2] == 132 / 512 and affine[2] == 144 / 512 and full[2] == 1
+        match = pair(rows, "routed", 4, True)
+        for layout, key in [(shared, "baseline"), (private, "candidate")]:
+            for r, a in zip(layout[3], match[key], strict=True):
+                assert r["numeric_score"] == a["passed"] and a["turns"] == 1
+                assert a["completion_tokens"] == len(r["tokens"])
+    print("Verified all subsets, 840 grades, matched routing and storage accounting.")
 
 
 def check_visibility(data):
@@ -484,6 +560,7 @@ def check_files():
         "checks/transfer/RESULTS.md",
         "checks/reuse/README.md",
         "checks/reuse/RESULTS.md",
+        "checks/reuse/GUIDES.md",
         "checks/visibility/README.md",
         "checks/visibility/RESULTS.md",
         "research/README.md",

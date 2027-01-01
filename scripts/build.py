@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from bench_data import measurements, replay_csv, summary
+from guide_data import guide_csv, guide_report
 from long_data import markdown, sweep_data, tables
 from reuse_data import reuse_csv, reuse_data, reuse_report
 from transfer_data import observations, task_data, task_report
@@ -366,6 +367,8 @@ if __name__ == "__main__":
         (DATA / "matrix.csv", matrix(data)),
         (DATA / "mac.csv", replay_csv(data)),
         (ROOT / "checks/RESULTS.md", summary(data)),
+        (DATA / "guides.csv", guide_csv(data["reuse"])),
+        (ROOT / "checks/reuse/GUIDES.md", guide_report(data["reuse"])),
         (DATA / "reuse.csv", reuse_csv(data["reuse"])),
         (ROOT / "checks/reuse/RESULTS.md", reuse_report(data["reuse"])),
         (DATA / "visibility.csv", visibility_csv(data["visibility"])),
@@ -390,7 +393,7 @@ if __name__ == "__main__":
             if key == "long"
             else len(value["rows"]) + len(value["retest"])
             if key == "transfer"
-            else len(value["rows"])
+            else len(value["rows"]) + len(value.get("subsets", []))
             if key in ("visibility", "reuse")
             else len(value)
             for key, value in data.items()

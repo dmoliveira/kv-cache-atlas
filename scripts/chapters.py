@@ -23,7 +23,7 @@ def pages():
     index = [
         "# 📚 Research archive",
         f"Browse {len(entries)} entries in chronological order. The dates refer to the named event. Results can come from a later revision. Follow a source to check the experiment, hardware and baseline.",
-        f"[Interactive timeline]({SITE}#timeline) · [Inference matrix]({SITE}#engines) · [Compare]({SITE}#compare) · [Study models]({SITE}#sources) · [Reference files]({SITE}#checkpoints) · [Cache reuse]({SITE}#reuse) · [Query visibility]({SITE}#visibility) · [M5 Pro tasks]({SITE}#tasks) · [Download the data](../docs/data/)",
+        f"[Interactive timeline]({SITE}#timeline) · [Inference matrix]({SITE}#engines) · [Compare]({SITE}#compare) · [Study models]({SITE}#sources) · [Reference files]({SITE}#checkpoints) · [Question sets]({SITE}#guides) · [Cache reuse]({SITE}#reuse) · [Query visibility]({SITE}#visibility) · [M5 Pro tasks]({SITE}#tasks) · [Download the data](../docs/data/)",
         "| Year | Entries | Techniques | Other milestones |",
         "| --- | ---: | ---: | ---: |",
     ]

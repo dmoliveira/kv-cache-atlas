@@ -1,11 +1,15 @@
 """Offline, deterministic construction and grading of four independent questions."""
 
 import re
+from itertools import combinations
 
 TASK = "niah_multikey_2"
 BASE = ["full", "a4", "tq4"]
 SOURCES = ["q0", "q1", "q2", "q3", "tail", "pool"]
 MODES = BASE + [f"{s}-{d}" for d in (4, 16) for s in SOURCES]
+LETTERS = "abcd"
+SUBSETS = ["".join(keys) for size in (2, 3) for keys in combinations(LETTERS, size)]
+SUBSET_MODES = [f"{name}-{d}" for d in (4, 16) for name in SUBSETS]
 FACT = re.compile(r"One of the special magic numbers for (\S+) is: (\d{7})\.")
 
 

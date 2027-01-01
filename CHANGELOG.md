@@ -1,5 +1,36 @@
 # Release notes
 
+## v1.8.0 · 1 January 2027 UTC
+
+[🎯 Explore all 16 question sets](https://dmoliveira.github.io/kv-cache-atlas/#guides) · [📊 Published comparisons](https://dmoliveira.github.io/kv-cache-atlas/#results) · [🧩 Inference matrix](https://dmoliveira.github.io/kv-cache-atlas/#engines)
+
+### How much does the selector need to know?
+
+We added 480 generations on a 64 GiB Apple M5 Pro. Each text decoder saw the same three documents and four independent questions per document. The new pairs and triples complete the set of every possible combination, including the original tail and all-four controls.
+
+| Question-guided selection at 25% retention | Qwen3-VL 4B | Qwen3-VL 8B |
+| --- | ---: | ---: |
+| Known questions across all pairs | 33/36 | 30/36 |
+| Known questions across all triples | 27/36 | 27/36 |
+| Held out across all singletons, pairs and triples | 0/84 | 0/84 |
+
+Adding a third question recovered 27 of 36 new requests per model. It also displaced 12 of 72 earlier answers on 4B and six on 8B. The same twelve prompts occur repeatedly. These counts describe one custom selector on a small synthetic workload.
+
+### A different way to spend a quarter of the cache
+
+Four question-specific caches occupied 24.971% of the original prefix in total. They answered 10/12 on 4B and 9/12 on 8B. A shared quarter-cache achieved 7/12 and 8/12. The 8B comparison gained two answers and lost one. Both layouts need the questions ahead of time. TurboQuant 4-bit stored 25.781% and answered 12/12 on both models without those questions.
+
+Each comparison used one generation turn per answer. Both 8B routing layouts hit the output cap on every request. The experiment measures stored prefix bytes and first-number retrieval. Timing under shared machine load does not establish a speedup.
+
+### Research and reproducibility
+
+- Ten new technique profiles cover KV Policy, counter-causal surprise, NOVA-KV, KV², LORE-KV, QueEn, FAS-KV, QUILL, DEFECT and SpillKV.
+- Explore 155 new rows from 11 source tables, including [DEFECT and TurboQuant](https://dmoliveira.github.io/kv-cache-atlas/#results?study=defect), [known versus recoverable evidence](https://dmoliveira.github.io/kv-cache-atlas/#results?study=spill) and [retrieval over longer contexts](https://dmoliveira.github.io/kv-cache-atlas/#results?study=nova).
+- The atlas now covers 228 techniques, 419 technique and project pairings, 750 GitHub references and 424 model links. All ten new methods have research code or an external integration. Their Mac test suggestions are prospective.
+- Download [840 answers](https://dmoliveira.github.io/kv-cache-atlas/data/guides.csv), inspect [the paired changes](https://github.com/dmoliveira/kv-cache-atlas/blob/v1.8.0/checks/reuse/GUIDES.md) or [reproduce the experiment](https://github.com/dmoliveira/kv-cache-atlas/tree/v1.8.0/checks/reuse). The combined CSV includes the original 360 responses.
+
+The attached ZIP includes the offline site, raw observations, scripts and research chapters. Verify the SHA-256 file and open `docs/index.html` in the extracted folder. Model weights are distributed separately.
+
 ## v1.7.0 · 1 January 2027 UTC
 
 [🔁 Try the four-question grid](https://dmoliveira.github.io/kv-cache-atlas/#reuse) · [📋 Inspect the protocol and raw outputs](https://github.com/dmoliveira/kv-cache-atlas/tree/v1.7.0/checks/reuse) · [📊 Compare published results](https://dmoliveira.github.io/kv-cache-atlas/#results?study=contrast)

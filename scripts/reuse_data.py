@@ -13,7 +13,16 @@ from visibility_data import HEADS, LAYERS, WIDTH, WINDOW
 
 ROOT = Path(__file__).resolve().parents[1] / "checks/reuse"
 sys.path.insert(0, str(ROOT))
-from panels import BASE, MODES, TASK, first_number, numeric_answer, rotate
+from panels import (
+    BASE,
+    LETTERS,
+    MODES,
+    SUBSET_MODES,
+    TASK,
+    first_number,
+    numeric_answer,
+    rotate,
+)
 
 Q = range(4)
 DOCS = range(3)
@@ -31,18 +40,23 @@ DOC = ("prefix", "prefix_sha256", "source_id", "prefill_peak", "prefill_ms")
 SHARED = ("selection_sha256", "kept", "cache_bytes", "probe_ms", "rank_ms", "setup_ms")
 
 
-def check_run(key, original, controls):
-    rows = list(map(json.loads, (ROOT / f"runs/{key}.jsonl").read_text().splitlines()))
+def check_run(key, original, controls, reference=None):
+    subsets = reference is not None
+    modes = SUBSET_MODES if subsets else MODES
+    run = key + ("-subsets" if subsets else "")
+    rows = list(map(json.loads, (ROOT / f"runs/{run}.jsonl").read_text().splitlines()))
     table = {(r["index"], r["mode"], r["asked"]): r for r in rows}
-    assert len(rows) == len(table) == len(DOCS) * len(MODES) * len(Q)
+    assert len(rows) == len(table) == len(DOCS) * len(modes) * len(Q)
+    baseline = reference if subsets else table
     seq = iter(rows)
     for i in DOCS:
-        doc = table[i, "full", 0]
+        doc = table[i, modes[0], 0]
+        assert all(doc[f] == baseline[i, "full", 0][f] for f in DOC[:3])
         assert doc["source_id"] == str(i)
-        assert doc["prefill_peak"] > doc["cache_bytes"]
+        assert doc["prefill_peak"] > baseline[i, "full", 0]["cache_bytes"]
         for field in ("target", "key", "question_sha256", "input_sha256"):
-            assert len({table[i, "full", j][field] for j in Q}) == 4
-        for ix, mode in enumerate(rotate(MODES, i * 5)):
+            assert len({baseline[i, "full", j][field] for j in Q}) == 4
+        for ix, mode in enumerate(rotate(modes, i * (7 if subsets else 5))):
             shared = table[i, mode, 0]
             source, _, divisor = mode.partition("-")
             for j in rotate(list(Q), i + ix):
@@ -50,7 +64,7 @@ def check_run(key, original, controls):
                 assert next(seq) is r and r["model"] == key and r["order"] == ix
                 assert all(r[f] == doc[f] for f in DOC)
                 assert all(r[f] == shared[f] for f in SHARED)
-                assert all(r[f] == table[i, "full", j][f] for f in ASK)
+                assert all(r[f] == baseline[i, "full", j][f] for f in ASK)
                 assert r["question"] >= WINDOW and re.fullmatch(r"\d{7}", r["target"])
                 lo, hi = r["span"]
                 assert 0 <= lo < hi <= r["prefix"] and hi - lo == 7
@@ -134,20 +148,23 @@ def reuse_data(probes, transfer):
         }
 
     original, controls = by_id(probes), by_id(transfer)
-    rows = []
+    rows, subsets = [], []
     for key in CHECKPOINTS:
         batch = check_run(key, original, controls)
+        reference = {(r["index"], r["mode"], r["asked"]): r for r in batch}
+        extra = check_run(key, original, controls, reference)
         if rows:
-            for a, b in zip(rows, batch, strict=True):
+            for a, b in zip(rows + subsets, batch + extra, strict=True):
                 assert all(
                     a[f] == b[f]
                     for f in (*ASK, "prefix", "prefix_sha256", "mode", "kept")
                 )
         rows.extend(batch)
-    return {"rows": rows, "heads": HEADS * LAYERS}
+        subsets.extend(extra)
+    return {"rows": rows, "subsets": subsets, "heads": HEADS * LAYERS}
 
 
-def reuse_csv(data):
+def reuse_csv(data, guides=False):
     stream = io.StringIO()
     writer = csv.writer(stream, lineterminator="\n")
     fields = (
@@ -189,9 +206,28 @@ def reuse_csv(data):
             "output_tokens",
             "first_number",
             "answer_json",
+            *(["guide_keys", "ask_key", "role"] if guides else []),
         ]
     )
     for r in data["rows"]:
+        meta = []
+        if guides:
+            src = r["mode"].split("-")[0]
+            ask = LETTERS[r["asked"]]
+            keys = (
+                LETTERS
+                if src == "pool"
+                else ""
+                if src in BASE + ["tail"]
+                else LETTERS[int(src[1])]
+                if src.startswith("q")
+                else src
+            )
+            meta = [
+                keys.upper(),
+                ask.upper(),
+                "control" if src in BASE else "known" if ask in keys else "held out",
+            ]
         writer.writerow(
             [
                 *(r[f] for f in fields),
@@ -199,6 +235,7 @@ def reuse_csv(data):
                 len(r["tokens"]),
                 first_number(r["response"]),
                 json.dumps(r["response"], ensure_ascii=False),
+                *meta,
             ]
         )
     return stream.getvalue()
